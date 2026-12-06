@@ -11,15 +11,15 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 热水器「使用记录」接口探针（只读诊断，不写任何云端数据）。
 /// 米家 App 里燃气热水器的使用记录到底来自哪个接口、能不能用本地登录态调到，
 /// 把候选接口逐个打一遍，原始响应原样落盘。
 ///
-/// 用法：MiHomeHub.exe --usage-probe
-/// 输出：%APPDATA%\Feiyu\MiHomeHub\usage-probe\
+/// 用法：MIWIHomeDeck.exe --usage-probe
+/// 输出：%APPDATA%\Feiyu\MIWIHomeDeck\usage-probe\
 ///   summary.txt        每个接口的 code / message / 条数
 ///   01-xxx.json ...    各接口完整原始响应
 ///
@@ -46,7 +46,7 @@ internal static class UsageProbe
             try { File.Delete(f); } catch { }
         }
 
-        W($"MiHomeHub 使用记录接口探针  {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+        W($"MIWIHomeDeck 使用记录接口探针  {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
         W($"输出目录：{_dir}");
 
         var auth = MijiaAuth.LoadOrEmpty();

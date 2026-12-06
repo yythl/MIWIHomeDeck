@@ -4,7 +4,7 @@
 using System;
 using System.IO;
 
-namespace MiHomeHub.Services.CameraMedia;
+namespace MIWIHomeDeck.Services.CameraMedia;
 
 /// <summary>
 /// 录像的音频边车：把声音链路里已经解好的 16k 单声道 PCM 直接写成 WAV。

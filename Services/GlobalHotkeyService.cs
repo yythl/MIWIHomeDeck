@@ -6,10 +6,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using Avalonia.Threading;
-using MiHomeHub.Models;
-using MiHomeHub.Services.MacOS;
+using MIWIHomeDeck.Models;
+using MIWIHomeDeck.Services.MacOS;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 全局快捷键后端抽象：Windows 走低层键盘钩子（WH_KEYBOARD_LL，装在专用钩子线程上），

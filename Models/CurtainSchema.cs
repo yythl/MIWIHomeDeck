@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Feiyu
 // SPDX-License-Identifier: GPL-3.0-only
 
-namespace MiHomeHub.Models;
+namespace MIWIHomeDeck.Models;
 
 /// <summary>
 /// 窗帘电机的控制参数（按设备规格解析）：电机指令、当前位置的真实 siid/piid 与开合值。

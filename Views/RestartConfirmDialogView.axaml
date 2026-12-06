@@ -1,8 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="clr-namespace:MiHomeHub.ViewModels"
-             xmlns:ctl="clr-namespace:MiHomeHub.Controls"
-             x:Class="MiHomeHub.Views.RestartConfirmDialogView"
+             xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
+             xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
+             x:Class="MIWIHomeDeck.Views.RestartConfirmDialogView"
              x:DataType="vm:MainViewModel">
     <!-- 切换渲染管线（硬件加速）后的重启确认：单独一层，压在设置弹窗之上 -->
     <ctl:DialogPopup CardWidth="440" Title="需要重启应用"

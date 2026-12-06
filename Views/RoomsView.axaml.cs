@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Avalonia.Controls;
-using MiHomeHub.Views;
+using MIWIHomeDeck.Views;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 public partial class RoomsView : UserControl
 {

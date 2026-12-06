@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace MiHomeHub.ViewModels;
+namespace MIWIHomeDeck.ViewModels;
 
 /// <summary>
 /// 抽屉「旋钮按键 / 遥控按键」里的一颗虚拟键。

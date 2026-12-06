@@ -4,17 +4,17 @@
 using System;
 using System.IO;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
-/// 应用数据根目录：Windows 是 %APPDATA%\Feiyu\MiHomeHub，
-/// macOS 是 ~/Library/Application Support/Feiyu/MiHomeHub（同一套 SpecialFolder.ApplicationData）。
+/// 应用数据根目录：Windows 是 %APPDATA%\Feiyu\MIWIHomeDeck，
+/// macOS 是 ~/Library/Application Support/Feiyu/MIWIHomeDeck（同一套 SpecialFolder.ApplicationData）。
 /// 登录态、设备列表缓存、图标缓存、主题与窗口位置都放在这里。
 /// </summary>
 public static class AppPaths
 {
     public static readonly string Dir = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Feiyu", "MiHomeHub");
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Feiyu", "MIWIHomeDeck");
 
     /// <summary>改名前的数据目录（MiHome），仅用于一次性迁移。</summary>
     public static readonly string LegacyDir = Path.Combine(

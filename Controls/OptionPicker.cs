@@ -18,11 +18,11 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using MiHomeHub.Models;
-using MiHomeHub.Services;
-using MiHomeHub.ViewModels;
+using MIWIHomeDeck.Models;
+using MIWIHomeDeck.Services;
+using MIWIHomeDeck.ViewModels;
 
-namespace MiHomeHub.Controls;
+namespace MIWIHomeDeck.Controls;
 
 /// <summary>
 /// 自绘下拉选择：触发器显示当前项，点开是玻璃浮层列表，选中项只上柔色底不改边框。

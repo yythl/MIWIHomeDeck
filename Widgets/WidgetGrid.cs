@@ -1,7 +1,7 @@
 using System;
 using Avalonia;
 
-namespace MiHomeHub.Widgets;
+namespace MIWIHomeDeck.Widgets;
 
 /// <summary>
 /// 组件尺寸规范（唯一出处）。

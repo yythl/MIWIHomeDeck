@@ -6,9 +6,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
-using MiHomeHub.ViewModels;
+using MIWIHomeDeck.ViewModels;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 /// <summary>
 /// 分区重命名的输入浮层。

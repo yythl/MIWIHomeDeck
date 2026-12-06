@@ -6,7 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 弹窗定位。

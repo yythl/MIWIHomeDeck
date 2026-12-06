@@ -3,7 +3,7 @@
 
 using Avalonia.Controls;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 public partial class EnvDetailDialogView : UserControl
 {

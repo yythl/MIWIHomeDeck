@@ -14,14 +14,14 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using MiHomeHub.Controls;
-using MiHomeHub.Models;
-using MiHomeHub.Services;
-using MiHomeHub.Services.MacOS;
-using MiHomeHub.Widgets;
-using MiHomeHub.ViewModels;
+using MIWIHomeDeck.Controls;
+using MIWIHomeDeck.Models;
+using MIWIHomeDeck.Services;
+using MIWIHomeDeck.Services.MacOS;
+using MIWIHomeDeck.Widgets;
+using MIWIHomeDeck.ViewModels;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 /// <summary>
 /// 分区卡片内容：标题栏（拖动 / 单击折叠 / 双击重命名）、动作区（置顶 · 折叠 · 添加设备 · 菜单）、设备宫格。

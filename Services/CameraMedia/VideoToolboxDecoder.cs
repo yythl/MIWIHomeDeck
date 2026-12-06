@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 
-namespace MiHomeHub.Services.CameraMedia;
+namespace MIWIHomeDeck.Services.CameraMedia;
 
 /// <summary>
 /// macOS 的内置解码：HEVC / H.264 都交给系统 VideoToolbox（macOS 10.13 起内置，

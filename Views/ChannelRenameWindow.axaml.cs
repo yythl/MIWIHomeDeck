@@ -7,10 +7,10 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using CommunityToolkit.Mvvm.Input;
-using MiHomeHub.Models;
-using MiHomeHub.Services;
+using MIWIHomeDeck.Models;
+using MIWIHomeDeck.Services;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 /// <summary>
 /// 多键开关某一路的编辑窗：改名、选房间、换图标，三项都只写 app.json。

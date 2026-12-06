@@ -18,7 +18,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 米家 App「更换图标」里的通用设备图标：清单随程序内置（id / 名称 / 分类 / 图片地址），
@@ -27,7 +27,7 @@ namespace MiHomeHub.Services;
 /// </summary>
 public static class BuiltinIconCatalog
 {
-    private const string ManifestAsset = "avares://MiHomeHub/Assets/device-icon-catalog.json";
+    private const string ManifestAsset = "avares://MIWIHomeDeck/Assets/device-icon-catalog.json";
 
     private static readonly string CacheDir = Path.Combine(AppPaths.Dir, "icons", "builtin");
 

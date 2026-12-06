@@ -5,9 +5,9 @@ using System;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
-using MiHomeHub.Services;
+using MIWIHomeDeck.Services;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 /// <summary>
 /// 快捷键 / 定时任务触发时的桌面 toast：无边框、置顶、不抢焦点，贴在主屏工作区右下角。

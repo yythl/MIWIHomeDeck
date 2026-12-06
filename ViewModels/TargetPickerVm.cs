@@ -10,9 +10,9 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using MiHomeHub.Models;
+using MIWIHomeDeck.Models;
 
-namespace MiHomeHub.ViewModels;
+namespace MIWIHomeDeck.ViewModels;
 
 /// <summary>设备选择弹窗的三种用法。</summary>
 public enum TargetPickerMode

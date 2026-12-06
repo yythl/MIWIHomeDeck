@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
-namespace MiHomeHub.Models;
+namespace MIWIHomeDeck.Models;
 
 /// <summary>控制目标的类型：设备 / 手动场景 / 自动化 / 内置系统入口。</summary>
 public enum HotkeyTargetType
@@ -213,7 +213,7 @@ public static class HotkeySystemEntries
     /// <summary>顺序即选择弹窗里「系统」组的排列顺序。</summary>
     public static IReadOnlyList<Entry> All { get; } = new List<Entry>
     {
-        new(MainWindow, "主界面", "打开米家控制中心主窗口", "GeoHome"),
+        new(MainWindow, "主界面", "打开MIWIHomeDeck主窗口", "GeoHome"),
         new(TrayMenu, "托盘菜单", "在鼠标位置弹出托盘菜单", "GeoTray"),
         new(CameraWall, "监控大屏", "打开摄像头监控大屏", "GeoCamera"),
         new(XiaoAi, "小爱同学", "弹出小爱语音指令窗", "GeoSpeaker"),

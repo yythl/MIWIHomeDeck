@@ -3,9 +3,9 @@
 
 using System;
 using Avalonia.Threading;
-using MiHomeHub.Models;
+using MIWIHomeDeck.Models;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 快捷键内置系统入口的落地执行：主界面 / 托盘菜单 / 监控大屏 / 小爱同学。

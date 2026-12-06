@@ -11,9 +11,9 @@ using Avalonia.Controls.Primitives.PopupPositioning;
 using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.Media;
-using MiHomeHub.Models;
+using MIWIHomeDeck.Models;
 
-namespace MiHomeHub.Controls;
+namespace MIWIHomeDeck.Controls;
 
 /// <summary>
 /// 重复选择：预设规则（仅一次 / 每天 / 工作日 / 周末）单选，下面的「周几」可多选。

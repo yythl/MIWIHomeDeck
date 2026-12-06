@@ -7,10 +7,10 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
-using MiHomeHub.Services;
-using MiHomeHub.ViewModels;
+using MIWIHomeDeck.Services;
+using MIWIHomeDeck.ViewModels;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 /// <summary>
 /// 桌面媒体分区的换音箱浮层：独立顶层小窗，贴着音箱那一行下方展开，失焦即收。

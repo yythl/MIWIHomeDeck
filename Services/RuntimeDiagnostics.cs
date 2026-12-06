@@ -8,10 +8,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
-/// 现场取证：崩溃、以及「界面卡死」都落一份日志到 <c>%APPDATA%\Feiyu\MiHomeHub\crash.log</c>。
+/// 现场取证：崩溃、以及「界面卡死」都落一份日志到 <c>%APPDATA%\Feiyu\MIWIHomeDeck\crash.log</c>。
 ///
 /// 托盘常驻类程序出问题时用户只能描述「卡死了 / 闪退了」，没有栈就完全无从定位；
 /// 这里把托管异常、UI 线程多久没响应、卡了多长时间和当时的系统信息一起记下来。

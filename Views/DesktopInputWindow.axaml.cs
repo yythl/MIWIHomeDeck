@@ -5,9 +5,9 @@ using System;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
-using MiHomeHub.ViewModels;
+using MIWIHomeDeck.ViewModels;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 /// <summary>通用输入弹窗：可激活的普通窗口，输入框能正常拿到键盘焦点。</summary>
 public partial class DesktopInputWindow : Window

@@ -7,13 +7,13 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using MiHomeHub.Models;
+using MIWIHomeDeck.Models;
 
-namespace MiHomeHub.Services.CameraMedia;
+namespace MIWIHomeDeck.Services.CameraMedia;
 
 /// <summary>
 /// 内置画面链路自检（只读）：释放内置画面源 → 起进程 → 用显卡硬解取帧 → 落一张 BMP。
-/// 用法：MiHomeHub.exe --camera-live-probe [did] [帧数]
+/// 用法：MIWIHomeDeck.exe --camera-live-probe [did] [帧数]
 /// 不启界面、不改设备状态，输出只含帧尺寸、帧率、耗时，不含令牌。
 /// </summary>
 public static class CameraLiveProbe
@@ -104,7 +104,7 @@ public static class CameraLiveProbe
     /// <summary>
     /// 多路自检：把设备表里的摄像头全部同时解一遍（桌面卡三块一起播就是这个情形），
     /// 每路统计出帧数、全黑帧占比、尺寸变化与系统解码状态码，只用于排查「某一路黑屏 / 闪黑」。
-    /// 用法：MiHomeHub.exe --camera-live-multi [秒数]
+    /// 用法：MIWIHomeDeck.exe --camera-live-multi [秒数]
     /// </summary>
     public static async Task RunMultiAsync(int seconds)
     {

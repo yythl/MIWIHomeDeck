@@ -7,7 +7,7 @@ using System.Runtime.Versioning;
 using System.Threading;
 using Avalonia.Threading;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 桌面归属：整台机器只有一块桌面，桌面组件同一时刻只能由一个实例往上面贴。
@@ -24,8 +24,8 @@ namespace MiHomeHub.Services;
 /// </summary>
 internal static class DesktopOwner
 {
-    private const string MutexName = @"Local\MiHomeHub.DesktopOwner";
-    private const string YieldEventName = @"Local\MiHomeHub.DesktopOwnerYield";
+    private const string MutexName = @"Local\MIWIHomeDeck.DesktopOwner";
+    private const string YieldEventName = @"Local\MIWIHomeDeck.DesktopOwnerYield";
 
     /// <summary>重启 / 静默更新时新进程比旧进程先起来，这里等旧进程放锁；开发实例撞上别人就直接让。</summary>
     private static readonly TimeSpan PriorityWait = TimeSpan.FromSeconds(3);

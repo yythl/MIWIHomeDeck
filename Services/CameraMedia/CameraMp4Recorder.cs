@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
-namespace MiHomeHub.Services.CameraMedia;
+namespace MIWIHomeDeck.Services.CameraMedia;
 
 /// <summary>
 /// 实时画面录像：把流里已经拆好的采样原样封装成 MP4。

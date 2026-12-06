@@ -9,9 +9,9 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
-/// <summary>窗口行为偏好持久化在 %APPDATA%\Feiyu\MiHomeHub\app.json，与 theme.json 同目录。</summary>
+/// <summary>窗口行为偏好持久化在 %APPDATA%\Feiyu\MIWIHomeDeck\app.json，与 theme.json 同目录。</summary>
 public static class AppSettingsStore
 {
     private static readonly string Dir = AppPaths.Dir;
@@ -150,7 +150,7 @@ public static class AppSettingsStore
     public static string Go2rtcBase { get; private set; } = "";
 
     /// <summary>
-    /// 摄像头截图 / 录像的自定义保存目录；空 = 默认的「图片\MiHomeHub」与「视频\MiHomeHub」。
+    /// 摄像头截图 / 录像的自定义保存目录；空 = 默认的「图片\MIWIHomeDeck」与「视频\MIWIHomeDeck」。
     /// 设置后两类文件都写进这一个目录。
     /// </summary>
     public static string CameraCaptureDir { get; private set; } = "";
@@ -852,7 +852,7 @@ public static class AppSettingsStore
         Save();
     }
 
-    /// <summary>截图 / 录像的保存目录；空 = 回到图片 / 视频文件夹各自的 MiHomeHub。</summary>
+    /// <summary>截图 / 录像的保存目录；空 = 回到图片 / 视频文件夹各自的 MIWIHomeDeck。</summary>
     public static void SetCameraCaptureDir(string? dir)
     {
         var raw = (dir ?? "").Trim();

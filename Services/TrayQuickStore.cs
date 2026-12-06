@@ -7,10 +7,10 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
-/// 托盘「常用」清单持久化：%APPDATA%\Feiyu\MiHomeHub\tray-quick.json。
+/// 托盘「常用」清单持久化：%APPDATA%\Feiyu\MIWIHomeDeck\tray-quick.json。
 /// 只存标识的顺序（设备是卡片标识 did / did#siid，场景是 scene_id），实例每次按标识从主列表里认，
 /// 切家庭 / 刷新后不会把已经不在的设备或场景留在卡上。
 /// </summary>

@@ -5,7 +5,7 @@ using System;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace MiHomeHub.Services.MacOS;
+namespace MIWIHomeDeck.Services.MacOS;
 
 /// <summary>
 /// macOS 显示器唤醒助手。
@@ -52,7 +52,7 @@ internal static class MacOsDisplayWake
         if (_assertionId != 0) return true;
         try
         {
-            var bytes = Encoding.UTF8.GetBytes("MiHomeHub 正在启动界面\0");
+            var bytes = Encoding.UTF8.GetBytes("MIWIHomeDeck 正在启动界面\0");
             var reason = CFStringCreateWithCString(IntPtr.Zero, bytes, Utf8);
             if (reason == IntPtr.Zero) return false;
             try

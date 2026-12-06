@@ -3,12 +3,12 @@
 
 using Avalonia;
 using Avalonia.Media;
-using MiHomeHub.Services;
-using MiHomeHub.Services.MacOS;
-using MiHomeHub.Services.Setup;
+using MIWIHomeDeck.Services;
+using MIWIHomeDeck.Services.MacOS;
+using MIWIHomeDeck.Services.Setup;
 using System;
 
-namespace MiHomeHub;
+namespace MIWIHomeDeck;
 
 internal sealed class Program
 {
@@ -23,7 +23,7 @@ internal sealed class Program
         if (OperatingSystem.IsWindows() && SetupEntry.Active && SetupEntry.Options is { Silent: true } silentOptions)
             Environment.Exit(SilentSetup.Run(silentOptions));
 
-        // 品牌改名后首次启动：把旧 MiHome 目录的登录态/缓存/偏好搬到 MiHomeHub（仅迁移一次）
+        // 品牌改名后首次启动：把旧 MiHome 目录的登录态/缓存/偏好搬到 MIWIHomeDeck（仅迁移一次）
         AppPaths.TryMigrateLegacy();
 
         // 崩溃与「界面卡死」都落到 crash.log：常驻托盘的应用出问题时，用户只能描述

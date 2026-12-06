@@ -4,9 +4,9 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using MiHomeHub.ViewModels;
+using MIWIHomeDeck.ViewModels;
 
-namespace MiHomeHub.Controls;
+namespace MIWIHomeDeck.Controls;
 
 /// <summary>
 /// 给写-only 属性的滑杆用：只有用户真正按下/拖动滑杆后才标记属性可提交，

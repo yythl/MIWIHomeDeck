@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:ctl="clr-namespace:MiHomeHub.Controls"
-             x:Class="MiHomeHub.Controls.CameraLoadingView"
+             xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
+             x:Class="MIWIHomeDeck.Controls.CameraLoadingView"
              x:Name="Root"
              IsHitTestVisible="False">
     <!-- 摄像头连接中的加载态：星点阵列 + 可换文案。

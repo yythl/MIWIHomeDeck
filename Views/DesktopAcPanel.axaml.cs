@@ -7,10 +7,10 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
-using MiHomeHub.Services;
-using MiHomeHub.ViewModels;
+using MIWIHomeDeck.Services;
+using MIWIHomeDeck.ViewModels;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 /// <summary>
 /// 桌面空调分区：一张大空调控制卡。命令全部走 <see cref="DesktopAcVm"/>，

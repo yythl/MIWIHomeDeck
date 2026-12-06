@@ -15,12 +15,12 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using MiHomeHub.Controls;
-using MiHomeHub.Models;
-using MiHomeHub.Services;
-using MiHomeHub.ViewModels;
+using MIWIHomeDeck.Controls;
+using MIWIHomeDeck.Models;
+using MIWIHomeDeck.Services;
+using MIWIHomeDeck.ViewModels;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 public partial class MainWindow
 {
@@ -59,19 +59,19 @@ public partial class MainWindow
 
     public override void Show()
     {
-        MiHomeHub.Services.DesktopLog.Write(
+        MIWIHomeDeck.Services.DesktopLog.Write(
             $"[show] enter defer={_deferInitialContent} hidden={_presentingHiddenFrame} state={WindowState} visible={IsVisible} opacity={Opacity} size={Width}x{Height}");
         try
         {
             if (!_deferInitialContent && !_presentingHiddenFrame && WindowState != WindowState.Minimized)
                 EnsureMainContent();
             base.Show();
-            MiHomeHub.Services.DesktopLog.Write(
+            MIWIHomeDeck.Services.DesktopLog.Write(
                 $"[show] after base.Show() visible={IsVisible} opacity={Opacity} contentLoaded={IsMainContentLoaded} size={Width}x{Height} pos={Position}");
         }
         catch (Exception ex)
         {
-            MiHomeHub.Services.DesktopLog.Write($"[show] EXCEPTION {ex.GetType().Name}: {ex.Message}");
+            MIWIHomeDeck.Services.DesktopLog.Write($"[show] EXCEPTION {ex.GetType().Name}: {ex.Message}");
             throw;
         }
     }
@@ -137,7 +137,7 @@ public partial class MainWindow
         if (!Resources.TryGetResource("MainWindowUiTemplate", ActualThemeVariant, out var resource)
             || resource is not DataTemplate template) return;
         _changingMainContent = true;
-        MiHomeHub.Services.RuntimeDiagnostics.Phase("content.build");
+        MIWIHomeDeck.Services.RuntimeDiagnostics.Phase("content.build");
         try
         {
             var built = TemplateContent.Load(template.Content)
@@ -151,7 +151,7 @@ public partial class MainWindow
             WireRoomReorder();
             WirePageTopFade();
             ApplyPlatformCaptionButtons();
-            MiHomeHub.Services.DesktopLog.Write("[content] main content tree built");
+            MIWIHomeDeck.Services.DesktopLog.Write("[content] main content tree built");
             Dispatcher.UIThread.Post(() =>
             {
                 if (!ReferenceEquals(_mainContentRoot, root) || Vm is not { } vm) return;
@@ -163,10 +163,10 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            MiHomeHub.Services.DesktopLog.Write($"[content] EXCEPTION {ex.GetType().Name}: {ex.Message}");
+            MIWIHomeDeck.Services.DesktopLog.Write($"[content] EXCEPTION {ex.GetType().Name}: {ex.Message}");
             throw;
         }
-        finally { _changingMainContent = false; MiHomeHub.Services.RuntimeDiagnostics.Phase("idle"); }
+        finally { _changingMainContent = false; MIWIHomeDeck.Services.RuntimeDiagnostics.Phase("idle"); }
     }
 
     private void ReleaseMainContent()

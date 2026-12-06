@@ -11,15 +11,15 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using MiHomeHub.Services;
-using MiHomeHub.Services.Setup;
-using MiHomeHub.Services.Telemetry;
+using MIWIHomeDeck.Services;
+using MIWIHomeDeck.Services.Setup;
+using MIWIHomeDeck.Services.Telemetry;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 /// <summary>
 /// 安装/更新/卸载界面：单窗口五态（准备 → 进度 → 完成 / 失败 / 卸载确认）。
-/// 复用 MiHomeHub 的主题画刷、BtnPrimary/BtnGhost 与 ToggleButton.Switch，不另造一套视觉。
+/// 复用 MIWIHomeDeck 的主题画刷、BtnPrimary/BtnGhost 与 ToggleButton.Switch，不另造一套视觉。
 /// </summary>
 public partial class SetupWindow : Window
 {
@@ -104,7 +104,7 @@ public partial class SetupWindow : Window
     {
         if (_options.Mode == SetupMode.Uninstall)
         {
-            TxtTitle.Text = "卸载 MiHomeHub";
+            TxtTitle.Text = "卸载 MIWIHomeDeck";
             TxtSubtitle.Text = _preview.InstalledVersion is { } installedVersion
                 ? $"当前版本 {installedVersion}"
                 : "移除本机安装";
@@ -113,7 +113,7 @@ public partial class SetupWindow : Window
             ShowPanel(Phase.UninstallReady);
             TxtUninstallLead.Text =
                 "程序文件会被完整删除；桌面布局、登录态与设置默认保留，方便以后重新安装后继续使用。";
-            SetHint("确认后会先让正在运行的 MiHomeHub 退出");
+            SetHint("确认后会先让正在运行的 MIWIHomeDeck 退出");
             BtnPrimary.Content = "卸载";
             return;
         }
@@ -123,7 +123,7 @@ public partial class SetupWindow : Window
         _phase = Phase.Ready;
         ShowPanel(Phase.Ready);
 
-        TxtTitle.Text = "MiHomeHub";
+        TxtTitle.Text = "MIWIHomeDeck";
         TxtSubtitle.Text = package is null ? "版本 1.0.0" : $"版本 {package}";
         TxtInstallPath.Text = _preview.Root;
         BtnSecondary.Content = "取消";
@@ -135,12 +135,12 @@ public partial class SetupWindow : Window
         }
         else if (package is not null && SetupFiles.CompareVersions(package, installed) > 0)
         {
-            SetHint("设置和数据都会保留；会先让正在运行的 MiHomeHub 退出");
+            SetHint("设置和数据都会保留；会先让正在运行的 MIWIHomeDeck 退出");
             BtnPrimary.Content = $"更新到 {package}";
         }
         else
         {
-            SetHint("设置和数据都会保留；会先让正在运行的 MiHomeHub 退出");
+            SetHint("设置和数据都会保留；会先让正在运行的 MIWIHomeDeck 退出");
             BtnPrimary.Content = "重新安装";
         }
 
@@ -182,7 +182,7 @@ public partial class SetupWindow : Window
 
     /// <summary>
     /// 选中的目录落到安装根：空目录直接用它；非空目录（用户常直接选 D:\Apps）或盘根
-    /// 自动落到其下的 MiHomeHub 子目录——卸载只删这个子目录，不会带走别人的文件。
+    /// 自动落到其下的 MIWIHomeDeck 子目录——卸载只删这个子目录，不会带走别人的文件。
     /// </summary>
     private void ApplyTargetRoot(string picked)
     {
@@ -197,7 +197,7 @@ public partial class SetupWindow : Window
         {
             try
             {
-                var child = SetupFiles.Normalize(Path.Combine(normalized, "MiHomeHub"));
+                var child = SetupFiles.Normalize(Path.Combine(normalized, "MIWIHomeDeck"));
                 SetupPaths.ValidateTargetRoot(child);
                 SetTargetRoot(child);
                 return;
@@ -270,7 +270,7 @@ public partial class SetupWindow : Window
         var updated = result.PreviousVersion is not null && result.Version is not null
                       && result.PreviousVersion != result.Version;
         TxtSubtitle.Text = result.Version is null ? "已安装到当前用户目录" : $"已安装 · 版本 {result.Version}";
-        TxtDoneTitle.Text = updated ? "MiHomeHub 已更新到最新版本" : "MiHomeHub 已安装完成";
+        TxtDoneTitle.Text = updated ? "MIWIHomeDeck 已更新到最新版本" : "MIWIHomeDeck 已安装完成";
         TxtDoneDetail.Text = $"安装位置：{result.Root}";
         SetHint(null);
         LaunchRow.IsVisible = true;
@@ -324,7 +324,7 @@ public partial class SetupWindow : Window
             TxtSubtitle.Text = _preview.InstalledVersion is { } version
                 ? $"版本 {version} 已移除"
                 : "已从本机移除";
-            TxtDoneTitle.Text = "MiHomeHub 已卸载";
+            TxtDoneTitle.Text = "MIWIHomeDeck 已卸载";
             TxtDoneDetail.Text = SwitchRemoveData.IsChecked == true
                 ? "程序文件与布局、登录、设置均已删除。"
                 : "程序文件已删除，布局与设置已保留。";

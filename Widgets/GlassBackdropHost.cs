@@ -1,8 +1,8 @@
 using System;
 using System.Runtime.InteropServices;
-using MiHomeHub.Widgets;
+using MIWIHomeDeck.Widgets;
 
-namespace MiHomeHub.Widgets;
+namespace MIWIHomeDeck.Widgets;
 
 /// <summary>
 /// 设置面板的**真·实时**背景毛玻璃：一个独立的分层窗口 + 自持合成层（<c>Zonex.Glass.dll</c>）。

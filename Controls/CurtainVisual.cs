@@ -9,7 +9,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
-namespace MiHomeHub.Controls;
+namespace MIWIHomeDeck.Controls;
 
 /// <summary>
 /// 窗帘开合的可视化：一扇窗、两片对开的纱帘，<see cref="Position"/> 是开合度

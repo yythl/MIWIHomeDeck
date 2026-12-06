@@ -1,8 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="clr-namespace:MiHomeHub.ViewModels"
-        xmlns:ctl="clr-namespace:MiHomeHub.Controls"
-        x:Class="MiHomeHub.Views.TimerEditorWindow"
+        xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
+        xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
+        x:Class="MIWIHomeDeck.Views.TimerEditorWindow"
         x:DataType="vm:TimerEditorVm"
         Title="定时"
         SystemDecorations="None"
@@ -15,7 +15,7 @@
     <!-- 新建 / 编辑定时：方式 → 时间 → 设备动作，一张卡片里改完。
          状态都挂在 TimerEditorVm 上，「保存 / 取消 / 删除」走它自己的命令。 -->
     <Window.Styles>
-        <StyleInclude Source="avares://MiHomeHub/Themes/MainWindowStyles.axaml" />
+        <StyleInclude Source="avares://MIWIHomeDeck/Themes/MainWindowStyles.axaml" />
         <!-- 移除前的弱确认：第一次点 × 整行泛红，再点一次才真删 -->
         <Style Selector="Border.ActionRow">
             <Setter Property="Background" Value="{DynamicResource Surface4Brush}" />

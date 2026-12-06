@@ -6,12 +6,12 @@ using System.IO;
 using System.Text.Json;
 using System.Threading.Tasks;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 米家 App「更换图标」内置目录探针（只读）：把 /v2/device/switch_subclass 的原始响应落盘，
 /// 确认图标 id、名称和图片地址，再决定内置图标怎么接。
-/// 用法：MiHomeHub.exe --icon-catalog
+/// 用法：MIWIHomeDeck.exe --icon-catalog
 /// </summary>
 internal static class IconCatalogProbe
 {

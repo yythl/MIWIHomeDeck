@@ -4,7 +4,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace MiHomeHub.Services.MacOS;
+namespace MIWIHomeDeck.Services.MacOS;
 
 /// <summary>
 /// macOS 前台进程判定：Windows 版用 GetForegroundWindow + GetWindowThreadProcessId，

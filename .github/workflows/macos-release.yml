@@ -3,12 +3,12 @@ name: macos-release
 # macOS 打包流水线：同一套 C# / .NET 10 + Avalonia 代码，出 .app + .dmg。
 #
 # 资产命名与仓库既有的 update.json 机制保持同构（不修改 Windows 版脚本）：
-#   scripts/package-setup.ps1:142  $setupName = "MiHomeHub-Setup-$targetVersion-$Rid.exe"
-#   scripts/release-github.ps1:77  $setups = @(Get-ChildItem ... -Filter "MiHomeHub-Setup-$targetVersion-*.exe" ...)
+#   scripts/package-setup.ps1:142  $setupName = "MIWIHomeDeck-Setup-$targetVersion-$Rid.exe"
+#   scripts/release-github.ps1:77  $setups = @(Get-ChildItem ... -Filter "MIWIHomeDeck-Setup-$targetVersion-*.exe" ...)
 #   scripts/release-github.ps1:78  $sums   = Get-ChildItem ... -Filter "SHA256SUMS.txt" ...
 #   scripts/release-github.ps1:79  $manifest = Get-ChildItem ... -Filter "update.json" ...
 # macOS 侧对应：
-#   分发件   MiHomeHub-Setup-<版本>-<rid>.dmg          （同构：只有扩展名不同）
+#   分发件   MIWIHomeDeck-Setup-<版本>-<rid>.dmg          （同构：只有扩展名不同）
 #   校验清单 SHA256SUMS-macos-<rid>.txt                （带 rid 后缀，避免覆盖 Windows 的 SHA256SUMS.txt）
 #   更新清单 update-macos-<rid>.json                   （字段与 update.json 完全一致）
 # 之所以给清单加 -<rid> 后缀：同一个 Release 上 Windows 的 update.json / SHA256SUMS.txt
@@ -53,7 +53,7 @@ jobs:
         id: ver
         shell: bash
         run: |
-          v="$(sed -n 's:.*<Version>\([^<]*\)</Version>.*:\1:p' MiHomeHub.csproj | head -n 1 | tr -d '[:space:]')"
+          v="$(sed -n 's:.*<Version>\([^<]*\)</Version>.*:\1:p' MIWIHomeDeck.csproj | head -n 1 | tr -d '[:space:]')"
           if [ -z "$v" ]; then echo "读不到版本号"; exit 1; fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "version = $v"
@@ -76,11 +76,11 @@ jobs:
         run: |
           set -euo pipefail
           v="${{ steps.ver.outputs.version }}"
-          app="publish/release/$v/${{ matrix.rid }}/MiHomeHub.app"
+          app="publish/release/$v/${{ matrix.rid }}/MIWIHomeDeck.app"
           test -d "$app"
-          test -x "$app/Contents/MacOS/MiHomeHub"
+          test -x "$app/Contents/MacOS/MIWIHomeDeck"
           test -f "$app/Contents/Info.plist"
-          test -f "$app/Contents/Resources/MiHomeHub.icns"
+          test -f "$app/Contents/Resources/MIWIHomeDeck.icns"
           # 最低系统版本必须是 12.0
           min="$(plutil -extract LSMinimumSystemVersion raw -o - "$app/Contents/Info.plist")"
           if [ "$min" != "12.0" ]; then echo "LSMinimumSystemVersion = ${min}（期望 12.0）"; exit 1; fi
@@ -102,7 +102,7 @@ jobs:
           PY
           # 后台配置（写在这份基础配置里）缺了不影响软件运行：更新回落 GitHub、匿名统计不发送，
           # 所以这里只提示不中止，包照常发布
-          cfg="$app/Contents/Resources/MiHomeHub.settings.json"
+          cfg="$app/Contents/Resources/MIWIHomeDeck.settings.json"
           python3 - "$cfg" <<'PYCFG'
           import json, re, sys
           try:
@@ -123,14 +123,14 @@ jobs:
           v="${{ steps.ver.outputs.version }}"
           rid="${{ matrix.rid }}"
           dir="publish/release/$v"
-          dmg="$dir/MiHomeHub-Setup-$v-$rid.dmg"
+          dmg="$dir/MIWIHomeDeck-Setup-$v-$rid.dmg"
           manifest="$dir/update-macos-$rid.json"
           sums="$dir/SHA256SUMS-macos-$rid.txt"
           for f in "$dmg" "$manifest" "$sums"; do
             if [ ! -f "$f" ]; then echo "缺少产物：$f"; exit 1; fi
           done
-          # 资产名必须与 package-setup.ps1 的 $setupName = "MiHomeHub-Setup-$targetVersion-$Rid.exe" 同构
-          if [ "$(basename "$dmg")" != "MiHomeHub-Setup-$v-$rid.dmg" ]; then
+          # 资产名必须与 package-setup.ps1 的 $setupName = "MIWIHomeDeck-Setup-$targetVersion-$Rid.exe" 同构
+          if [ "$(basename "$dmg")" != "MIWIHomeDeck-Setup-$v-$rid.dmg" ]; then
             echo "资产名不符合命名约定：$(basename "$dmg")"; exit 1
           fi
           # 清单字段与 package-setup.ps1 的 manifest 结构一致
@@ -152,10 +152,10 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: MiHomeHub-macOS-${{ steps.ver.outputs.version }}-${{ matrix.rid }}
+          name: MIWIHomeDeck-macOS-${{ steps.ver.outputs.version }}-${{ matrix.rid }}
           path: |
-            publish/release/${{ steps.ver.outputs.version }}/${{ matrix.rid }}/MiHomeHub.app
-            publish/release/${{ steps.ver.outputs.version }}/MiHomeHub-Setup-${{ steps.ver.outputs.version }}-${{ matrix.rid }}.dmg
+            publish/release/${{ steps.ver.outputs.version }}/${{ matrix.rid }}/MIWIHomeDeck.app
+            publish/release/${{ steps.ver.outputs.version }}/MIWIHomeDeck-Setup-${{ steps.ver.outputs.version }}-${{ matrix.rid }}.dmg
           if-no-files-found: error
           retention-days: 30
 
@@ -173,7 +173,7 @@ jobs:
           tag="${GITHUB_REF_NAME}"
           dir="publish/release/$v"
           files=(
-            "$dir/MiHomeHub-Setup-$v-$rid.dmg"
+            "$dir/MIWIHomeDeck-Setup-$v-$rid.dmg"
             "$dir/update-macos-$rid.json"
             "$dir/SHA256SUMS-macos-$rid.txt"
           )
@@ -185,11 +185,11 @@ jobs:
           fi
           if [[ -s "$notes" ]]; then
             gh release view "$tag" >/dev/null 2>&1 \
-              || gh release create "$tag" --title "MiHomeHub $tag" --notes-file "$notes" \
+              || gh release create "$tag" --title "MIWIHomeDeck $tag" --notes-file "$notes" \
               || true
           else
             gh release view "$tag" >/dev/null 2>&1 \
-              || gh release create "$tag" --title "MiHomeHub $tag" --generate-notes \
+              || gh release create "$tag" --title "MIWIHomeDeck $tag" --generate-notes \
               || true
           fi
           gh release upload "$tag" "${files[@]}" --clobber

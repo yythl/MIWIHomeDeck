@@ -6,9 +6,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using MiHomeHub.Services;
+using MIWIHomeDeck.Services;
 
-namespace MiHomeHub.Widgets;
+namespace MIWIHomeDeck.Widgets;
 
 /// <summary>
 /// 贴桌面卡片的统一窗体外观：20px 大圆角 + 原生磨砂 + 投影（<see cref="GlassBackdropHost"/>），

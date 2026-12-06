@@ -1,10 +1,10 @@
 // Copyright (C) 2026 Feiyu
 // SPDX-License-Identifier: GPL-3.0-only
 
-using MiHomeHub.ViewModels;
-using MiHomeHub.Views;
+using MIWIHomeDeck.ViewModels;
+using MIWIHomeDeck.Views;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 监控大屏的宿主：整台电脑只开一扇窗，重复点首页「监控」卡只把它叫到前面。

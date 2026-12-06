@@ -3,14 +3,14 @@
              
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              
-    xmlns:m="clr-namespace:MiHomeHub.Models"
+    xmlns:m="clr-namespace:MIWIHomeDeck.Models"
              
-    xmlns:vm="clr-namespace:MiHomeHub.ViewModels"
+    xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
              
-    xmlns:ctl="clr-namespace:MiHomeHub.Controls"
+    xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
              
-    xmlns:views="clr-namespace:MiHomeHub.Views"
-             x:Class="MiHomeHub.Views.HomeView">
+    xmlns:views="clr-namespace:MIWIHomeDeck.Views"
+             x:Class="MIWIHomeDeck.Views.HomeView">
     <UserControl.Styles>
         <!-- 趋势卡右上角的数据来源下拉平时不露面：卡片悬停才淡进来，静止时那一角是空的，
              不跟「较昨日」抢位置。透明度不参与布局，浮出/退场不会让标题行重排 -->

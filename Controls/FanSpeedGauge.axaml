@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:ctl="clr-namespace:MiHomeHub.Controls"
-             x:Class="MiHomeHub.Controls.FanSpeedGauge">
+             xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
+             x:Class="MIWIHomeDeck.Controls.FanSpeedGauge">
     <!-- 空调风速档位条：左边「自动」这类非阶梯档做成胶囊，右边一档到最高档排成一列逐级升高的柱子。
          桌面空调卡和设备详情抽屉用的是同一个控件，档位表、当前值、下发命令从宿主传进来，
          柱子的配色也由宿主指定（玻璃卡与抽屉卡的底不一样，同一种透明白在两边轻重不同）。 -->

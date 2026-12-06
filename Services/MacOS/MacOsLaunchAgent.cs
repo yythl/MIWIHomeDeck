@@ -10,10 +10,10 @@ using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 
-namespace MiHomeHub.Services.MacOS;
+namespace MIWIHomeDeck.Services.MacOS;
 
 /// <summary>
-/// macOS 开机启动 = 当前用户的 LaunchAgent（~/Library/LaunchAgents/com.mihomehub.app.plist）。
+/// macOS 开机启动 = 当前用户的 LaunchAgent（~/Library/LaunchAgents/com.miwihomedeck.app.plist）。
 /// 对应 Windows 侧的 HKCU Run 键：都只对当前用户生效，不需要管理员权限。
 /// <para>
 /// 装在 LaunchAgents 而不是 LaunchDaemons：这是 GUI 程序，要能随用户登录在交互会话里跑。
@@ -23,15 +23,15 @@ namespace MiHomeHub.Services.MacOS;
 internal static class MacOsLaunchAgent
 {
     /// <summary>LaunchAgent 的 Label，同时用作 plist 文件名。</summary>
-    private const string Label = "com.mihomehub.app";
+    private const string Label = "com.miwihomedeck.app";
 
-    private const string FileName = "com.mihomehub.app.plist";
+    private const string FileName = "com.miwihomedeck.app.plist";
 
     /// <summary>
     /// plist 里写死的环境变量标记：launchd 拉起进程时带上它，
     /// 进程据此判断「我是被开机自启拉起来的那个副本」。
     /// </summary>
-    private const string LaunchdMarkerEnv = "MIHOMEHUB_LAUNCHD";
+    private const string LaunchdMarkerEnv = "MIWIHOMEDECK_LAUNCHD";
 
     /// <summary>
     /// 当前进程是不是 launchd（开机自启）拉起来的。
@@ -132,7 +132,7 @@ internal static class MacOsLaunchAgent
         // 先让用户把 app 拖进「应用程序」，下次启动再同步。
         if (IsTransientRunPath(executablePath))
         {
-            LastError = "请先把 MiHomeHub 拖进「应用程序」文件夹，再开启开机启动";
+            LastError = "请先把 MIWIHomeDeck 拖进「应用程序」文件夹，再开启开机启动";
             DesktopLog.Write($"[launchagent] 跳过临时运行路径：{executablePath}");
             return;
         }

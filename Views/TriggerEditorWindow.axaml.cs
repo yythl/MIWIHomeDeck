@@ -7,10 +7,10 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using MiHomeHub.Models;
-using MiHomeHub.ViewModels;
+using MIWIHomeDeck.Models;
+using MIWIHomeDeck.ViewModels;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 /// <summary>
 /// 触发条件的添加 / 编辑弹窗宿主：无边框透明窗体里放一张居中的 DialogPopup 卡片。

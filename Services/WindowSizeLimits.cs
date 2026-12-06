@@ -3,7 +3,7 @@
 
 using System;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 窗口尺寸的「不许离谱」上限。

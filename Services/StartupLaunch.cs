@@ -3,7 +3,7 @@
 
 using System;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 判断当前进程是怎么起来的：手动打开（双击图标 / Dock / 开始菜单）还是系统开机自启拉起。

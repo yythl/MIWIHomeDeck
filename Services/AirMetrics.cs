@@ -4,9 +4,9 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using MiHomeHub.Models;
+using MIWIHomeDeck.Models;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>空气读数的档位：绿（好）/ 琥珀（略高）/ 红（超标）。</summary>
 public enum AirTone

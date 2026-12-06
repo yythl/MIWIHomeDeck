@@ -11,10 +11,10 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using MiHomeHub.Models;
-using MiHomeHub.Services;
+using MIWIHomeDeck.Models;
+using MIWIHomeDeck.Services;
 
-namespace MiHomeHub.ViewModels;
+namespace MIWIHomeDeck.ViewModels;
 
 /// <summary>
 /// 图标选择弹窗的状态：内置图库、贴 SVG 代码 / 导入 .svg 文件、选 PNG 等位图三种来源。

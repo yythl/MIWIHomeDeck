@@ -3,9 +3,9 @@
 
 using System;
 using System.Collections.Generic;
-using MiHomeHub.Models;
+using MIWIHomeDeck.Models;
 
-namespace MiHomeHub.Services.MacOS;
+namespace MIWIHomeDeck.Services.MacOS;
 
 /// <summary>
 /// 键位对照表：<b>Win32 虚拟键码 ↔ Carbon 虚拟键码（kVK_*）</b>。

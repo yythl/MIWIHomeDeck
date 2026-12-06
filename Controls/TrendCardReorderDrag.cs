@@ -10,9 +10,9 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using MiHomeHub.Models;
+using MIWIHomeDeck.Models;
 
-namespace MiHomeHub.Controls;
+namespace MIWIHomeDeck.Controls;
 
 /// <summary>
 /// 「数据看板」编辑弹窗里的行排序：只从每行左侧的六点抓手起拖。

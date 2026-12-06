@@ -7,10 +7,10 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using MiHomeHub.Models;
-using MiHomeHub.Services;
+using MIWIHomeDeck.Models;
+using MIWIHomeDeck.Services;
 
-namespace MiHomeHub.ViewModels;
+namespace MIWIHomeDeck.ViewModels;
 
 /// <summary>
 /// 首页「数据看板」趋势卡的数据侧。

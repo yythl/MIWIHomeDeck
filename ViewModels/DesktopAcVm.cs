@@ -9,10 +9,10 @@ using System.Linq;
 using Avalonia;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using MiHomeHub.Models;
-using MiHomeHub.Services;
+using MIWIHomeDeck.Models;
+using MIWIHomeDeck.Services;
 
-namespace MiHomeHub.ViewModels;
+namespace MIWIHomeDeck.ViewModels;
 
 /// <summary>
 /// 桌面空调分区：一张按图 1 布局的大空调控制卡（当前温度 + 环形目标温度盘 + 模式/风速 + 电源）。

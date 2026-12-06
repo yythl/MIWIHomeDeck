@@ -3,9 +3,9 @@
 
 using System;
 using Avalonia.Controls;
-using MiHomeHub.ViewModels;
+using MIWIHomeDeck.ViewModels;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 public partial class ScenesView : UserControl
 {

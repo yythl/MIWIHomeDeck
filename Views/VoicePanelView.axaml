@@ -1,9 +1,9 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:m="clr-namespace:MiHomeHub.Models"
-             xmlns:vm="clr-namespace:MiHomeHub.ViewModels"
-             xmlns:ctl="clr-namespace:MiHomeHub.Controls"
-             x:Class="MiHomeHub.Views.VoicePanelView"
+             xmlns:m="clr-namespace:MIWIHomeDeck.Models"
+             xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
+             xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
+             x:Class="MIWIHomeDeck.Views.VoicePanelView"
              x:DataType="vm:MainViewModel">
     <Border x:Name="VoicePanel" Classes="VoicePanel" Width="344"
             HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12,2,0,0"

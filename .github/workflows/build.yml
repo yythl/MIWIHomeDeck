@@ -40,12 +40,12 @@ jobs:
         id: ver
         shell: pwsh
         run: |
-          $v = [regex]::Match((Get-Content MiHomeHub.csproj -Raw), '<Version>([^<]+)</Version>').Groups[1].Value.Trim()
+          $v = [regex]::Match((Get-Content MIWIHomeDeck.csproj -Raw), '<Version>([^<]+)</Version>').Groups[1].Value.Trim()
           "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           Write-Host "version = $v"
 
       - name: Restore
-        run: dotnet restore MiHomeHub.csproj -p:Configuration=Release
+        run: dotnet restore MIWIHomeDeck.csproj -p:Configuration=Release
         shell: pwsh
 
       - name: Publish single-file exe
@@ -71,14 +71,14 @@ jobs:
           $v = "${{ steps.ver.outputs.version }}"
           $rid = "${{ matrix.rid }}"
           $releaseDir = Join-Path $PWD "publish\release\$v"
-          $setup = Join-Path $releaseDir "MiHomeHub-Setup-$v-$rid.exe"
+          $setup = Join-Path $releaseDir "MIWIHomeDeck-Setup-$v-$rid.exe"
           $manifestName = if ($rid -eq "win-arm64") { "update-arm64.json" } else { "update.json" }
           $manifest = Join-Path $releaseDir $manifestName
           $sumsName = if ($rid -eq "win-arm64") { "SHA256SUMS-arm64.txt" } else { "SHA256SUMS.txt" }
           if (-not (Test-Path -LiteralPath $setup)) { throw "installer not found: $setup" }
           if (-not (Test-Path -LiteralPath $manifest)) { throw "$manifestName not found: $manifest" }
 
-          # 版本目录只放发布资产：安装包 + 对应架构的清单 + 校验清单，不放便携 MiHomeHub.exe
+          # 版本目录只放发布资产：安装包 + 对应架构的清单 + 校验清单，不放便携 MIWIHomeDeck.exe
           $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $setup).Hash.ToLowerInvariant()
           [System.IO.File]::WriteAllLines(
             (Join-Path $releaseDir $sumsName),
@@ -91,7 +91,7 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: MiHomeHub-${{ steps.ver.outputs.version }}-${{ matrix.rid }}
+          name: MIWIHomeDeck-${{ steps.ver.outputs.version }}-${{ matrix.rid }}
           path: publish/release/${{ steps.ver.outputs.version }}/
           if-no-files-found: error
           retention-days: 30
@@ -111,14 +111,14 @@ jobs:
         id: ver
         shell: pwsh
         run: |
-          $v = [regex]::Match((Get-Content MiHomeHub.csproj -Raw), '<Version>([^<]+)</Version>').Groups[1].Value.Trim()
+          $v = [regex]::Match((Get-Content MIWIHomeDeck.csproj -Raw), '<Version>([^<]+)</Version>').Groups[1].Value.Trim()
           "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           Write-Host "version = $v"
 
       - name: Download installers
         uses: actions/download-artifact@v4
         with:
-          pattern: MiHomeHub-${{ steps.ver.outputs.version }}-*
+          pattern: MIWIHomeDeck-${{ steps.ver.outputs.version }}-*
           path: publish/release/${{ steps.ver.outputs.version }}
           merge-multiple: true
 
@@ -142,8 +142,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            publish/release/${{ steps.ver.outputs.version }}/MiHomeHub-Setup-${{ steps.ver.outputs.version }}-win-x64.exe
-            publish/release/${{ steps.ver.outputs.version }}/MiHomeHub-Setup-${{ steps.ver.outputs.version }}-win-arm64.exe
+            publish/release/${{ steps.ver.outputs.version }}/MIWIHomeDeck-Setup-${{ steps.ver.outputs.version }}-win-x64.exe
+            publish/release/${{ steps.ver.outputs.version }}/MIWIHomeDeck-Setup-${{ steps.ver.outputs.version }}-win-arm64.exe
             publish/release/${{ steps.ver.outputs.version }}/SHA256SUMS.txt
             publish/release/${{ steps.ver.outputs.version }}/SHA256SUMS-arm64.txt
             publish/release/${{ steps.ver.outputs.version }}/update.json
@@ -167,14 +167,14 @@ jobs:
         id: ver
         shell: pwsh
         run: |
-          $v = [regex]::Match((Get-Content MiHomeHub.csproj -Raw), '<Version>([^<]+)</Version>').Groups[1].Value.Trim()
+          $v = [regex]::Match((Get-Content MIWIHomeDeck.csproj -Raw), '<Version>([^<]+)</Version>').Groups[1].Value.Trim()
           "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           Write-Host "version = $v"
 
       - name: Download installers
         uses: actions/download-artifact@v4
         with:
-          pattern: MiHomeHub-${{ steps.ver.outputs.version }}-*
+          pattern: MIWIHomeDeck-${{ steps.ver.outputs.version }}-*
           path: publish/release/${{ steps.ver.outputs.version }}
           merge-multiple: true
 
@@ -186,13 +186,13 @@ jobs:
           $v = "${{ steps.ver.outputs.version }}"
           $dir = Join-Path $PWD "publish\release\$v"
           $files = @(Get-ChildItem -LiteralPath $dir -File |
-            Where-Object { $_.Name -like "MiHomeHub-Setup-*.exe" -or $_.Name -like "SHA256SUMS*.txt" -or $_.Name -eq "update.json" -or $_.Name -eq "update-arm64.json" } |
+            Where-Object { $_.Name -like "MIWIHomeDeck-Setup-*.exe" -or $_.Name -like "SHA256SUMS*.txt" -or $_.Name -eq "update.json" -or $_.Name -eq "update-arm64.json" } |
             ForEach-Object { $_.FullName })
           gh release view test *> $null
           if ($LASTEXITCODE -ne 0) {
             if (-not (git tag --list test)) { git tag test }
             git push origin test
-            gh release create test @files --title "MiHomeHub 测试通道（内部验证）" --prerelease --notes "内部测试版本，正式通道不会分发。"
+            gh release create test @files --title "MIWIHomeDeck 测试通道（内部验证）" --prerelease --notes "内部测试版本，正式通道不会分发。"
           } else {
             gh release upload test @files --clobber
             gh release edit test --prerelease

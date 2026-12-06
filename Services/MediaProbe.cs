@@ -7,13 +7,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 曲目信息只读探针：用米家登录态换小爱服务令牌，逐台打印 player_get_play_status 的基础字段。
 ///
-/// 用法：MiHomeHub.exe --media-probe [did]
-/// 输出：%APPDATA%\Feiyu\MiHomeHub\speaker-probe\media.txt
+/// 用法：MIWIHomeDeck.exe --media-probe [did]
+/// 输出：%APPDATA%\Feiyu\MIWIHomeDeck\speaker-probe\media.txt
 /// </summary>
 internal static class MediaProbe
 {

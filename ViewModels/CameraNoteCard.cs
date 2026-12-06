@@ -1,9 +1,9 @@
 // Copyright (C) 2026 Feiyu
 // SPDX-License-Identifier: GPL-3.0-only
 
-using MiHomeHub.Services.CameraMedia;
+using MIWIHomeDeck.Services.CameraMedia;
 
-namespace MiHomeHub.ViewModels;
+namespace MIWIHomeDeck.ViewModels;
 
 /// <summary>
 /// 实时画面那块提示卡的内容。诊断结果、声音静默、操作结果都翻成这一份，

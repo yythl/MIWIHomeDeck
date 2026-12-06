@@ -23,13 +23,13 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using MiHomeHub.Models;
-using MiHomeHub.Services;
-using MiHomeHub.Services.Telemetry;
-using MiHomeHub.Services.Update;
+using MIWIHomeDeck.Models;
+using MIWIHomeDeck.Services;
+using MIWIHomeDeck.Services.Telemetry;
+using MIWIHomeDeck.Services.Update;
 using QRCoder;
 
-namespace MiHomeHub.ViewModels;
+namespace MIWIHomeDeck.ViewModels;
 
 public partial class MainViewModel : ObservableObject
 {
@@ -6367,7 +6367,7 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>关于页「开源仓库」链接：两个平台都指向本仓库
     /// （GPL-3.0 第 6 节要求能拿到与二进制对应的完整源码，macOS 移植分支也在本仓库）。</summary>
-    public string RepoUrl { get; } = "https://github.com/Feiyudevs/MiHomeHub";
+    public string RepoUrl { get; } = "https://github.com/yythl/MIWIHomeDeck";
 
     /// <summary>关于页「作者网站」链接。</summary>
     public string AuthorUrl { get; } = "https://feiyux.cn/";
@@ -6560,7 +6560,7 @@ public partial class MainViewModel : ObservableObject
     {
         if (_pendingUpdate is not { } manifest || IsUpdateBusy) return;
 
-        // 便携运行（直接跑 publish\sc-win-x64\MiHomeHub.exe）不自动更新：安装器会装到默认目录并另起一份
+        // 便携运行（直接跑 publish\sc-win-x64\MIWIHomeDeck.exe）不自动更新：安装器会装到默认目录并另起一份
         if (!UpdateService.IsRunningFromInstall(out var installRoot))
         {
             UpdateStatusText = OperatingSystem.IsMacOS()

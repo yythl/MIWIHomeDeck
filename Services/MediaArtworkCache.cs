@@ -9,7 +9,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 曲目封面小缓存：按 URL 去重下载，最多保留 24 张，避免每次轮询都重新拉图。

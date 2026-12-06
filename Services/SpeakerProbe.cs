@@ -6,16 +6,16 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using MiHomeHub.Models;
+using MIWIHomeDeck.Models;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 音箱播放状态只读探针：把每台音箱的 playing-state / volume 规格与云端回读值连读几次落盘，
 /// 用来判断「没在播放却显示播放中」是规格映射的问题，还是设备本身一直回 1。
 ///
-/// 用法：MiHomeHub.exe --speaker-probe
-/// 输出：%APPDATA%\Feiyu\MiHomeHub\speaker-probe\summary.txt
+/// 用法：MIWIHomeDeck.exe --speaker-probe
+/// 输出：%APPDATA%\Feiyu\MIWIHomeDeck\speaker-probe\summary.txt
 /// </summary>
 internal static class SpeakerProbe
 {
@@ -191,8 +191,8 @@ internal static class SpeakerProbe
     /// 文本指令探针：给指定 did（留空则全部音箱）下发 execute-text-directive，
     /// 把云端原始回包（含每条 code / message）落盘，区分「没送到设备」还是「送到了但设备不执行」。
     ///
-    /// 用法：MiHomeHub.exe --speaker-directive-probe [did] [文本]
-    /// 输出：%APPDATA%\Feiyu\MiHomeHub\speaker-probe\directive.txt
+    /// 用法：MIWIHomeDeck.exe --speaker-directive-probe [did] [文本]
+    /// 输出：%APPDATA%\Feiyu\MIWIHomeDeck\speaker-probe\directive.txt
     /// </summary>
     public static async Task RunDirectiveProbeAsync(string? did, string text)
     {
@@ -291,7 +291,7 @@ internal static class SpeakerProbe
     /// <summary>
     /// 单次读某台设备的 playing-state（3/1），用于核对下发后云端多久落定。
     ///
-    /// 用法：MiHomeHub.exe --speaker-state &lt;did&gt;
+    /// 用法：MIWIHomeDeck.exe --speaker-state &lt;did&gt;
     /// </summary>
     public static async Task RunReadStateAsync(string did)
     {
@@ -308,8 +308,8 @@ internal static class SpeakerProbe
     /// 设备级规格接口原始回包诊断：getspec 一直报 Base64 解不开，这里把原始字节头部落盘，
     /// 看它到底是 JSON / gzip / 被 RC4 加密的 base64，再决定怎么解。
     ///
-    /// 用法：MiHomeHub.exe --speaker-probe-spec &lt;did&gt;
-    /// 输出：%APPDATA%\Feiyu\MiHomeHub\speaker-probe\spec-raw.txt
+    /// 用法：MIWIHomeDeck.exe --speaker-probe-spec &lt;did&gt;
+    /// 输出：%APPDATA%\Feiyu\MIWIHomeDeck\speaker-probe\spec-raw.txt
     /// </summary>
     public static async Task RunSpecRawAsync(string did)
     {

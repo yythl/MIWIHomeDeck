@@ -7,10 +7,10 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
-using MiHomeHub.Models;
-using MiHomeHub.Services;
+using MIWIHomeDeck.Models;
+using MIWIHomeDeck.Services;
 
-namespace MiHomeHub.ViewModels;
+namespace MIWIHomeDeck.ViewModels;
 
 /// <summary>通用属性面板的一组（按 MIoT 服务分组），渲染成抽屉里的一张卡片。</summary>
 public sealed class SpecGroupVm

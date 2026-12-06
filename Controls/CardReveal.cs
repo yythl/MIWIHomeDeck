@@ -9,7 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
 
-namespace MiHomeHub.Controls;
+namespace MIWIHomeDeck.Controls;
 
 /// <summary>
 /// 列表卡片的入场动画：从右侧 20px 移入并淡入，同一列表第 N 张延后 30ms（最多错开 10 张）。

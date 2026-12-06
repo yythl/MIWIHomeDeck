@@ -1,8 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="clr-namespace:MiHomeHub.ViewModels"
-             xmlns:ctl="clr-namespace:MiHomeHub.Controls"
-             x:Class="MiHomeHub.Views.DeviceInfoPopup"
+             xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
+             xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
+             x:Class="MIWIHomeDeck.Views.DeviceInfoPopup"
              x:DataType="vm:MainViewModel"
              HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
              IsVisible="{Binding IsDrawerInfoPopupOpen}">

@@ -5,7 +5,7 @@ using System;
 using System.Runtime.InteropServices;
 using Avalonia;
 
-namespace MiHomeHub.Services.MacOS;
+namespace MIWIHomeDeck.Services.MacOS;
 
 /// <summary>
 /// macOS 全局光标位置（逻辑点，左上角原点，与 Avalonia 的 PixelPoint 同坐标系）。

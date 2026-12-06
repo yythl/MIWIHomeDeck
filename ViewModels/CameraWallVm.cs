@@ -8,11 +8,11 @@ using System.ComponentModel;
 using System.Linq;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
-using MiHomeHub.Models;
-using MiHomeHub.Services;
-using MiHomeHub.Services.CameraMedia;
+using MIWIHomeDeck.Models;
+using MIWIHomeDeck.Services;
+using MIWIHomeDeck.Services.CameraMedia;
 
-namespace MiHomeHub.ViewModels;
+namespace MIWIHomeDeck.ViewModels;
 
 /// <summary>
 /// 监控大屏：把当前家庭的摄像头一路一格铺开，一屏看全。

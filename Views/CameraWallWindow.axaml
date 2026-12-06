@@ -1,8 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="clr-namespace:MiHomeHub.ViewModels"
-        xmlns:ctl="clr-namespace:MiHomeHub.Controls"
-        x:Class="MiHomeHub.Views.CameraWallWindow"
+        xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
+        xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
+        x:Class="MIWIHomeDeck.Views.CameraWallWindow"
         x:DataType="vm:CameraWallVm"
         Title="监控大屏"
         Width="1320" Height="820"
@@ -16,7 +16,7 @@
          每一格都是一路自己的 <see cref="CameraWallTileVm"/>（复用单路独立窗的取流 / 解码 / 声音），
          静音、停止各管各的，状态按 did 记在本机；关掉窗口只收自己的流，不影响别的窗口。 -->
     <Window.Styles>
-        <StyleInclude Source="avares://MiHomeHub/Themes/MainWindowStyles.axaml" />
+        <StyleInclude Source="avares://MIWIHomeDeck/Themes/MainWindowStyles.axaml" />
 
         <!-- 一格：播放中铺黑（画面上下留边的黑条就融进底色），停着 / 让位时用主题淡底 -->
         <Style Selector="Border.WallTile">

@@ -7,7 +7,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 低层输入钩子的专用线程。
@@ -25,7 +25,7 @@ internal static class HookPump
 {
     private const uint WM_QUIT = 0x0012;
     private const uint PM_NOREMOVE = 0x0000;
-    private const string ExecMessageName = "MiHomeHub.HookPump.Exec";
+    private const string ExecMessageName = "MIWIHomeDeck.HookPump.Exec";
 
     private static readonly object Gate = new();
     private static readonly ConcurrentQueue<Action> Queue = new();
@@ -77,7 +77,7 @@ internal static class HookPump
         {
             if (_running) return true;
             Ready.Reset();
-            _thread = new Thread(Pump) { IsBackground = true, Name = "MiHomeHub.HookPump" };
+            _thread = new Thread(Pump) { IsBackground = true, Name = "MIWIHomeDeck.HookPump" };
             try { _thread.SetApartmentState(ApartmentState.STA); } catch { /* 平台不支持就按 MTA 跑 */ }
             _thread.Start();
         }
@@ -136,10 +136,10 @@ internal static class HookPump
     {
         _gateChecked = true;
 
-        if (Environment.GetEnvironmentVariable("MIHOMEHUB_NO_HOOKS") is "1" or "true" or "on")
+        if (Environment.GetEnvironmentVariable("MIWIHOMEDECK_NO_HOOKS") is "1" or "true" or "on")
         {
             _disabled = true;
-            _disabledWhy = "env MIHOMEHUB_NO_HOOKS";
+            _disabledWhy = "env MIWIHOMEDECK_NO_HOOKS";
             return;
         }
 

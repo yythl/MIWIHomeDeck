@@ -1,9 +1,9 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:m="clr-namespace:MiHomeHub.Models"
-             xmlns:vm="clr-namespace:MiHomeHub.ViewModels"
-             xmlns:ctl="clr-namespace:MiHomeHub.Controls"
-             x:Class="MiHomeHub.Views.EnvDetailDialogView"
+             xmlns:m="clr-namespace:MIWIHomeDeck.Models"
+             xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
+             xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
+             x:Class="MIWIHomeDeck.Views.EnvDetailDialogView"
              x:DataType="vm:MainViewModel">
     <ctl:DialogPopup CardWidth="470" CardMaxHeight="660"
                      Title="环境概览" Subtitle="{Binding EnvSourceText}"

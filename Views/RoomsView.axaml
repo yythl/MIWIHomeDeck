@@ -1,10 +1,10 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:m="clr-namespace:MiHomeHub.Models"
-             xmlns:vm="clr-namespace:MiHomeHub.ViewModels"
-             xmlns:ctl="clr-namespace:MiHomeHub.Controls"
-             xmlns:views="clr-namespace:MiHomeHub.Views"
-             x:Class="MiHomeHub.Views.RoomsView">
+             xmlns:m="clr-namespace:MIWIHomeDeck.Models"
+             xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
+             xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
+             xmlns:views="clr-namespace:MIWIHomeDeck.Views"
+             x:Class="MIWIHomeDeck.Views.RoomsView">
     <UserControl.Styles>
         <!-- 房间横幅图标兼作换图标入口：按钮壳全透明，外观完全交给里面那块圆角底 -->
         <Style Selector="Button.IconPick">

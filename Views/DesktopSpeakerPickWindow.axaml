@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="clr-namespace:MiHomeHub.ViewModels"
-        x:Class="MiHomeHub.Views.DesktopSpeakerPickWindow"
+        xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
+        x:Class="MIWIHomeDeck.Views.DesktopSpeakerPickWindow"
         x:DataType="vm:DesktopMediaVm"
         Title="选择音箱"
         Width="272" SizeToContent="Height"
@@ -16,7 +16,7 @@
     <Window.Styles>
         <!-- 与数据卡角上那枚玻璃下拉同一套（面板 / 行 / 悬停 / 当前项 / 入场都在 Themes/GlassPickStyles.axaml），
              本窗不再另写样式；「当前这台」由行上的 .current 类标记 -->
-        <StyleInclude Source="avares://MiHomeHub/Themes/GlassPickStyles.axaml" />
+        <StyleInclude Source="avares://MIWIHomeDeck/Themes/GlassPickStyles.axaml" />
     </Window.Styles>
 
     <!-- 窗口四周留 16 的透明：投影要画在窗口边界以内，贴边就会被裁成硬边 -->

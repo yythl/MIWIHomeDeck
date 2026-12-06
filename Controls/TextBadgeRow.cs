@@ -5,7 +5,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 
-namespace MiHomeHub.Controls;
+namespace MIWIHomeDeck.Controls;
 
 /// <summary>
 /// 一行「可省略的文字 + 紧随其后的角标」：第一个子元素吃剩余宽度（超长省略），

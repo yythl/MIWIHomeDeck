@@ -7,7 +7,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text.Json.Serialization;
 
-namespace MiHomeHub.Models;
+namespace MIWIHomeDeck.Models;
 
 /// <summary>本机定时任务的触发方式。</summary>
 public enum HomeTimerMode

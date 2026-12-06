@@ -93,7 +93,7 @@ desktop.ini
 *.rej
 
 # 本机私有配置（后台地址/app_id，不进仓库）
-MiHomeHub.settings.local.json
+MIWIHomeDeck.settings.local.json
 output/macos-build-next/
 
 # macOS 本地打包辅助与生成物（封存时自动生成，不发布）

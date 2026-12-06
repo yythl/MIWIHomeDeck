@@ -135,7 +135,7 @@ index 2c1b395..a01f7a5 100644
  	c := &Conn{
  		Conn:  conn,
  		isTCP: isTCP,
-+		// [MiHomeHub] channel 3 carries audio from devices that need cmdAudioStart
++		// [MIWIHomeDeck] channel 3 carries audio from devices that need cmdAudioStart
 +		// (xiaomi.wifispeaker.x6a); upstream leaves it nil. Share channel 2's pop
 +		// queue so audio packets surface on the same ReadPacket as video.
  		channels: [4]*dataChannel{
@@ -151,7 +151,7 @@ index 2c1b395..a01f7a5 100644
  		switch buf[1] {
  		case msgDrw:
  			ch := buf[5]
-+			// [MiHomeHub] channel 3 exists only on builds that wire it to channel 2's
++			// [MIWIHomeDeck] channel 3 exists only on builds that wire it to channel 2's
 +			// output (xiaomi.wifispeaker.x6a audio). If it is nil, upstream would
 +			// dereference it and crash. Report instead of dying, same as #2489.
 +			if ch >= byte(len(c.channels)) || c.channels[ch] == nil {
@@ -166,7 +166,7 @@ index 2c1b395..a01f7a5 100644
  	binary.BigEndian.PutUint32(req[8:], n)
  	copy(req[offset:], hdr)
 -	copy(req[offset+hdrSize:], hdr)
-+	// [MiHomeHub] upstream copied the header a second time instead of the audio
++	// [MIWIHomeDeck] upstream copied the header a second time instead of the audio
 +	// (go2rtc PR #2489): every packet sent to the camera held no sound.
 +	copy(req[offset+hdrSize:], payload)
  
@@ -180,7 +180,7 @@ index dcea284..ecdcb43 100644
  		return nil, err
  	}
  
-+	// [MiHomeHub] xiaomi.wifispeaker.x6a only sends audio after an explicit
++	// [MIWIHomeDeck] xiaomi.wifispeaker.x6a only sends audio after an explicit
 +	// cmdAudioStart on the same MISS session (enableaudio=1 is not enough).
 +	if query.Get("startaudio") == "1" {
 +		_ = client.StartAudio()

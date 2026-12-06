@@ -7,11 +7,11 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
-using MiHomeHub.Models;
+using MIWIHomeDeck.Models;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
-/// <summary>桌面组件布局持久化：%APPDATA%\Feiyu\MiHomeHub\desktop.json（与 theme.json / app.json 同目录）。</summary>
+/// <summary>桌面组件布局持久化：%APPDATA%\Feiyu\MIWIHomeDeck\desktop.json（与 theme.json / app.json 同目录）。</summary>
 public static class DesktopGroupStore
 {
     private static readonly string Dir = AppPaths.Dir;

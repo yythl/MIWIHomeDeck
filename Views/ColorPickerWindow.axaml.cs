@@ -11,11 +11,11 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
-using MiHomeHub.Services;
-using MiHomeHub.Services.MacOS;
-using MiHomeHub.ViewModels;
+using MIWIHomeDeck.Services;
+using MIWIHomeDeck.Services.MacOS;
+using MIWIHomeDeck.ViewModels;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 /// <summary>
 /// 通用自定义调色盘：HSV 色相条 + 饱和度/明度方块 + HEX 输入 + 常用色。

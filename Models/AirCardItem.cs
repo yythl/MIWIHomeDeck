@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using CommunityToolkit.Mvvm.ComponentModel;
-using MiHomeHub.Services;
+using MIWIHomeDeck.Services;
 
-namespace MiHomeHub.Models;
+namespace MIWIHomeDeck.Models;
 
 /// <summary>
 /// 首页「数据看板」里的一张空气小卡：一个指标一枚卡，只报一个数值 + 一句档位。

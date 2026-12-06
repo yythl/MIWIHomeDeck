@@ -4,7 +4,7 @@
 using System;
 using Avalonia.Controls;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 /// <summary>
 /// 贴桌面卡片窗的公共契约：设备分区窗与数据卡窗都实现这一份，

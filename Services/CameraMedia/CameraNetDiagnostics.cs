@@ -9,7 +9,7 @@ using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
 
-namespace MiHomeHub.Services.CameraMedia;
+namespace MIWIHomeDeck.Services.CameraMedia;
 
 /// <summary>
 /// 取流失败之后的一次网络侧体检：这台电脑到底能不能「看见」摄像机的局域网地址。

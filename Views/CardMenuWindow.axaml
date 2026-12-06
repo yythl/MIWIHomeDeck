@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="clr-namespace:MiHomeHub.ViewModels"
-        x:Class="MiHomeHub.Views.CardMenuWindow"
+        xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
+        x:Class="MIWIHomeDeck.Views.CardMenuWindow"
         x:DataType="vm:DataCardVm"
         Title="数据卡菜单"
         SizeToContent="WidthAndHeight" MinWidth="140"
@@ -16,7 +16,7 @@
     <Window.Styles>
         <!-- 桌面浮层菜单共用这一套（形状 / 行高 / 悬停淡入 / 入场都在 Themes/MenuPopupStyles.axaml）：
              数据卡菜单是基准，分区菜单、空调选择、音箱选择都引用同一份，不再各写一套 -->
-        <StyleInclude Source="avares://MiHomeHub/Themes/MenuPopupStyles.axaml" />
+        <StyleInclude Source="avares://MIWIHomeDeck/Themes/MenuPopupStyles.axaml" />
     </Window.Styles>
 
     <!-- 图标一律按 24 网格画好，再交给 13×13 的 Viewbox 包住 24×24 的 Panel 统一缩放，

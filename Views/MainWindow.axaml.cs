@@ -14,12 +14,12 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using System.Linq;
 using System.Threading.Tasks;
-using MiHomeHub.Services;
-using MiHomeHub.Controls;
-using MiHomeHub.Models;
-using MiHomeHub.ViewModels;
+using MIWIHomeDeck.Services;
+using MIWIHomeDeck.Controls;
+using MIWIHomeDeck.Models;
+using MIWIHomeDeck.ViewModels;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 public partial class MainWindow : CustomWindow
 {
@@ -208,7 +208,7 @@ public partial class MainWindow : CustomWindow
             return;
         }
         // 关闭即退出：托盘菜单窗口还挂在 lifetime 上，只关主窗不会结束进程，统一走退出
-        if (!AppSettingsStore.CloseToTray || MiHomeHub.App.TrayUnavailable)
+        if (!AppSettingsStore.CloseToTray || MIWIHomeDeck.App.TrayUnavailable)
         {
             e.Cancel = true;
             Dispatcher.UIThread.Post(ExitApplication);
@@ -1076,7 +1076,7 @@ public partial class MainWindow : CustomWindow
     {
         // 托盘没建起来时 Hide 等于把唯一入口藏掉（Dock 图标也找不到窗口）；
         // 这种降级状态下红点按「关闭应用」处理，Windows 的关闭按钮同样走退出。
-        if (MiHomeHub.App.TrayUnavailable)
+        if (MIWIHomeDeck.App.TrayUnavailable)
         {
             ExitApplication();
             return;

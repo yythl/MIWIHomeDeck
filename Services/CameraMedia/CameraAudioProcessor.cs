@@ -3,7 +3,7 @@
 
 using System;
 
-namespace MiHomeHub.Services.CameraMedia;
+namespace MIWIHomeDeck.Services.CameraMedia;
 
 /// <summary>
 /// 摄像头麦克风的定点处理，解出来的 16k 单声道 PCM 先过这里再交给播放器和录音。

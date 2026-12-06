@@ -4,7 +4,7 @@
 using System;
 using System.IO;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 未处理异常的落盘日志。

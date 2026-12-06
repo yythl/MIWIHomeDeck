@@ -12,13 +12,13 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using MiHomeHub.Models;
-using MiHomeHub.Services;
-using MiHomeHub.Services.MacOS;
-using MiHomeHub.ViewModels;
-using MiHomeHub.Widgets;
+using MIWIHomeDeck.Models;
+using MIWIHomeDeck.Services;
+using MIWIHomeDeck.Services.MacOS;
+using MIWIHomeDeck.ViewModels;
+using MIWIHomeDeck.Widgets;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 /// <summary>
 /// 分区独立顶层小窗：贴桌面（owner=Progman）+ 压底 + NOACTIVATE。
@@ -255,7 +255,7 @@ public partial class DesktopGroupWindow : Window, IDesktopWindow
         _hwnd = TryGetPlatformHandle()?.Handle ?? nint.Zero;
         if (_hwnd == nint.Zero) return;
 
-        // 显式置顶预览（MIHOMEHUB_DESKTOP_PREVIEW=1）：不贴桌面、改成置顶普通窗口，
+        // 显式置顶预览（MIWIHOMEDECK_DESKTOP_PREVIEW=1）：不贴桌面、改成置顶普通窗口，
         // 方便在其它窗口之上肉眼核对卡片排版/圆角/磨砂。日志开关不再影响层级。
         if (DesktopPreview.OnTop)
         {
@@ -342,7 +342,7 @@ public partial class DesktopGroupWindow : Window, IDesktopWindow
         if (SystemDecorations != Avalonia.Controls.SystemDecorations.None)
             SystemDecorations = Avalonia.Controls.SystemDecorations.None;
 
-        // 显式置顶预览（MIHOMEHUB_DESKTOP_PREVIEW=1）：只在需要肉眼核对排版时置顶，
+        // 显式置顶预览（MIWIHOMEDECK_DESKTOP_PREVIEW=1）：只在需要肉眼核对排版时置顶，
         // 日志开关不参与层级判定 —— 分区任何时候都不该浮到普通窗口之上
         if (DesktopPreview.OnTop)
         {

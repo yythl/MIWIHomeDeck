@@ -4,19 +4,19 @@
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
-using MiHomeHub.Services.MacOS;
+using MIWIHomeDeck.Services.MacOS;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 开机启动 = 当前用户 Run 键（HKCU\Software\Microsoft\Windows\CurrentVersion\Run）；
-/// macOS 上对应当前用户的 LaunchAgent（~/Library/LaunchAgents/com.mihomehub.app.plist）。
+/// macOS 上对应当前用户的 LaunchAgent（~/Library/LaunchAgents/com.miwihomedeck.app.plist）。
 /// Windows 侧直接调 advapi32，避免为注册表再引一个 NuGet 包（net10.0 非 windows TFM 不带 Registry）。
 /// </summary>
 public static class StartupRegistration
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string ValueName = "MiHomeHub";
+    private const string ValueName = "MIWIHomeDeck";
 
     private static readonly IntPtr HKeyCurrentUser = new(unchecked((int)0x80000001));
     private const int KeyQueryValue = 0x0001;
@@ -33,7 +33,7 @@ public static class StartupRegistration
 
     public static bool IsEnabled()
     {
-        // macOS：开机启动 = LaunchAgent（~/Library/LaunchAgents/com.mihomehub.app.plist）
+        // macOS：开机启动 = LaunchAgent（~/Library/LaunchAgents/com.miwihomedeck.app.plist）
         if (OperatingSystem.IsMacOS())
             return ExecutablePath is { } exe && MacOsLaunchAgent.IsEnabled(exe);
         return Command is { } cmd && string.Equals(Read(), cmd, StringComparison.OrdinalIgnoreCase);

@@ -10,9 +10,9 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using MiHomeHub.Models;
+using MIWIHomeDeck.Models;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>画面源自检停在哪个阶段：配置 → 网关 → 流 → 可用。</summary>
 public enum CameraProbeStage
@@ -249,7 +249,7 @@ public static class CameraBridge
             {
                 info.ArgumentList.Add("--force-window=yes");
                 info.ArgumentList.Add("--keep-open=no");
-                info.ArgumentList.Add("--title=MiHomeHub 摄像头");
+                info.ArgumentList.Add("--title=MIWIHomeDeck 摄像头");
             }
             else if (string.Equals(playerName, "VLC", StringComparison.OrdinalIgnoreCase))
             {

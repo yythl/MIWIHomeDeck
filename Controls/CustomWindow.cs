@@ -11,9 +11,9 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
-using MiHomeHub.Services;
+using MIWIHomeDeck.Services;
 
-namespace MiHomeHub.Controls;
+namespace MIWIHomeDeck.Controls;
 
 /// <summary>
 /// 自定义窗体基类：无边框 + 大圆角 + 自绘描边 / 投影（文档路线 B，不含毛玻璃与系统投影）。
@@ -454,7 +454,7 @@ public class CustomWindow : Window
         {
             // 诊断模式：只压这一帧，之后不再碰 DWM。用来在少数机器上做 A/B：
             // 关掉自愈以后「点托盘整机卡死」消失，就说明问题出在这条 DWM 自愈链上。
-            DesktopLog.Write("chrome repair disabled（no-chrome-repair.off / MIHOMEHUB_NO_CHROME_REPAIR）");
+            DesktopLog.Write("chrome repair disabled（no-chrome-repair.off / MIWIHOMEDECK_NO_CHROME_REPAIR）");
         }
         else
         {
@@ -511,7 +511,7 @@ public class CustomWindow : Window
     }
 
     /// <summary>
-    /// 诊断用：完全关掉窗框自愈（环境变量 MIHOMEHUB_NO_CHROME_REPAIR=1，或数据目录放一个
+    /// 诊断用：完全关掉窗框自愈（环境变量 MIWIHOMEDECK_NO_CHROME_REPAIR=1，或数据目录放一个
     /// no-chrome-repair.off）。只在极少数机器上「点托盘就整机卡死」时用来做 A/B 定位，
     /// 关掉后状态变化仍可能让系统外框短暂露出来，不能当常规配置。
     /// </summary>
@@ -521,7 +521,7 @@ public class CustomWindow : Window
         {
             if (_repairDisabled is { } known) return known;
 
-            var disabled = Environment.GetEnvironmentVariable("MIHOMEHUB_NO_CHROME_REPAIR") is "1" or "true" or "on";
+            var disabled = Environment.GetEnvironmentVariable("MIWIHOMEDECK_NO_CHROME_REPAIR") is "1" or "true" or "on";
             if (!disabled)
             {
                 try { disabled = File.Exists(Path.Combine(AppPaths.Dir, "no-chrome-repair.off")); }

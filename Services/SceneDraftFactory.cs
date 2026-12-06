@@ -3,9 +3,9 @@
 
 using System;
 using System.Text.Json.Nodes;
-using MiHomeHub.Models;
+using MIWIHomeDeck.Models;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 新建场景 / 自动化用的空白报文骨架。

@@ -7,11 +7,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
-using MiHomeHub.Models;
-using MiHomeHub.Services;
-using MiHomeHub.ViewModels;
+using MIWIHomeDeck.Models;
+using MIWIHomeDeck.Services;
+using MIWIHomeDeck.ViewModels;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 /// <summary>
 /// 桌面媒体分区的音量浮层：独立顶层小窗（贴桌面窗上的 Popup 会被压到普通窗口之下）。

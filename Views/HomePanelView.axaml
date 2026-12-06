@@ -1,9 +1,9 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:m="clr-namespace:MiHomeHub.Models"
-             xmlns:vm="clr-namespace:MiHomeHub.ViewModels"
-             xmlns:svc="clr-namespace:MiHomeHub.Services"
-             x:Class="MiHomeHub.Views.HomePanelView"
+             xmlns:m="clr-namespace:MIWIHomeDeck.Models"
+             xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
+             xmlns:svc="clr-namespace:MIWIHomeDeck.Services"
+             x:Class="MIWIHomeDeck.Views.HomePanelView"
              x:DataType="vm:MainViewModel">
     <!-- 与小爱 / 音乐浮层同一套开合动画（OverlayReveal）；宽度只够容纳家庭名 + 行尾勾选，
          菜单项整行拉满，不再跟着 344 的宽卡片走 —— 里面没有输入框/滑块，撑那么宽只会显空 -->

@@ -7,7 +7,7 @@ using System.Linq;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace MiHomeHub.Models;
+namespace MIWIHomeDeck.Models;
 
 /// <summary>浴霸常用功能的语义分类，用来决定前排按钮的名字、图标与排序。</summary>
 public enum BathFunctionKind

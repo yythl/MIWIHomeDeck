@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>体脂秤上的一个成员（米家「成员管理」里的那几位）。</summary>
 public sealed class ScaleMember

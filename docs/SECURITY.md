@@ -5,8 +5,8 @@
 扫码登录后，凭证加密保存在用户目录：
 
 ```
-Windows：%APPDATA%\Feiyu\MiHomeHub\auth.json
-macOS  ：~/Library/Application Support/Feiyu/MiHomeHub/auth.json
+Windows：%APPDATA%\Feiyu\MIWIHomeDeck\auth.json
+macOS  ：~/Library/Application Support/Feiyu/MIWIHomeDeck/auth.json
 ```
 
 - Windows 是 `dpapi:<Base64>`，只有登录该 Windows 账户的用户可解密；
@@ -29,14 +29,14 @@ macOS 早期版本曾把凭证存进登录钥匙串；检测到只剩 `keychain:
 
 「退出登录」会清除 `serviceToken` / `ssecurity`，但**保留** `passToken` 用于免扫码一键登录；
 如需彻底清除凭证，请在设置中执行退出后手动删除 `auth.json`，或删除整个
-`%APPDATA%\Feiyu\MiHomeHub\` 目录（会同时丢失本地偏好、设备缓存与桌面分组配置）。
+`%APPDATA%\Feiyu\MIWIHomeDeck\` 目录（会同时丢失本地偏好、设备缓存与桌面分组配置）。
 
 `.gitignore` 已忽略 `auth.json`、`app.json`、`theme.json`、`devices.json`、`crash_*.txt`、
 `*.log` 及各类探针输出。
 
 ## 调试探针
 
-`MiHomeHub.exe` 的部分命令行参数（设备触发器、场景、音箱探测）会把真实设备 `did` 与云端
+`MIWIHomeDeck.exe` 的部分命令行参数（设备触发器、场景、音箱探测）会把真实设备 `did` 与云端
 响应报文打印到控制台或写入本地文件。这些输出可能包含家庭与设备标识，分享前请自行脱敏。
 
 ## 网络与数据

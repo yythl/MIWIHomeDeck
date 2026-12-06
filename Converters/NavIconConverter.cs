@@ -7,10 +7,10 @@ using System.Globalization;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
 using Avalonia.Svg.Skia;
-using MiHomeHub.Models;
-using MiHomeHub.Services;
+using MIWIHomeDeck.Models;
+using MIWIHomeDeck.Services;
 
-namespace MiHomeHub.Converters;
+namespace MIWIHomeDeck.Converters;
 
 /// <summary>
 /// 侧栏 / 房间标题的 Tag 可能是裸 key 字符串（首页、智能、快捷键），也可能是

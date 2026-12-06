@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-	MiHomeHub macOS bundle 元信息模板。
+	MIWIHomeDeck macOS bundle 元信息模板。
 	package-macos.sh 用 sed 把 @@TOKEN@@ 替换成实际值，生成 Contents/Info.plist。
 	改这个文件前先看 build/macos/README.md。
 -->

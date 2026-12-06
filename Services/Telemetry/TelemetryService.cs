@@ -14,7 +14,7 @@ using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MiHomeHub.Services.Telemetry;
+namespace MIWIHomeDeck.Services.Telemetry;
 
 internal sealed class TelemetryEvent
 {
@@ -40,7 +40,7 @@ internal sealed class TelemetryConfig
     public bool ChoiceSaved { get; set; }
     /// <summary>
     /// 上报基地址，最终请求 <c>{endpoint}/track</c>。
-    /// **不进本地配置文件**：只从环境变量 <c>MIHOMEHUB_TELEMETRY_ENDPOINT</c> 读取，
+    /// **不进本地配置文件**：只从环境变量 <c>MIWIHOMEDECK_TELEMETRY_ENDPOINT</c> 读取，
     /// 开源分发的代码与用户机器上都不该出现私有后台地址。
     /// </summary>
     [JsonIgnore]
@@ -63,7 +63,7 @@ internal static class TelemetryService
 {
     /// <summary>
     /// 默认不内置任何上报地址：开源版本不带私有后台，地址由本机配置
-    /// （<c>telemetry.json</c> 的 <c>Endpoint</c> 或环境变量 <c>MIHOMEHUB_TELEMETRY_ENDPOINT</c>）提供；
+    /// （<c>telemetry.json</c> 的 <c>Endpoint</c> 或环境变量 <c>MIWIHOMEDECK_TELEMETRY_ENDPOINT</c>）提供；
     /// 没配地址时即使打开开关也不会发出请求。
     /// </summary>
     public const string DefaultEndpoint = "";
@@ -472,7 +472,7 @@ internal static class TelemetryService
         }
 
         // macOS 没有 GetForegroundWindow，用 NSWorkspace.frontmostApplication 对比进程号
-        if (OperatingSystem.IsMacOS()) return MiHomeHub.Services.MacOS.MacOsForeground.IsForegroundProcess();
+        if (OperatingSystem.IsMacOS()) return MIWIHomeDeck.Services.MacOS.MacOsForeground.IsForegroundProcess();
 
         return false;
     }
@@ -520,18 +520,18 @@ internal static class TelemetryService
         }
         catch { /* 配置损坏按默认（关闭）处理 */ }
 
-        // 地址与编号来自 MiHomeHub.settings.json（与本应用更新后台同一套），不写进 telemetry.json、也不内置默认值
+        // 地址与编号来自 MIWIHomeDeck.settings.json（与本应用更新后台同一套），不写进 telemetry.json、也不内置默认值
         var settings = AppSettings.Current;
         cfg.Endpoint = settings.Endpoint?.Trim() ?? "";
         cfg.AppId = settings.AppId;
 
         // 环境变量优先，便于开发和 CI 自检
-        var envOn = Environment.GetEnvironmentVariable("MIHOMEHUB_TELEMETRY")?.Trim();
+        var envOn = Environment.GetEnvironmentVariable("MIWIHOMEDECK_TELEMETRY")?.Trim();
         if (envOn is "1" or "true" or "on") cfg.Enabled = true;
         else if (envOn is "0" or "false" or "off") cfg.Enabled = false;
-        var envEndpoint = Environment.GetEnvironmentVariable("MIHOMEHUB_API_BASE")?.Trim();
+        var envEndpoint = Environment.GetEnvironmentVariable("MIWIHOMEDECK_API_BASE")?.Trim();
         if (!string.IsNullOrEmpty(envEndpoint)) cfg.Endpoint = envEndpoint;
-        var envApp = Environment.GetEnvironmentVariable("MIHOMEHUB_APP_ID")?.Trim();
+        var envApp = Environment.GetEnvironmentVariable("MIWIHOMEDECK_APP_ID")?.Trim();
         if (int.TryParse(envApp, out var appId)) cfg.AppId = appId;
 
         return cfg;
@@ -588,7 +588,7 @@ internal static class TelemetryService
     private static HttpClient CreateClient()
     {
         var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
-        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("MiHomeHub", "1.0"));
+        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("MIWIHomeDeck", "1.0"));
         client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         return client;
     }

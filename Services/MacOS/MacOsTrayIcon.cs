@@ -8,7 +8,7 @@ using Avalonia;
 using Avalonia.Platform;
 using Avalonia.Threading;
 
-namespace MiHomeHub.Services.MacOS;
+namespace MIWIHomeDeck.Services.MacOS;
 
 /// <summary>
 /// macOS 状态栏图标：自己拿 NSStatusItem 建，点击回调走 button 的 target/action。
@@ -30,7 +30,7 @@ namespace MiHomeHub.Services.MacOS;
 internal sealed class MacOsTrayIcon : ITrayIconBackend
 {
     /// <summary>状态栏图标用带规范留白的 PNG；.ico 在 macOS 上解不稳。</summary>
-    private const string IconUri = "avares://MiHomeHub/Assets/logo-macos-1024.png";
+    private const string IconUri = "avares://MIWIHomeDeck/Assets/logo-macos-1024.png";
 
     /// <summary>状态栏图标高度（pt）。资产已经留了边距，定 18 和系统图标同一档。</summary>
     private const double IconSize = 18;
@@ -128,10 +128,10 @@ internal sealed class MacOsTrayIcon : ITrayIconBackend
     {
         if (_clickTarget != IntPtr.Zero) return;
 
-        var cls = objc_getClass("MiHomeHubStatusItemTarget");
+        var cls = objc_getClass("MIWIHomeDeckStatusItemTarget");
         if (cls == IntPtr.Zero)
         {
-            cls = objc_allocateClassPair(objc_getClass("NSObject"), "MiHomeHubStatusItemTarget", 0);
+            cls = objc_allocateClassPair(objc_getClass("NSObject"), "MIWIHomeDeckStatusItemTarget", 0);
             if (cls == IntPtr.Zero)
                 throw new InvalidOperationException("无法注册状态栏点击目标类");
             class_addMethod(cls, sel_registerName("statusItemClicked:"),
@@ -250,10 +250,10 @@ internal sealed class MacOsTrayIcon : ITrayIconBackend
     {
         if (_notificationDelegate != IntPtr.Zero) return;
 
-        var cls = objc_getClass("MiHomeHubNotificationDelegate");
+        var cls = objc_getClass("MIWIHomeDeckNotificationDelegate");
         if (cls == IntPtr.Zero)
         {
-            cls = objc_allocateClassPair(objc_getClass("NSObject"), "MiHomeHubNotificationDelegate", 0);
+            cls = objc_allocateClassPair(objc_getClass("NSObject"), "MIWIHomeDeckNotificationDelegate", 0);
             if (cls == IntPtr.Zero) return;
             var selector = sel_registerName("userNotificationCenter:didActivateNotification:");
             class_addMethod(cls, selector, Marshal.GetFunctionPointerForDelegate(NotificationActivatedCallback), "v@:@@");

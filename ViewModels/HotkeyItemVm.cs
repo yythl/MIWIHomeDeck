@@ -3,9 +3,9 @@
 
 using System;
 using CommunityToolkit.Mvvm.ComponentModel;
-using MiHomeHub.Models;
+using MIWIHomeDeck.Models;
 
-namespace MiHomeHub.ViewModels;
+namespace MIWIHomeDeck.ViewModels;
 
 /// <summary>
 /// 快捷键列表行。绑定对象本身留在 <see cref="Binding"/>（持久化 / 钩子匹配都用它），

@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="MiHomeHub.Controls.NumberStepper">
+             x:Class="MIWIHomeDeck.Controls.NumberStepper">
     <UserControl.Styles>
         <!-- 手输框：和旁边的数值文字同宽同高、无底无边，双击切进来时胶囊不变大也不变高 -->
         <Style Selector="TextBox.StepperNum">

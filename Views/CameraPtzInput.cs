@@ -5,9 +5,9 @@ using System;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using MiHomeHub.ViewModels;
+using MIWIHomeDeck.ViewModels;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 /// <summary>
 /// 云台方向盘上的指针事件：三个画面宿主（详情抽屉、详情放大窗、桌面监控放大窗）共用这一套。

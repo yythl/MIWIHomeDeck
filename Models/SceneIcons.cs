@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using Avalonia.Media;
 
-namespace MiHomeHub.Models;
+namespace MIWIHomeDeck.Models;
 
 /// <summary>
 /// 默认场景图标：24 网格上的单线稿，整套只用一套画法 ——

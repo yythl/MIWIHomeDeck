@@ -10,7 +10,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using System.Threading.Tasks;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 public partial class DeviceDrawerView : UserControl
 {

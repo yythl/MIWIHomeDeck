@@ -6,9 +6,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using Avalonia;
-using MiHomeHub.Services;
+using MIWIHomeDeck.Services;
 
-namespace MiHomeHub.Services.MacOS;
+namespace MIWIHomeDeck.Services.MacOS;
 
 /// <summary>
 /// macOS 显示器枚举（CoreGraphics）。

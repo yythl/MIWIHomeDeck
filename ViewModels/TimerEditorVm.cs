@@ -10,9 +10,9 @@ using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using MiHomeHub.Models;
+using MIWIHomeDeck.Models;
 
-namespace MiHomeHub.ViewModels;
+namespace MIWIHomeDeck.ViewModels;
 
 /// <summary>编辑弹窗里的一条已添加动作：设备名 + 这一步做什么。</summary>
 public sealed partial class TimerActionRow : ObservableObject

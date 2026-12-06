@@ -5,10 +5,10 @@ using System.ComponentModel;
 using System.Collections.ObjectModel;
 using Avalonia;
 using CommunityToolkit.Mvvm.Input;
-using MiHomeHub.Models;
-using MiHomeHub.Services;
+using MIWIHomeDeck.Models;
+using MIWIHomeDeck.Services;
 
-namespace MiHomeHub.ViewModels;
+namespace MIWIHomeDeck.ViewModels;
 
 /// <summary>
 /// 桌面媒体分区：一台音箱的身份、播放控制、正在播放与音量入口。

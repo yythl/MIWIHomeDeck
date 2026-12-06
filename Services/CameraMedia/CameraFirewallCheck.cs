@@ -4,7 +4,7 @@
 using System;
 using System.Diagnostics;
 
-namespace MiHomeHub.Services.CameraMedia;
+namespace MIWIHomeDeck.Services.CameraMedia;
 
 /// <summary>
 /// 只读检查本机防火墙：开着没开、有没有一条专门针对本程序的「阻止」规则。
@@ -104,7 +104,7 @@ internal static class CameraFirewallCheck
 
                     if (rule.ApplicationName is not string app || app.Length == 0) continue;
                     if (app.Contains("go2rtc", StringComparison.OrdinalIgnoreCase)
-                        || app.Contains("MiHomeHub", StringComparison.OrdinalIgnoreCase))
+                        || app.Contains("MIWIHomeDeck", StringComparison.OrdinalIgnoreCase))
                     {
                         blocked = true;
                         break;
@@ -143,8 +143,8 @@ internal static class CameraFirewallCheck
         var lines = new[]
         {
             $"netsh advfirewall firewall delete rule name=all program={Q(go2rtcPath)}",
-            $"netsh advfirewall firewall add rule name=\"MiHomeHub 实时画面\" dir=out action=allow program={Q(go2rtcPath)} profile=any enable=yes",
-            $"netsh advfirewall firewall add rule name=\"MiHomeHub 实时画面\" dir=in action=allow program={Q(go2rtcPath)} profile=any enable=yes",
+            $"netsh advfirewall firewall add rule name=\"MIWIHomeDeck 实时画面\" dir=out action=allow program={Q(go2rtcPath)} profile=any enable=yes",
+            $"netsh advfirewall firewall add rule name=\"MIWIHomeDeck 实时画面\" dir=in action=allow program={Q(go2rtcPath)} profile=any enable=yes",
         };
 
         try

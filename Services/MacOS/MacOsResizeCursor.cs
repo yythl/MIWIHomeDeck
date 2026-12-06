@@ -4,9 +4,9 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using MiHomeHub.Widgets;
+using MIWIHomeDeck.Widgets;
 
-namespace MiHomeHub.Services.MacOS;
+namespace MIWIHomeDeck.Services.MacOS;
 
 /// <summary>
 /// macOS 的八向缩放光标。

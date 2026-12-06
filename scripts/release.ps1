@@ -8,7 +8,7 @@
 #   .\scripts\release.ps1 -Inno               # legacy: build the Inno Setup installer instead
 #   .\scripts\release.ps1 -SkipInstaller      # publish only, no installer
 #   .\scripts\release.ps1 -Channel test -ExpiresDays 7   # 测试通道清单（不会覆盖仓库根 update.json）
-#   .\scripts\release.ps1 -PublicBuild         # 纯开源包：安装包不带 MiHomeHub.settings.local.json（无后台/无统计）
+#   .\scripts\release.ps1 -PublicBuild         # 纯开源包：安装包不带 MIWIHomeDeck.settings.local.json（无后台/无统计）
 #   .\scripts\release.ps1 -AllowMissingChangelog  # 有代码改动但没写变更说明时不拦截（默认会报错）
 #   .\scripts\release.ps1 -NoChangelogSeal        # 打包后不封存变更说明到 changelog/released.md
 #
@@ -30,13 +30,13 @@ param(
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
-$proj = Join-Path $root "MiHomeHub.csproj"
-$iss = Join-Path $root "installer\MiHomeHub.iss"
+$proj = Join-Path $root "MIWIHomeDeck.csproj"
+$iss = Join-Path $root "installer\MIWIHomeDeck.iss"
 $publishScript = Join-Path $PSScriptRoot "publish-sc.ps1"
 $setupScript = Join-Path $PSScriptRoot "package-setup.ps1"
-$setupProj = Join-Path $root "installer\MiHomeHub.Setup\MiHomeHub.Setup.csproj"
+$setupProj = Join-Path $root "installer\MIWIHomeDeck.Setup\MIWIHomeDeck.Setup.csproj"
 $publishDir = Join-Path $root "publish\sc-$Rid"
-$exeName = "MiHomeHub.exe"
+$exeName = "MIWIHomeDeck.exe"
 
 function Read-FileText([string]$path) {
     return [System.IO.File]::ReadAllText($path)
@@ -159,13 +159,13 @@ function Resolve-Iscc {
 function Stop-PublishInstance([string]$exePath) {
     $target = [System.IO.Path]::GetFullPath($exePath)
     $publishRoot = [System.IO.Path]::GetFullPath((Join-Path (Split-Path -Parent (Split-Path -Parent $exePath)) ""))
-    # 同时杀 sc-win-x64 与 release\<ver>\ 下的 MiHomeHub.exe：后者可能是硬链接残留实例，会锁住归档文件
+    # 同时杀 sc-win-x64 与 release\<ver>\ 下的 MIWIHomeDeck.exe：后者可能是硬链接残留实例，会锁住归档文件
     $running = @()
     foreach ($proc in (Get-CimInstance Win32_Process -ErrorAction SilentlyContinue)) {
         if (-not $proc.ExecutablePath) { continue }
         $full = [System.IO.Path]::GetFullPath($proc.ExecutablePath)
         $isTarget = ($full -ieq $target)
-        $isProjectExe = (($proc.Name -ieq "MiHomeHub.exe") -and $full.StartsWith($publishRoot, [StringComparison]::OrdinalIgnoreCase))
+        $isProjectExe = (($proc.Name -ieq "MIWIHomeDeck.exe") -and $full.StartsWith($publishRoot, [StringComparison]::OrdinalIgnoreCase))
         if ($isTarget -or $isProjectExe) { $running += $proc }
     }
     if ($running.Count -eq 0) { return }
@@ -254,17 +254,17 @@ if (-not $SkipInstaller) {
         if ($LASTEXITCODE -ne 0) { throw "package-setup.ps1 failed with exit code $LASTEXITCODE" }
     }
 
-    $setups = @(Get-ChildItem -LiteralPath $releaseDir -Filter "MiHomeHub-Setup-$targetVersion-*.exe" -File -ErrorAction SilentlyContinue |
+    $setups = @(Get-ChildItem -LiteralPath $releaseDir -Filter "MIWIHomeDeck-Setup-$targetVersion-*.exe" -File -ErrorAction SilentlyContinue |
         Sort-Object LastWriteTime -Descending)
     if ($setups.Count -eq 0) { throw "installer not found in $releaseDir" }
     $setupPath = $setups[0].FullName
 } else {
     # -SkipInstaller: drop stale Setup so the version dir matches SHA256SUMS
-    Get-ChildItem -LiteralPath $releaseDir -Filter "MiHomeHub-Setup-*.exe" -File -ErrorAction SilentlyContinue |
+    Get-ChildItem -LiteralPath $releaseDir -Filter "MIWIHomeDeck-Setup-*.exe" -File -ErrorAction SilentlyContinue |
         Remove-Item -Force
 }
 
-# ---- SHA256SUMS: 只列发布资产（安装包）；版本目录里不再放 MiHomeHub.exe ----
+# ---- SHA256SUMS: 只列发布资产（安装包）；版本目录里不再放 MIWIHomeDeck.exe ----
 $artifacts = @()
 if ($setupPath) { $artifacts += $setupPath }
 

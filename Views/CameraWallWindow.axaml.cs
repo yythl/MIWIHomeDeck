@@ -7,11 +7,11 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using MiHomeHub.Services;
-using MiHomeHub.Services.MacOS;
-using MiHomeHub.ViewModels;
+using MIWIHomeDeck.Services;
+using MIWIHomeDeck.Services.MacOS;
+using MIWIHomeDeck.ViewModels;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 /// <summary>
 /// 监控大屏窗：只负责窗口本身（顶栏、拖动、最大化、macOS 红绿灯），

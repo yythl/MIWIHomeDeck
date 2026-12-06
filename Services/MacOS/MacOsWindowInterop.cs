@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using Avalonia.Controls;
 
-namespace MiHomeHub.Services.MacOS;
+namespace MIWIHomeDeck.Services.MacOS;
 
 /// <summary>
 /// macOS 窗口层级 / 行为操作（纯托管 P/Invoke + objc runtime；不引新 NuGet、不写原生代码）。
@@ -445,7 +445,7 @@ internal static class MacOsWindowInterop
     }
 
     /// <summary>自建效果层的类名（区别于 Avalonia 自己那两个 NSVisualEffectView）。</summary>
-    private const string EffectViewClassName = "MiHomeHubEffectView";
+    private const string EffectViewClassName = "MIWIHomeDeckEffectView";
 
     /// <summary>NSSize（两个 double，按值传参）。</summary>
     [StructLayout(LayoutKind.Sequential)]
@@ -738,12 +738,12 @@ internal static class MacOsWindowInterop
             if (current == nint.Zero) return false;
 
             var name = Marshal.PtrToStringAnsi(object_getClassName(current)) ?? string.Empty;
-            if (name.StartsWith("MiHomeHubNonactivating", StringComparison.Ordinal))
+            if (name.StartsWith("MIWIHomeDeckNonactivating", StringComparison.Ordinal))
                 return true;   // 已经换过，别再套一层
 
             if (!_nonActivatingClasses.TryGetValue(current, out var subclass))
             {
-                subclass = objc_allocateClassPair(current, "MiHomeHubNonactivatingWindow", nint.Zero);
+                subclass = objc_allocateClassPair(current, "MIWIHomeDeckNonactivatingWindow", nint.Zero);
                 if (subclass == nint.Zero) return false;
 
                 // 借用 NSWindow 自带的 isOpaque 实现当「返回 NO 的函数」：
@@ -937,11 +937,11 @@ internal static class MacOsWindowInterop
             var sel = sel_registerName("applicationShouldHandleReopen:hasVisibleWindows:");
             if (_reopenDelegateClass != nint.Zero && current == _reopenDelegateClass) return;
 
-            var subclass = objc_allocateClassPair(current, "MiHomeHubAppDelegate", nint.Zero);
+            var subclass = objc_allocateClassPair(current, "MIWIHomeDeckAppDelegate", nint.Zero);
             if (subclass == nint.Zero)
             {
                 // 同名类已经存在（delegate 被换回原类后重装）：直接复用
-                subclass = objc_getClass("MiHomeHubAppDelegate");
+                subclass = objc_getClass("MIWIHomeDeckAppDelegate");
                 if (subclass == nint.Zero) return;
             }
             else

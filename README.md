@@ -1,17 +1,17 @@
 <div align="center">
 
-# MiHomeHub
+# MIWIHomeDeck
 
 **把米家设备管得又好看、又好用的桌面控制中心**
 
 深色玻璃拟态 · 深浅双主题 · 数据看板 · 桌面组件 · 摄像头实时画面
 
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/Feiyudevs/MiHomeHub?color=27ae60&label=release)](https://github.com/Feiyudevs/MiHomeHub/releases/latest)
+[![Release](https://img.shields.io/github/v/release/yythl/MIWIHomeDeck?color=27ae60&label=release)](https://github.com/yythl/MIWIHomeDeck/releases/latest)
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4.svg)](https://dotnet.microsoft.com)
 [![Avalonia](https://img.shields.io/badge/Avalonia-11.3-8B44D0.svg)](https://avaloniaui.net)
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20macOS-0078D4.svg)](#快速开始)
-[![Build](https://github.com/Feiyudevs/MiHomeHub/actions/workflows/build.yml/badge.svg)](https://github.com/Feiyudevs/MiHomeHub/actions/workflows/build.yml)
+[![Build](https://github.com/yythl/MIWIHomeDeck/actions/workflows/build.yml/badge.svg)](https://github.com/yythl/MIWIHomeDeck/actions/workflows/build.yml)
 [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ff5e8a)](docs/SPONSOR.md)
 
 基于 **Avalonia 11 + .NET 10** 原生构建，一套 C# 代码同时产出 Windows 与 macOS。
@@ -20,7 +20,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/hero.jpg" alt="MiHomeHub 控制中心与桌面组件同屏" width="100%">
+  <img src="docs/screenshots/hero.jpg" alt="MIWIHomeDeck 控制中心与桌面组件同屏" width="100%">
 </p>
 
 ## 功能
@@ -130,7 +130,7 @@
 
 ## 快速开始
 
-不想编译就直接下载：**[最新版安装包](https://github.com/Feiyudevs/MiHomeHub/releases/latest)**
+不想编译就直接下载：**[最新版安装包](https://github.com/yythl/MIWIHomeDeck/releases/latest)**
 （Windows 约 53 MB，免管理员装到当前用户目录，装好即用、无需 .NET 运行时）。
 
 自己编译需要 Windows x64 与 .NET 10 SDK（版本由 `global.json` 固定），生成安装包还需 Inno Setup 6。
@@ -143,7 +143,7 @@ package.cmd -Bump patch    :: 升版本后打包
 package.cmd -SkipInstaller :: 只出单文件 exe
 ```
 
-产物是 `publish\sc-win-x64\MiHomeHub.exe`，只运行它、别跑 `bin\Release` 下的中间产物；完整流程见 [docs/一键编译与打包.md](docs/一键编译与打包.md)。
+产物是 `publish\sc-win-x64\MIWIHomeDeck.exe`，只运行它、别跑 `bin\Release` 下的中间产物；完整流程见 [docs/一键编译与打包.md](docs/一键编译与打包.md)。
 
 ## macOS 版
 
@@ -161,7 +161,7 @@ bash build/macos/publish-test-build.sh --rid osx-arm64
 1. 运行程序，设置 → 账号 → 获取二维码，用米家 App 扫码登录。
 2. 登录后自动同步家庭、房间、设备与场景，之后启动可一键登录。
 
-凭证存在 `%APPDATA%\Feiyu\MiHomeHub\auth.json`（Windows 用 DPAPI、macOS 用本机密钥派生的 AES-256-GCM 加密，换机器解不开）。**不要提交或分享**，详见 [SECURITY.md](docs/SECURITY.md)。
+凭证存在 `%APPDATA%\Feiyu\MIWIHomeDeck\auth.json`（Windows 用 DPAPI、macOS 用本机密钥派生的 AES-256-GCM 加密，换机器解不开）。**不要提交或分享**，详见 [SECURITY.md](docs/SECURITY.md)。
 
 ## 文档
 
@@ -171,7 +171,7 @@ bash build/macos/publish-test-build.sh --rid osx-arm64
 
 ## 支持这个项目
 
-MiHomeHub 是业余时间一台设备一台设备调出来的：没有团队、没有广告，功能全免费、源码按 GPL-3.0 全开。用得顺可以请作者喝杯咖啡，不打赏也照样用。
+MIWIHomeDeck 是业余时间一台设备一台设备调出来的：没有团队、没有广告，功能全免费、源码按 GPL-3.0 全开。用得顺可以请作者喝杯咖啡，不打赏也照样用。
 
 <table>
   <tr>
@@ -186,7 +186,7 @@ MiHomeHub 是业余时间一台设备一台设备调出来的：没有团队、�
   </tr>
 </table>
 
-不花钱也能帮忙：点一颗 Star、在 [Issues](https://github.com/Feiyudevs/MiHomeHub/issues) 报一个能复现的问题，或推荐给同样在折腾米家的朋友。
+不花钱也能帮忙：点一颗 Star、在 [Issues](https://github.com/yythl/MIWIHomeDeck/issues) 报一个能复现的问题，或推荐给同样在折腾米家的朋友。
 
 ## 致谢
 
@@ -198,7 +198,7 @@ MiHomeHub 是业余时间一台设备一台设备调出来的：没有团队、�
 ## 许可证
 
 `GPL-3.0-only`，全文见 [LICENSE](LICENSE)。依据第 6 节：分发可执行文件时，对应源码可在
-https://github.com/Feiyudevs/MiHomeHub 获取，每个版本以 Git 标签固定，长期保留，不附加额外限制。
+https://github.com/yythl/MIWIHomeDeck 获取，每个版本以 Git 标签固定，长期保留，不附加额外限制。
 
 ---
 

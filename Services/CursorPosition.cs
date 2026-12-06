@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Avalonia;
-using MiHomeHub.Services.MacOS;
+using MIWIHomeDeck.Services.MacOS;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 屏幕全局光标位置（物理像素，左上角原点）。

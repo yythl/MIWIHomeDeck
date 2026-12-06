@@ -10,7 +10,7 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
-namespace MiHomeHub.Controls;
+namespace MIWIHomeDeck.Controls;
 
 /// <summary>
 /// 数字读数的缓动：绑定的文字从旧值换到新值时，不直接跳过去，而是在原位把数字顺着滑到新值。

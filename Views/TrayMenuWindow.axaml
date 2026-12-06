@@ -1,12 +1,12 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:ctl="clr-namespace:MiHomeHub.Controls"
-        xmlns:m="clr-namespace:MiHomeHub.Models"
-        xmlns:vm="clr-namespace:MiHomeHub.ViewModels"
+        xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
+        xmlns:m="clr-namespace:MIWIHomeDeck.Models"
+        xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
         xmlns:ani="clr-namespace:Avalonia.Animation.Easings;assembly=Avalonia.Base"
-        x:Class="MiHomeHub.Views.TrayMenuWindow"
+        x:Class="MIWIHomeDeck.Views.TrayMenuWindow"
         x:DataType="vm:MainViewModel"
-        Title="米家 · 控制中心"
+        Title="MIWIHomeDeck · 控制中心"
         Width="622" Height="394"
         SystemDecorations="None"
         CanResize="False"
@@ -917,7 +917,7 @@
             <StackPanel Margin="7" Spacing="1">
                 <!-- 标题行：中间是名字，右边是「钉住」——钉住后整行就是独立面板的拖动把手 -->
                 <Panel Height="26" Margin="10,4,10,0">
-                    <TextBlock x:Name="MenuTitle" Text="米家控制中心"
+                    <TextBlock x:Name="MenuTitle" Text="MIWIHomeDeck"
                                FontSize="12.5" LetterSpacing="0.4"
                                Foreground="{DynamicResource TextBrush}"
                                HorizontalAlignment="Stretch" TextAlignment="Center"
@@ -1104,7 +1104,7 @@
                             <Path Width="14" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
                                   Data="{StaticResource GeoPower}" />
                         </Border>
-                        <TextBlock Grid.Column="1" Text="退出 米家控制中心" Margin="6,0,0,0" />
+                        <TextBlock Grid.Column="1" Text="退出 MIWIHomeDeck" Margin="6,0,0,0" />
                     </Grid>
                 </Button>
             </StackPanel>

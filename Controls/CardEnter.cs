@@ -9,7 +9,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 
-namespace MiHomeHub.Controls;
+namespace MIWIHomeDeck.Controls;
 
 /// <summary>
 /// 非列表卡片的入场动画：卡片自己或它所在的整块从看不见变成看得见时，按同排可见顺序依次淡入。

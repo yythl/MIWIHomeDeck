@@ -15,9 +15,9 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using MiHomeHub.Models;
+using MIWIHomeDeck.Models;
 
-namespace MiHomeHub.Services.CameraMedia;
+namespace MIWIHomeDeck.Services.CameraMedia;
 
 /// <summary>
 /// 内置的本地画面源（go2rtc，MIT）。
@@ -36,10 +36,10 @@ public static class CameraGo2Rtc
     {
         get
         {
-            if (!OperatingSystem.IsMacOS()) return "MiHomeHub.camera.go2rtc.exe";
+            if (!OperatingSystem.IsMacOS()) return "MIWIHomeDeck.camera.go2rtc.exe";
             return RuntimeInformation.ProcessArchitecture == Architecture.Arm64
-                ? "MiHomeHub.camera.go2rtc.macos-arm64"
-                : "MiHomeHub.camera.go2rtc.macos-amd64";
+                ? "MIWIHomeDeck.camera.go2rtc.macos-arm64"
+                : "MIWIHomeDeck.camera.go2rtc.macos-amd64";
         }
     }
 

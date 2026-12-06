@@ -3,9 +3,9 @@
 
 using System;
 using CommunityToolkit.Mvvm.ComponentModel;
-using MiHomeHub.Models;
+using MIWIHomeDeck.Models;
 
-namespace MiHomeHub.ViewModels;
+namespace MIWIHomeDeck.ViewModels;
 
 /// <summary>智能页「定时」列表里的一张卡：排期、下次执行、动作摘要都从模型现算。</summary>
 public sealed partial class TimerCardItem : ObservableObject

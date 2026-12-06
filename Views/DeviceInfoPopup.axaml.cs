@@ -3,9 +3,9 @@
 
 using Avalonia.Controls;
 using Avalonia.Input;
-using MiHomeHub.ViewModels;
+using MIWIHomeDeck.ViewModels;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 /// <summary>
 /// 设备「更改信息」弹窗：设备图标、名称、房间都在这里改，只落本机显示。

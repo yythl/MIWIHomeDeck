@@ -8,7 +8,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
 
-namespace MiHomeHub.Services.CameraMedia;
+namespace MIWIHomeDeck.Services.CameraMedia;
 
 /// <summary>
 /// 内置解码库的落盘与加载：libde265（HEVC，LGPL）、OpenH264（H.264，BSD）
@@ -33,11 +33,11 @@ internal static class CameraNative
     /// <summary>
     /// 落盘要串行：监控大屏一开就是几路同时起，几个解码线程会同时进来解同一批 dll，
     /// File.Create 互相占用会直接判失败（表现就是要多点一次重试才开得起来）。
-    /// 同一台机器上还可能同时开着别的 MiHomeHub 实例（共用一份数据目录），
+    /// 同一台机器上还可能同时开着别的 MIWIHomeDeck 实例（共用一份数据目录），
     /// 所以除了进程内锁，再加一把本会话的命名互斥，跨进程也只让一个人写。
     /// </summary>
     private static readonly object Gate = new();
-    private static readonly Mutex ExtractMutex = new(false, @"Local\Feiyu.MiHomeHub.CameraNative");
+    private static readonly Mutex ExtractMutex = new(false, @"Local\Feiyu.MIWIHomeDeck.CameraNative");
 
     public static string Dir => Path.Combine(AppPaths.Dir, "camera", "native");
 
@@ -75,7 +75,7 @@ internal static class CameraNative
                     if (stampOk && File.Exists(path) && new FileInfo(path).Length > 0) continue;
 
                     var assembly = typeof(CameraNative).Assembly;
-                    using var stream = assembly.GetManifestResourceStream("MiHomeHub.camera.native." + name);
+                    using var stream = assembly.GetManifestResourceStream("MIWIHomeDeck.camera.native." + name);
                     if (stream == null) continue; // 资源没打包进来时留给 DllImport 报错
 
                     // 先写临时文件再换过去：中途挂掉不会留下一份半截 dll 让下次误以为已经就绪

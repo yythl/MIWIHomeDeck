@@ -4,9 +4,9 @@
 using System;
 using Avalonia.Controls;
 using Avalonia.Threading;
-using MiHomeHub.Services;
+using MIWIHomeDeck.Services;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 public partial class MainWindow
 {

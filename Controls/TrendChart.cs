@@ -15,7 +15,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
-namespace MiHomeHub.Controls;
+namespace MIWIHomeDeck.Controls;
 
 /// <summary>
 /// 首页趋势图：极简线图（平滑曲线 + 渐隐面积 + 末端光点）或柱状图（用电逐小时）。

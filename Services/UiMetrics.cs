@@ -4,7 +4,7 @@
 using System;
 using System.Globalization;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 全局 UI 缩放：小屏、或系统放大显示（比如 Mac 的「更大文字」、Windows 1080p + 150%）时，
@@ -79,13 +79,13 @@ public static class UiMetrics
     }
 
     /// <summary>
-    /// 手动指定一档：环境变量 <c>MIHOMEHUB_UI_SCALE</c> 优先（联调 / 临时验证用，写 <c>auto</c> 或删掉即回自动），
+    /// 手动指定一档：环境变量 <c>MIWIHOMEDECK_UI_SCALE</c> 优先（联调 / 临时验证用，写 <c>auto</c> 或删掉即回自动），
     /// 其次读 app.json 的 <c>uiScale</c>（缺省 auto）。
     /// 返回 0 表示没有手动值，走自动推导。
     /// </summary>
     private static double ManualFactor()
     {
-        var fromEnv = Parse(Environment.GetEnvironmentVariable("MIHOMEHUB_UI_SCALE"));
+        var fromEnv = Parse(Environment.GetEnvironmentVariable("MIWIHOMEDECK_UI_SCALE"));
         if (fromEnv > 0) return fromEnv;
         var fromSettings = Parse(AppSettingsStore.UiScale);
         return fromSettings > 0 ? fromSettings : 0d;

@@ -6,7 +6,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 
-namespace MiHomeHub.Controls;
+namespace MIWIHomeDeck.Controls;
 
 /// <summary>
 /// 首页「数据看板」的卡片网格：在 <see cref="AdaptiveGridPanel"/> 的自适应列宽之上，

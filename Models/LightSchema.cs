@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Feiyu
 // SPDX-License-Identifier: GPL-3.0-only
 
-namespace MiHomeHub.Models;
+namespace MIWIHomeDeck.Models;
 
 /// <summary>
 /// 灯具的控制参数（按设备规格解析）：亮度 / 色温真实的下发 siid-piid 与值域，

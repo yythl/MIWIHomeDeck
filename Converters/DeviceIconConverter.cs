@@ -5,9 +5,9 @@ using System;
 using System.Globalization;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
-using MiHomeHub.Models;
+using MIWIHomeDeck.Models;
 
-namespace MiHomeHub.Converters;
+namespace MIWIHomeDeck.Converters;
 
 /// <summary>
 /// 设备图标：24 网格、圆头描边的单线路径，按 MijiaDevice.IconKey 取几何。

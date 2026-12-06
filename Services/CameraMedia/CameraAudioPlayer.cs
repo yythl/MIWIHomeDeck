@@ -4,7 +4,7 @@
 using System;
 using NAudio.Wave;
 
-namespace MiHomeHub.Services.CameraMedia;
+namespace MIWIHomeDeck.Services.CameraMedia;
 
 /// <summary>
 /// 把解好的 PCM 推给系统音频输出：

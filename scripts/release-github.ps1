@@ -22,7 +22,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
-$proj = Join-Path $root "MiHomeHub.csproj"
+$proj = Join-Path $root "MIWIHomeDeck.csproj"
 
 function Read-ProjectVersion([string]$path) {
     $text = [System.IO.File]::ReadAllText($path)
@@ -61,7 +61,7 @@ if (-not $Notes -and -not $NotesFile -and (Test-Path -LiteralPath $versionNotes)
 if (-not $Notes -and -not $NotesFile) {
     $changeScript = Join-Path $PSScriptRoot "changelog.ps1"
     if (Test-Path -LiteralPath $changeScript) {
-        $tmpNotes = Join-Path ([System.IO.Path]::GetTempPath()) "mihomehub-release-notes-$targetVersion.md"
+        $tmpNotes = Join-Path ([System.IO.Path]::GetTempPath()) "miwihomedeck-release-notes-$targetVersion.md"
         if (Test-Path -LiteralPath $tmpNotes) { Remove-Item -LiteralPath $tmpNotes -Force }
         # Release 页面对两个平台都开放，取全部平台、按 Windows / macOS / 共用 分组
         & $changeScript -Notes -Version $targetVersion -Format md -Platform all -OutFile $tmpNotes
@@ -75,7 +75,7 @@ if (-not (Test-Path -LiteralPath $releaseDir)) {
     throw ("Release dir not found: $releaseDir`nBuild it first with: .\package.cmd -Version $targetVersion")
 }
 
-$setups = @(Get-ChildItem -LiteralPath $releaseDir -Filter "MiHomeHub-Setup-$targetVersion-*.exe" -File -ErrorAction SilentlyContinue)
+$setups = @(Get-ChildItem -LiteralPath $releaseDir -Filter "MIWIHomeDeck-Setup-$targetVersion-*.exe" -File -ErrorAction SilentlyContinue)
 # 校验清单按架构分：x64 是 SHA256SUMS.txt，arm64 是 SHA256SUMS-arm64.txt，两套都要发
 $sums = @(Get-ChildItem -LiteralPath $releaseDir -Filter "SHA256SUMS*.txt" -File -ErrorAction SilentlyContinue)
 # 更新清单：x64 的 update.json 必须有；arm64 的 update-arm64.json 有就一起发
@@ -90,7 +90,7 @@ $artifacts += ($sums | ForEach-Object { $_.FullName })
 if (-not $manifest) { throw "update.json missing in $releaseDir (rebuild with .\package.cmd)" }
 $artifacts += ($manifests | ForEach-Object { $_.FullName })
 if ($artifacts.Count -eq 0) {
-    throw "No artifacts (MiHomeHub-Setup-$targetVersion-*.exe / SHA256SUMS.txt / update.json) in $releaseDir"
+    throw "No artifacts (MIWIHomeDeck-Setup-$targetVersion-*.exe / SHA256SUMS.txt / update.json) in $releaseDir"
 }
 
 Write-Host "Release $tag -> $releaseDir"
@@ -129,7 +129,7 @@ if ($Channel -eq "test") {
         if ($LASTEXITCODE -ne 0) { throw "git push failed for tag $tag" }
 
         $createArgs = @("release", "create", $tag) + $artifacts +
-            @("--title", "MiHomeHub 测试通道（内部验证）", "--prerelease") +
+            @("--title", "MIWIHomeDeck 测试通道（内部验证）", "--prerelease") +
             $(if ($releaseArgs.Count -gt 0) { $releaseArgs } else { @("--notes", "内部测试版本，正式通道不会分发。") })
         & gh @createArgs
         if ($LASTEXITCODE -ne 0) { throw "gh release create failed for test channel (exit $LASTEXITCODE)" }

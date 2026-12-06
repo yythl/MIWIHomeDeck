@@ -8,7 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.VisualTree;
 
-namespace MiHomeHub.Controls;
+namespace MIWIHomeDeck.Controls;
 
 // Dedicated style keys keep every card from subscribing to the unrelated application-wide
 // Button.<class> rules and the Fluent button theme. Input, command and automation behavior

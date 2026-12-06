@@ -13,11 +13,11 @@ using System.Text.RegularExpressions;
 using Avalonia.Media;
 using Avalonia.Svg.Skia;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 房间 / 场景 / 设备的自定义图标：用户可以直接贴 SVG 代码、导入 .svg 文件，或选一张 PNG 图片。
-/// 图片文件统一收进 <c>%APPDATA%\Feiyu\MiHomeHub\icons\custom</c>，映射关系写在同目录的 <c>manifest.json</c>，
+/// 图片文件统一收进 <c>%APPDATA%\Feiyu\MIWIHomeDeck\icons\custom</c>，映射关系写在同目录的 <c>manifest.json</c>，
 /// 不引用用户原始路径（原图被移走 / 改名后图标不会突然消失）。
 /// </summary>
 public static class CustomIconStore

@@ -7,11 +7,11 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace MiHomeHub.Services.MacOS;
+namespace MIWIHomeDeck.Services.MacOS;
 
 /// <summary>
 /// macOS 端的更新安装：下载到的产物是 <c>.dmg</c>（不是 Windows 的 .exe 安装器），
-/// 这里负责挂载镜像、把新的 MiHomeHub.app 换到当前运行位置，再重新拉起应用。
+/// 这里负责挂载镜像、把新的 MIWIHomeDeck.app 换到当前运行位置，再重新拉起应用。
 /// 没有就地替换的权限时（应用装在只读位置、或不是 .app 方式运行）退化为
 /// 「打开镜像让用户手动拖拽」，不硬失败。
 /// </summary>
@@ -26,13 +26,13 @@ internal static class MacOsUpdater
             var exe = Environment.ProcessPath;
             if (string.IsNullOrEmpty(exe)) return false;
 
-            var macOsDir = Path.GetDirectoryName(exe);           // …/MiHomeHub.app/Contents/MacOS
+            var macOsDir = Path.GetDirectoryName(exe);           // …/MIWIHomeDeck.app/Contents/MacOS
             if (macOsDir is null) return false;
-            var contents = Path.GetDirectoryName(macOsDir);      // …/MiHomeHub.app/Contents
+            var contents = Path.GetDirectoryName(macOsDir);      // …/MIWIHomeDeck.app/Contents
             if (contents is null ||
                 !string.Equals(Path.GetFileName(contents), "Contents", StringComparison.Ordinal))
                 return false;
-            var bundle = Path.GetDirectoryName(contents);         // …/MiHomeHub.app
+            var bundle = Path.GetDirectoryName(contents);         // …/MIWIHomeDeck.app
             if (bundle is null || !bundle.EndsWith(".app", StringComparison.OrdinalIgnoreCase))
                 return false;
 
@@ -55,7 +55,7 @@ internal static class MacOsUpdater
         if (mount is null)
         {
             OpenDmg(dmgPath);
-            return "无法挂载磁盘映像，已打开镜像，请手动把 MiHomeHub 拖进「应用程序」";
+            return "无法挂载磁盘映像，已打开镜像，请手动把 MIWIHomeDeck 拖进「应用程序」";
         }
 
         try
@@ -64,20 +64,20 @@ internal static class MacOsUpdater
             if (newApp is null)
             {
                 OpenDmg(dmgPath);
-                return "镜像里没有找到 .app，已打开镜像，请手动把 MiHomeHub 拖进「应用程序」";
+                return "镜像里没有找到 .app，已打开镜像，请手动把 MIWIHomeDeck 拖进「应用程序」";
             }
 
             if (!TryGetRunningBundle(out var bundle))
             {
                 OpenDmg(dmgPath);
-                return "当前不是 .app 方式运行，已打开镜像，请手动把 MiHomeHub 拖进「应用程序」";
+                return "当前不是 .app 方式运行，已打开镜像，请手动把 MIWIHomeDeck 拖进「应用程序」";
             }
 
             var parent = Path.GetDirectoryName(bundle);
             if (parent is null || !IsWritable(parent))
             {
                 OpenDmg(dmgPath);
-                return "没有写入当前安装目录的权限，已打开镜像，请手动把 MiHomeHub 拖进「应用程序」";
+                return "没有写入当前安装目录的权限，已打开镜像，请手动把 MIWIHomeDeck 拖进「应用程序」";
             }
 
             // 正在运行的 app 不能就地覆盖（可执行文件被占用），先把旧的挪开再放新的。
@@ -85,13 +85,13 @@ internal static class MacOsUpdater
             if (!Run("/bin/mv", bundle, backup))
             {
                 OpenDmg(dmgPath);
-                return "替换旧版本失败，已打开镜像，请手动把 MiHomeHub 拖进「应用程序」";
+                return "替换旧版本失败，已打开镜像，请手动把 MIWIHomeDeck 拖进「应用程序」";
             }
 
             if (!Run("/usr/bin/ditto", newApp, bundle))
             {
                 // ditto 失败可能已经建出半个 bundle：必须先清掉，否则下面的 mv
-                // 会把旧版本塞进这个残缺目录里（变成 bundle/MiHomeHub.app.old-*），
+                // 会把旧版本塞进这个残缺目录里（变成 bundle/MIWIHomeDeck.app.old-*），
                 // 用户看到的是一个坏掉的 app，回滚等于没做。
                 Run("/bin/rm", "-rf", bundle);
                 Run("/bin/mv", backup, bundle);   // 回滚到旧版本
@@ -118,7 +118,7 @@ internal static class MacOsUpdater
     /// </summary>
     private static string? MountDmg(string dmgPath)
     {
-        var mount = Path.Combine(Path.GetTempPath(), "MiHomeHub-dmg-" + Guid.NewGuid().ToString("N"));
+        var mount = Path.Combine(Path.GetTempPath(), "MIWIHomeDeck-dmg-" + Guid.NewGuid().ToString("N"));
         try
         {
             Directory.CreateDirectory(mount);
@@ -165,7 +165,7 @@ internal static class MacOsUpdater
     {
         try
         {
-            var probe = Path.Combine(directory, ".mihomehub-write-test-" + Guid.NewGuid().ToString("N"));
+            var probe = Path.Combine(directory, ".miwihomedeck-write-test-" + Guid.NewGuid().ToString("N"));
             File.WriteAllText(probe, "ok");
             File.Delete(probe);
             return true;

@@ -9,9 +9,9 @@ using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
-using MiHomeHub.Models;
+using MIWIHomeDeck.Models;
 
-namespace MiHomeHub.Controls;
+namespace MIWIHomeDeck.Controls;
 
 /// <summary>
 /// 空调风速档位条：左边把「自动」这类不属于阶梯的档做成胶囊，右边把一档到最高档排成一列

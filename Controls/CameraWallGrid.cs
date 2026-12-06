@@ -5,7 +5,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 
-namespace MiHomeHub.Controls;
+namespace MIWIHomeDeck.Controls;
 
 /// <summary>
 /// 监控大屏的自适应宫格：按台数挑一种列 × 行，让每一格都保持 16:9 并尽量大，

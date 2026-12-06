@@ -5,9 +5,9 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
-using MiHomeHub.Views;
+using MIWIHomeDeck.Views;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>toast 表达的结果类型：决定图标、状态徽标与进度条的配色。</summary>
 public enum HotkeyToastKind

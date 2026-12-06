@@ -5,9 +5,9 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Avalonia;
-using MiHomeHub.Views;
+using MIWIHomeDeck.Views;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 窗口尺寸自检（命令行 <c>--self-test</c>）。

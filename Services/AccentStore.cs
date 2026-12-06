@@ -8,7 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 主色调：把 Brushes.axaml 里整套品牌紫派生色（强调色、选中底、软背景、渐变、指示灯、图钉…）

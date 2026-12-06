@@ -1,10 +1,10 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="clr-namespace:MiHomeHub.ViewModels"
-             xmlns:ctl="clr-namespace:MiHomeHub.Controls"
-             xmlns:views="clr-namespace:MiHomeHub.Views"
+             xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
+             xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
+             xmlns:views="clr-namespace:MIWIHomeDeck.Views"
              xmlns:ani="clr-namespace:Avalonia.Animation.Easings;assembly=Avalonia.Base"
-             x:Class="MiHomeHub.Views.HotkeysView">
+             x:Class="MIWIHomeDeck.Views.HotkeysView">
     <UserControl.Styles>
         <!-- 快捷键卡片：自适应网格里一格，宽度由网格按可用宽度算出来（随窗口宽度增减列数并等比拉伸），
              内容三行（键帽 / 名称 / 说明）；不描边，靠 CardBrush 的浅底分层 -->

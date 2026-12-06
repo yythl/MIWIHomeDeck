@@ -18,7 +18,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using SkiaSharp;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 设备真机图。米家云设备列表不带图标，按型号取图，来源依次是：
@@ -31,7 +31,7 @@ namespace MiHomeHub.Services;
 /// 所以 0 必须排在最前面，否则会落到通用矢量图标。
 /// 产品图 URL 多托管在 iotweb-user-center 或 iotweb-product-center，且带签名参数，必须整段 URL
 /// 才能通过 CDN 校验；都查不到的型号返回 null，卡片回退到矢量图标。
-/// 结果同时写入 %APPDATA%\Feiyu\MiHomeHub\icons\ 磁盘缓存：命中期内直接读盘，过期后对比 URL
+/// 结果同时写入 %APPDATA%\Feiyu\MIWIHomeDeck\icons\ 磁盘缓存：命中期内直接读盘，过期后对比 URL
 /// 再决定是否重新下载，产品图更新时能自动换新。
 /// 磁盘保留接口原图；内存按 UI 所需尺寸解码，不做裁切或抠图，最长边不超过 192px。
 /// </summary>
@@ -40,7 +40,7 @@ public static class MijiaIconService
     private const string ProductApi = "https://home.mi.com/cgi-op/api/v1/baike/v2/product?model=";
 
     /// <summary>米家 App 设备配置表快照（model → icon_real），gzip 后约 0.5 MB，首次取图时才解压。</summary>
-    private const string IconMapAsset = "avares://MiHomeHub/Assets/device-icons.json.gz";
+    private const string IconMapAsset = "avares://MIWIHomeDeck/Assets/device-icons.json.gz";
 
     /// <summary>输出位图统一 96 DPI：Size（DIP）= 像素数，不再继承源图 pHYs（常是 72 或被当成 2835）。</summary>
     private static readonly Vector OutputDpi = new(96, 96);

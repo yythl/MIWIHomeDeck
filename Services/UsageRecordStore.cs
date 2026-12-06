@@ -11,7 +11,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>一笔用水记录：米家云端 usage-report 事件上报的四个值。</summary>
 public sealed class UsageRecord

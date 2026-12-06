@@ -6,14 +6,14 @@ using System.IO;
 using System.Runtime.InteropServices;
 using Avalonia.Platform;
 
-namespace MiHomeHub.Services.MacOS;
+namespace MIWIHomeDeck.Services.MacOS;
 
 /// <summary>
 /// macOS 应用图标（Dock 图标）。
 ///
 /// <para>
 /// 打成 .app 时图标来自 Info.plist 的 CFBundleIconFile，系统自己就能显示；
-/// 但开发时直接跑 <c>bin/Debug/net10.0/MiHomeHub</c>（或者 <c>dotnet run</c>），
+/// 但开发时直接跑 <c>bin/Debug/net10.0/MIWIHomeDeck</c>（或者 <c>dotnet run</c>），
 /// 进程没有 bundle，Dock 里就是一个黑底的通用「exec」图标，看起来像图标没做。
 /// 这里在启动时把同一份 PNG 塞给 <c>NSApplication.sharedApplication.applicationIconImage</c>，
 /// 让「直接跑可执行文件」和「双击 .app」看到的图标一致。
@@ -32,7 +32,7 @@ internal static class MacOsAppIcon
     /// 图标源：按 macOS 规范留好边距的 1024 图（内容 824x824 居中）。
     /// 不能用 logo-256.png —— 那是满画布的 Windows 版图形，塞进 Dock 会比旁边的系统图标大一圈。
     /// </summary>
-    private const string IconUri = "avares://MiHomeHub/Assets/logo-macos-1024.png";
+    private const string IconUri = "avares://MIWIHomeDeck/Assets/logo-macos-1024.png";
 
     /// <summary>把应用图标设成 Dock 图标。必须在 Avalonia 初始化之后调用（NSApplication 那时才存在）。</summary>
     public static void Apply()

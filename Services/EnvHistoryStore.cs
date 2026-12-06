@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>某台设备在一格里的读数：任一项都可能为空（没这个属性，或者离线没读到）。</summary>
 public sealed record EnvReading(double? Temp, double? Humidity, double? Power, double? EnergyKwh = null,
@@ -55,7 +55,7 @@ public sealed class EnvHistoryStore
         Load();
     }
 
-    /// <summary>正式数据目录下的历史文件（%APPDATA%\Feiyu\MiHomeHub\env-history.json）。</summary>
+    /// <summary>正式数据目录下的历史文件（%APPDATA%\Feiyu\MIWIHomeDeck\env-history.json）。</summary>
     public static EnvHistoryStore ForAppData() => new(Path.Combine(AppPaths.Dir, "env-history.json"));
 
     public IReadOnlyList<EnvPoint> Points => _points;

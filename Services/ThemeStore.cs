@@ -9,7 +9,7 @@ using Avalonia;
 using Avalonia.Platform;
 using Avalonia.Styling;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>界面明暗：深色 / 浅色 / 跟随系统。</summary>
 public enum ThemeMode
@@ -19,7 +19,7 @@ public enum ThemeMode
     System,
 }
 
-/// <summary>主题偏好持久化在 %APPDATA%\Feiyu\MiHomeHub\theme.json，与 auth.json 同目录。</summary>
+/// <summary>主题偏好持久化在 %APPDATA%\Feiyu\MIWIHomeDeck\theme.json，与 auth.json 同目录。</summary>
 public static class ThemeStore
 {
     private static readonly string Dir = AppPaths.Dir;

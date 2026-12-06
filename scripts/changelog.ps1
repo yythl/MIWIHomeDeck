@@ -42,7 +42,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $archivePath = Join-Path $root "changelog/released.md"
 $unreleasedDir = Join-Path $root "changelog/unreleased"
 $legacyPath = Join-Path $root "changelog/unreleased.md"
-$projectPath = Join-Path $root "MiHomeHub.csproj"
+$projectPath = Join-Path $root "MIWIHomeDeck.csproj"
 $macNotesDir = Join-Path $root "build/macos"
 
 $Sections = @("新增", "优化", "修复", "内部")

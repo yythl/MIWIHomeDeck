@@ -7,7 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Media;
 
-namespace MiHomeHub.Controls;
+namespace MIWIHomeDeck.Controls;
 
 /// <summary>
 /// 细进度条（主界面音乐浮层 / 桌面媒体卡共用），只负责画、不接指针：

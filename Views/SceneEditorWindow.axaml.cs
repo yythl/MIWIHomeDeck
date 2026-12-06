@@ -4,11 +4,11 @@
 using System;
 using System.ComponentModel;
 using Avalonia.Controls;
-using MiHomeHub.Models;
-using MiHomeHub.Services;
-using MiHomeHub.ViewModels;
+using MIWIHomeDeck.Models;
+using MIWIHomeDeck.Services;
+using MIWIHomeDeck.ViewModels;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 /// <summary>
 /// 场景详情独立弹窗的窗口壳：里面就是 <see cref="SceneEditorView"/>，

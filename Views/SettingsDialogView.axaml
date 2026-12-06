@@ -1,9 +1,9 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:m="clr-namespace:MiHomeHub.Models"
-             xmlns:vm="clr-namespace:MiHomeHub.ViewModels"
-             xmlns:ctl="clr-namespace:MiHomeHub.Controls"
-             x:Class="MiHomeHub.Views.SettingsDialogView"
+             xmlns:m="clr-namespace:MIWIHomeDeck.Models"
+             xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
+             xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
+             x:Class="MIWIHomeDeck.Views.SettingsDialogView"
              x:DataType="vm:MainViewModel">
     <UserControl.Resources>
         <!-- 预设色块模板：背景色与前景色两行共用同一份 -->
@@ -736,7 +736,7 @@
                             <Image Width="34" Height="34" Source="{StaticResource LogoImage}"
                                    VerticalAlignment="Center" />
                             <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
-                                <TextBlock Text="米家控制中心 MiHomeHub" FontSize="13.5" FontWeight="Normal"
+                                <TextBlock Text="MIWIHomeDeck" FontSize="13.5" FontWeight="Normal"
                                            Foreground="{DynamicResource TextBrush}" />
                                 <TextBlock Text="{Binding AppVersionText}" Classes="Hint Sub" Margin="0,2,0,0" />
                             </StackPanel>

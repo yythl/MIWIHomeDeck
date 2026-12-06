@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace MiHomeHub.Models;
+namespace MIWIHomeDeck.Models;
 
 /// <summary>通用规格属性的控件形态，由 format / value-list / value-range 决定。</summary>
 public enum SpecControlKind

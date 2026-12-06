@@ -9,7 +9,7 @@ using System.Text;
 using System.Threading;
 using Concentus.Structs;
 
-namespace MiHomeHub.Services.CameraMedia;
+namespace MIWIHomeDeck.Services.CameraMedia;
 
 /// <summary>音轨编码：按画面源给的 SDP 协商结果挑一种。</summary>
 public enum CameraAudioCodec
@@ -46,8 +46,8 @@ public sealed class CameraAudioSource : IDisposable
     private OpusDecoder? _opus;
     private readonly CameraAudioProcessor _dsp = new();
 
-    /// <summary>诊断用：设 MIHOMEHUB_CAM_AUDIO_RAW=1 可跳过清洗，录到设备原始声音做对比。</summary>
-    private static readonly bool RawAudio = Environment.GetEnvironmentVariable("MIHOMEHUB_CAM_AUDIO_RAW") == "1";
+    /// <summary>诊断用：设 MIWIHOMEDECK_CAM_AUDIO_RAW=1 可跳过清洗，录到设备原始声音做对比。</summary>
+    private static readonly bool RawAudio = Environment.GetEnvironmentVariable("MIWIHOMEDECK_CAM_AUDIO_RAW") == "1";
     private static readonly bool Debug = Environment.GetEnvironmentVariable("CAM_DEBUG") == "1";
 
     /// <summary>这一路按 SDP 协商到的编码；还没接上是 None。</summary>

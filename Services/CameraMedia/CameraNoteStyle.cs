@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Feiyu
 // SPDX-License-Identifier: GPL-3.0-only
 
-namespace MiHomeHub.Services.CameraMedia;
+namespace MIWIHomeDeck.Services.CameraMedia;
 
 /// <summary>实时画面提示卡的语气：决定整张卡的配色，不影响排版。</summary>
 public enum CameraNoteTone

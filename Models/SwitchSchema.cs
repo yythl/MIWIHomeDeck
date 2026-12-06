@@ -4,9 +4,9 @@
 using System.Text.Json.Serialization;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
-using MiHomeHub.Services;
+using MIWIHomeDeck.Services;
 
-namespace MiHomeHub.Models;
+namespace MIWIHomeDeck.Models;
 
 /// <summary>抽屉里一路开关的运行时状态（每台设备各建一份，不跟规格缓存共用）。</summary>
 public sealed partial class SwitchChannelState : ObservableObject

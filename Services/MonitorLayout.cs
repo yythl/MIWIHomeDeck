@@ -5,9 +5,9 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Avalonia;
-using MiHomeHub.Services.MacOS;
+using MIWIHomeDeck.Services.MacOS;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 多屏落位：给每块显示器算一个签名（设备名 + 边界），窗口与桌面分区的位置记录里连签名一起存。

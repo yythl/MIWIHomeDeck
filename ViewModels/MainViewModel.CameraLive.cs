@@ -14,11 +14,11 @@ using Avalonia.Platform;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using MiHomeHub.Models;
-using MiHomeHub.Services;
-using MiHomeHub.Services.CameraMedia;
+using MIWIHomeDeck.Models;
+using MIWIHomeDeck.Services;
+using MIWIHomeDeck.Services.CameraMedia;
 
-namespace MiHomeHub.ViewModels;
+namespace MIWIHomeDeck.ViewModels;
 
 /// <summary>
 /// 摄像头内置画面：用程序自带的画面源取流、显卡硬解，直接把帧画进详情页。
@@ -246,7 +246,7 @@ public partial class MainViewModel
 
     /// <summary>设置页显示的保存位置：没改过就写默认说明，改过就铺完整路径。</summary>
     public string CameraCaptureDirDisplay => string.IsNullOrEmpty(AppSettingsStore.CameraCaptureDir)
-        ? "默认：截图进「图片\\MiHomeHub」，录像进「视频\\MiHomeHub」"
+        ? "默认：截图进「图片\\MIWIHomeDeck」，录像进「视频\\MIWIHomeDeck」"
         : AppSettingsStore.CameraCaptureDir;
 
     public bool HasCustomCameraCaptureDir => !string.IsNullOrEmpty(AppSettingsStore.CameraCaptureDir);

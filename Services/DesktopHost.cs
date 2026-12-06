@@ -9,12 +9,12 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
-using MiHomeHub.Models;
-using MiHomeHub.Services.MacOS;
-using MiHomeHub.ViewModels;
-using MiHomeHub.Views;
+using MIWIHomeDeck.Models;
+using MIWIHomeDeck.Services.MacOS;
+using MIWIHomeDeck.ViewModels;
+using MIWIHomeDeck.Views;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 桌面组件托管：负责分区窗的创建/销毁、布局持久化、外观广播，以及各类弹窗的唯一实例管理。
@@ -127,7 +127,7 @@ public static class DesktopHost
         if (DesktopOwner.TryAcquire(SingleInstance.IsDesktopPriority, OnDesktopYield))
             DesktopLog.Write($"[desktop-owner] 本实例拥有桌面 priority={SingleInstance.IsDesktopPriority}");
         else
-            DesktopLog.Write("[desktop-owner] 桌面正由另一个 MiHomeHub 实例显示，本实例不叠加卡窗");
+            DesktopLog.Write("[desktop-owner] 桌面正由另一个 MIWIHomeDeck 实例显示，本实例不叠加卡窗");
 
         // 先按当前屏选宽度档（小屏 336 / 宽屏 400），再把旧配置的宽度归到这一档，
         // 之后建窗、落位、宫格列数全部按同一套尺寸走。
@@ -158,7 +158,7 @@ public static class DesktopHost
     private static void OnDesktopYield()
     {
         HideAll();
-        if (_main != null) _main.AppendLog("另一个 MiHomeHub 实例接管了桌面组件，本实例已让出");
+        if (_main != null) _main.AppendLog("另一个 MIWIHomeDeck 实例接管了桌面组件，本实例已让出");
         DesktopDoubleClickHook.Sync();
     }
 
@@ -435,7 +435,7 @@ public static class DesktopHost
             if (!_notOwnerLogged)
             {
                 _notOwnerLogged = true;
-                _main.AppendLog("桌面组件正由另一个 MiHomeHub 实例显示，本实例不再叠加");
+                _main.AppendLog("桌面组件正由另一个 MIWIHomeDeck 实例显示，本实例不再叠加");
             }
             return;
         }

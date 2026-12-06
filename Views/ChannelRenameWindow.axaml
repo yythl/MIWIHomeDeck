@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:ctl="clr-namespace:MiHomeHub.Controls"
-        x:Class="MiHomeHub.Views.ChannelRenameWindow"
+        xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
+        x:Class="MIWIHomeDeck.Views.ChannelRenameWindow"
         Title="按键设置"
         Width="460" Height="460"
         SystemDecorations="None"
@@ -14,7 +14,7 @@
         RenderOptions.TextRenderingMode="Antialias">
 
     <Window.Styles>
-        <StyleInclude Source="avares://MiHomeHub/Themes/MainWindowStyles.axaml" />
+        <StyleInclude Source="avares://MIWIHomeDeck/Themes/MainWindowStyles.axaml" />
     </Window.Styles>
 
     <ctl:DialogPopup x:Name="Dialog"

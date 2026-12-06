@@ -2,10 +2,10 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ani="clr-namespace:Avalonia.Animation.Easings;assembly=Avalonia.Base"
-    xmlns:conv="clr-namespace:MiHomeHub.Converters"
-    xmlns:ctl="clr-namespace:MiHomeHub.Controls"
-    xmlns:vm="clr-namespace:MiHomeHub.ViewModels"
-    xmlns:m="clr-namespace:MiHomeHub.Models">
+    xmlns:conv="clr-namespace:MIWIHomeDeck.Converters"
+    xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
+    xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
+    xmlns:m="clr-namespace:MIWIHomeDeck.Models">
             <!-- ======== 圆角 ======== -->
             <CornerRadius x:Key="RLg">20</CornerRadius>
             <CornerRadius x:Key="R">16</CornerRadius>

@@ -3,7 +3,7 @@
 
 using System;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 小爱下发文本时的「回话方式」。

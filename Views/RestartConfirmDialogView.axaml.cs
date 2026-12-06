@@ -3,9 +3,9 @@
 
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using MiHomeHub.ViewModels;
+using MIWIHomeDeck.ViewModels;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 public partial class RestartConfirmDialogView : UserControl
 {

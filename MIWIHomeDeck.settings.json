@@ -1,7 +1,7 @@
 {
   // 更新检查与匿名统计共用的后台：官方包默认走这里，所以直接写在这份随包分发的基础配置里。
-  // 要换后台或临时联调，在 MiHomeHub.settings.local.json（已 gitignore）里覆盖即可；
-  // 环境变量 MIHOMEHUB_API_BASE / MIHOMEHUB_APP_ID 仍可临时覆盖。
+  // 要换后台或临时联调，在 MIWIHomeDeck.settings.local.json（已 gitignore）里覆盖即可；
+  // 环境变量 MIWIHOMEDECK_API_BASE / MIWIHOMEDECK_APP_ID 仍可临时覆盖。
   "endpoint": "https://api.feiyux.cn/api",
   "appId": 12
 }

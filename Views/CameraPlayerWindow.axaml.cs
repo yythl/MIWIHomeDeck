@@ -6,10 +6,10 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using MiHomeHub.Services;
-using MiHomeHub.Services.MacOS;
+using MIWIHomeDeck.Services;
+using MIWIHomeDeck.Services.MacOS;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 /// <summary>
 /// 看画面的独立窗：只负责摆放和窗上那几颗键，帧与解码都在它自己的

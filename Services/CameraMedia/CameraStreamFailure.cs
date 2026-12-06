@@ -3,7 +3,7 @@
 
 using System;
 
-namespace MiHomeHub.Services.CameraMedia;
+namespace MIWIHomeDeck.Services.CameraMedia;
 
 /// <summary>内置画面源拒绝出流时，这次失败属于哪一类。</summary>
 public enum CameraStreamFailureKind

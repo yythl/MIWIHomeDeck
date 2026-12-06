@@ -1,9 +1,9 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="clr-namespace:MiHomeHub.ViewModels"
-             xmlns:m="clr-namespace:MiHomeHub.Models"
-             xmlns:ctl="clr-namespace:MiHomeHub.Controls"
-             x:Class="MiHomeHub.Views.DesktopAcPanel"
+             xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
+             xmlns:m="clr-namespace:MIWIHomeDeck.Models"
+             xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
+             x:Class="MIWIHomeDeck.Views.DesktopAcPanel"
              x:DataType="vm:DesktopAcVm"
              ClipToBounds="False">
 

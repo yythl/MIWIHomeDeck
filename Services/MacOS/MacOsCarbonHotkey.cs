@@ -7,7 +7,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Avalonia.Threading;
 
-namespace MiHomeHub.Services.MacOS;
+namespace MIWIHomeDeck.Services.MacOS;
 
 /// <summary>
 /// macOS 全局快捷键（Carbon <c>RegisterEventHotKey</c>）—— <b>不需要「辅助功能」权限</b>。

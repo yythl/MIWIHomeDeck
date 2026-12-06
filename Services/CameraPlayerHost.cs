@@ -3,11 +3,11 @@
 
 using System;
 using System.Collections.Generic;
-using MiHomeHub.Models;
-using MiHomeHub.ViewModels;
-using MiHomeHub.Views;
+using MIWIHomeDeck.Models;
+using MIWIHomeDeck.ViewModels;
+using MIWIHomeDeck.Views;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 实时画面独立窗的宿主：<b>一台摄像头一扇窗</b>，按 did 登记，可以同时开好几扇。

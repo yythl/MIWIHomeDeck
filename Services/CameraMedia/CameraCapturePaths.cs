@@ -4,12 +4,12 @@
 using System;
 using System.IO;
 using System.Text;
-using MiHomeHub.Services;
+using MIWIHomeDeck.Services;
 
-namespace MiHomeHub.Services.CameraMedia;
+namespace MIWIHomeDeck.Services.CameraMedia;
 
 /// <summary>
-/// 摄像头截图 / 录像的落盘位置。默认截图进「图片\MiHomeHub」、录像进「视频\MiHomeHub」；
+/// 摄像头截图 / 录像的落盘位置。默认截图进「图片\MIWIHomeDeck」、录像进「视频\MIWIHomeDeck」；
 /// 设置里改过保存位置后，两种都写进那一个文件夹（同名 MP4 / WAV 仍并排放）。
 /// </summary>
 public static class CameraCapturePaths
@@ -57,6 +57,6 @@ public static class CameraCapturePaths
     private static string Combine(string root, string fallback)
     {
         if (string.IsNullOrEmpty(root)) return Path.Combine(AppPaths.Dir, fallback);
-        return Path.Combine(root, "MiHomeHub");
+        return Path.Combine(root, "MIWIHomeDeck");
     }
 }

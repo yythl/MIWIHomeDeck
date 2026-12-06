@@ -3,9 +3,9 @@
 
 using System;
 using System.Runtime.InteropServices;
-using MiHomeHub.Services;
+using MIWIHomeDeck.Services;
 
-namespace MiHomeHub.Widgets;
+namespace MIWIHomeDeck.Widgets;
 
 /// <summary>缩放语义：Reflow = 变大显示更多内容（数据卡默认）；Scale = 整体等比放大。</summary>
 public enum WidgetResizeMode

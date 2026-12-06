@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 从 Assets/logo-macos-1024.png 生成 macOS 的 MiHomeHub.icns（sips 缩放 + iconutil 打包）。
+# 从 Assets/logo-macos-1024.png 生成 macOS 的 MIWIHomeDeck.icns（sips 缩放 + iconutil 打包）。
 #
 # 用法：
 #   bash build/macos/make-icon.sh [--input <png>] [--output <icns>]
 #
 #   --input   源 PNG（默认 <仓库根>/Assets/logo-macos-1024.png）
-#   --output  输出的 .icns（默认 ${TMPDIR:-/tmp}/MiHomeHub.icns，不污染仓库）
+#   --output  输出的 .icns（默认 ${TMPDIR:-/tmp}/MIWIHomeDeck.icns，不污染仓库）
 #
 # 说明：源图按 macOS 图标规范准备——1024 画布，图形内容 824x824 居中（四周各留 100
 # 透明边），圆角半径 185。Dock 里系统的图标统一是「内容占 80%」的视觉尺寸，
@@ -16,7 +16,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 INPUT="$ROOT_DIR/Assets/logo-macos-1024.png"
-OUTPUT="${TMPDIR:-/tmp}/MiHomeHub.icns"
+OUTPUT="${TMPDIR:-/tmp}/MIWIHomeDeck.icns"
 
 while [[ $# -gt 0 ]]; do
 	case "$1" in
@@ -55,8 +55,8 @@ if [[ "$src_w" -lt 1024 ]]; then
 fi
 
 # iconutil 认目录名里的 .iconset 后缀，所以临时目录里再套一层同名子目录
-TMP_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/mihomehub-icon.XXXXXX")"
-ICONSET="$TMP_ROOT/MiHomeHub.iconset"
+TMP_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/miwihomedeck-icon.XXXXXX")"
+ICONSET="$TMP_ROOT/MIWIHomeDeck.iconset"
 mkdir -p "$ICONSET"
 cleanup() { rm -rf "$TMP_ROOT"; }
 trap cleanup EXIT

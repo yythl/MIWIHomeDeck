@@ -2,11 +2,11 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ani="clr-namespace:Avalonia.Animation.Easings;assembly=Avalonia.Base"
-    xmlns:conv="clr-namespace:MiHomeHub.Converters"
-    xmlns:ctl="clr-namespace:MiHomeHub.Controls"
-    xmlns:vm="clr-namespace:MiHomeHub.ViewModels"
-    xmlns:m="clr-namespace:MiHomeHub.Models"
-             x:Class="MiHomeHub.App"
+    xmlns:conv="clr-namespace:MIWIHomeDeck.Converters"
+    xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
+    xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
+    xmlns:m="clr-namespace:MIWIHomeDeck.Models"
+             x:Class="MIWIHomeDeck.App"
              RequestedThemeVariant="Dark">
     <Application.Resources>
         <ResourceDictionary>
@@ -15,21 +15,21 @@
                  Avalonia 的 FontFamily 支持多字体回退，取第一个系统里真实存在的字族。 -->
             <FontFamily x:Key="DefaultFontFamily">Microsoft YaHei UI, PingFang SC, Noto Sans CJK SC, Helvetica Neue, Arial, Segoe UI</FontFamily>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceInclude Source="avares://MiHomeHub/Themes/Converters.axaml" />
-                <ResourceInclude Source="avares://MiHomeHub/Themes/Icons.axaml" />
-                <ResourceInclude Source="avares://MiHomeHub/Themes/Brushes.axaml" />
-                <ResourceInclude Source="avares://MiHomeHub/Themes/Templates.axaml" />
-                <ResourceInclude Source="avares://MiHomeHub/Themes/DrawerTemplates.axaml" />
+                <ResourceInclude Source="avares://MIWIHomeDeck/Themes/Converters.axaml" />
+                <ResourceInclude Source="avares://MIWIHomeDeck/Themes/Icons.axaml" />
+                <ResourceInclude Source="avares://MIWIHomeDeck/Themes/Brushes.axaml" />
+                <ResourceInclude Source="avares://MIWIHomeDeck/Themes/Templates.axaml" />
+                <ResourceInclude Source="avares://MIWIHomeDeck/Themes/DrawerTemplates.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
     <Application.Styles>
         <!-- 基础控件模板来源：缺了它 TextBox / ItemsControl / ScrollViewer 都没有可视模板 -->
         <FluentTheme />
-        <StyleInclude Source="avares://MiHomeHub/Themes/ControlStyles.axaml" />
+        <StyleInclude Source="avares://MIWIHomeDeck/Themes/ControlStyles.axaml" />
         <!-- 全局 ToolTip 胶囊：放在 FluentTheme 之后，压过 Fluent ControlTheme 的同名 Setter；
              配色键在 Themes/Brushes.axaml 顶层，窗口可就地覆盖。见 Themes/ToolTipStyles.axaml -->
-        <StyleInclude Source="avares://MiHomeHub/Themes/ToolTipStyles.axaml" />
+        <StyleInclude Source="avares://MIWIHomeDeck/Themes/ToolTipStyles.axaml" />
         <!-- 注意：文字抗锯齿（RenderOptions.TextRenderingMode="Antialias"）不能在这里全局配置 ——
              11.3 的 RenderOptions 没有 backing AvaloniaProperty，Style Setter 编译不过（AVLN2000）。
              该属性只沿视觉树从各 Window 向下继承，因此每个透明窗口需各写一行（已加 11 个）。

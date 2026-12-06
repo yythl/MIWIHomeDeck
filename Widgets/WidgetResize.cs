@@ -8,11 +8,11 @@ using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Media;
-using MiHomeHub.Services;
-using MiHomeHub.Services.MacOS;
+using MIWIHomeDeck.Services;
+using MIWIHomeDeck.Services.MacOS;
 using Path = Avalonia.Controls.Shapes.Path;
 
-namespace MiHomeHub.Widgets;
+namespace MIWIHomeDeck.Widgets;
 
 /// <summary>
 /// 桌面组件四周的八个缩放热区。命名与窗口边框的八向缩放一致：

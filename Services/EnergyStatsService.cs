@@ -8,9 +8,9 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using MiHomeHub.Models;
+using MIWIHomeDeck.Models;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>一台设备的云端用电统计（今天逐小时 + 今天/昨天累计）。小时值为 NaN 表示那一小时没数据。</summary>
 public sealed class DeviceEnergy

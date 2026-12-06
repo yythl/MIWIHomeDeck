@@ -4,9 +4,9 @@
 using System;
 using Avalonia;
 using Avalonia.Controls;
-using MiHomeHub.Services.MacOS;
+using MIWIHomeDeck.Services.MacOS;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>托盘后端抽象：Windows 走 Shell_NotifyIcon，macOS 走 NSStatusItem。</summary>
 internal interface ITrayIconBackend : IDisposable

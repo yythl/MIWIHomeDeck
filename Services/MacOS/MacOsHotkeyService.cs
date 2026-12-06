@@ -6,9 +6,9 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Avalonia.Threading;
-using MiHomeHub.Models;
+using MIWIHomeDeck.Models;
 
-namespace MiHomeHub.Services.MacOS;
+namespace MIWIHomeDeck.Services.MacOS;
 
 /// <summary>
 /// macOS 全局快捷键：<b>Carbon RegisterEventHotKey（触发）</b> + CGEventTap（仅录制）。
@@ -356,7 +356,7 @@ internal sealed class MacOsHotkeyService : IHotkeyBackend
             var thread = new Thread(RunTap)
             {
                 IsBackground = true,
-                Name = "MiHomeHub.MacHotkeyTap"
+                Name = "MIWIHomeDeck.MacHotkeyTap"
             };
             thread.Start();
         }

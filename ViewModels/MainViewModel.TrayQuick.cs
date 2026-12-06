@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Feiyu
 // SPDX-License-Identifier: GPL-3.0-only
 
-namespace MiHomeHub.ViewModels;
+namespace MIWIHomeDeck.ViewModels;
 
 /// <summary>托盘菜单左侧「常用设备」卡的对接层。</summary>
 public partial class MainViewModel

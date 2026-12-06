@@ -7,7 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Platform;
 using Avalonia.Threading;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>统一加载应用窗口图标：多尺寸 ico + avares 路径，避免任务栏空白</summary>
 public static class WindowIconHelper
@@ -22,8 +22,8 @@ public static class WindowIconHelper
         // macOS 的 Skia 解 .ico 不稳（多尺寸 ico 里容易挑错帧），改用同源的 PNG；
         // Windows 侧维持多尺寸 ico，任务栏缩放效果更好。
         var uri = OperatingSystem.IsMacOS()
-            ? new Uri("avares://MiHomeHub/Assets/logo-256.png")
-            : new Uri("avares://MiHomeHub/Assets/logo.ico");
+            ? new Uri("avares://MIWIHomeDeck/Assets/logo-256.png")
+            : new Uri("avares://MIWIHomeDeck/Assets/logo.ico");
         using var stream = AssetLoader.Open(uri);
         return new WindowIcon(stream);
     }

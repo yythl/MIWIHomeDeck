@@ -4,9 +4,9 @@
 using System;
 using System.Diagnostics;
 using Avalonia.Media;
-using MiHomeHub.Services.MacOS;
+using MIWIHomeDeck.Services.MacOS;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 桌面层级贴合（对齐 NoFences / Zonex 的做法）：
@@ -331,13 +331,13 @@ internal static class DesktopEmbed
     /// 吃得下这份开销，Win10 上同样的链路就成了肉眼可见的发涩 / 掉帧（同为拖拽，普通窗口不带
     /// 这层玻璃，所以「拖别的没事」）。这里只在 Win10（无 DWMWCP_ROUND 的那一代合成器）降载。
     ///
-    /// 环境变量 <c>MIHOMEHUB_DRAG_LITE=1/0</c> 可强制开关：Win11 上复现、或在 Win10 上关掉验证对照。
+    /// 环境变量 <c>MIWIHOMEDECK_DRAG_LITE=1/0</c> 可强制开关：Win11 上复现、或在 Win10 上关掉验证对照。
     /// </summary>
     public static bool DragLite
     {
         get
         {
-            var env = Environment.GetEnvironmentVariable("MIHOMEHUB_DRAG_LITE");
+            var env = Environment.GetEnvironmentVariable("MIWIHOMEDECK_DRAG_LITE");
             if (env is "1" or "true" or "on") return true;
             if (env is "0" or "false" or "off") return false;
             return !OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000);
@@ -464,7 +464,7 @@ internal static class DesktopEmbed
 
         // 默认不再 DwmFlush：它会同步等合成器出下一帧，合成器一旦被拖住就变成无界等待，
         // 而这段代码是在窗口消息触发的路径上跑的（切主题、改外观、推帧都走它）。
-        // 不 flush 只是晚一个刷新周期上屏（约 16ms），不会少画。要复现旧行为设 MIHOMEHUB_DWMFLUSH=1。
+        // 不 flush 只是晚一个刷新周期上屏（约 16ms），不会少画。要复现旧行为设 MIWIHOMEDECK_DWMFLUSH=1。
         if (FlushOnPresent)
         {
             try { DesktopNative.DwmFlush(); } catch { }
@@ -473,7 +473,7 @@ internal static class DesktopEmbed
 
     /// <summary>是否在推帧后同步等合成器（旧行为）。默认关。</summary>
     public static readonly bool FlushOnPresent =
-        Environment.GetEnvironmentVariable("MIHOMEHUB_DWMFLUSH") is "1" or "true" or "on";
+        Environment.GetEnvironmentVariable("MIWIHOMEDECK_DWMFLUSH") is "1" or "true" or "on";
 
     /// <summary>虚拟桌面矩形（多屏按逻辑坐标拼接）。</summary>
     public static (int X, int Y, int Width, int Height) VirtualScreen()

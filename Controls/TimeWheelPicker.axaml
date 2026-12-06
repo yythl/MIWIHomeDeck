@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:ctl="clr-namespace:MiHomeHub.Controls"
-             x:Class="MiHomeHub.Controls.TimeWheelPicker">
+             xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
+             x:Class="MIWIHomeDeck.Controls.TimeWheelPicker">
     <!-- 时间选择：32 高触发器 + 浮层「时 / 分」双列滚轮。
          交互与 FeiyuUI 的 FyTimePicker 一致（点选 / 滚轮 / 拖动吸附，确定才提交），
          皮肤换成主工程的令牌，两个仓库互不引用、构建保持独立。 -->

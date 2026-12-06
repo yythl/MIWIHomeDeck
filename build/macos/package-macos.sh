@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# MiHomeHub · macOS 打包脚本：C# / .NET 10 + Avalonia 11.3.9 → .app + .dmg
+# MIWIHomeDeck · macOS 打包脚本：C# / .NET 10 + Avalonia 11.3.9 → .app + .dmg
 #
 # 用法：
 #   bash build/macos/package-macos.sh [选项]
 #
 # 选项：
 #   --rid <rid>                 osx-arm64 | osx-x64（默认 osx-arm64）
-#   --version <semver>          目标版本（默认读 MiHomeHub.csproj 的 <Version>）
+#   --version <semver>          目标版本（默认读 MIWIHomeDeck.csproj 的 <Version>）
 #   --output-dir <dir>          产物输出目录（默认 publish/release/<版本>，与 Windows 版同构）
 #   --sign-identity <name>      签名身份；默认 "-"（ad-hoc 临时签名，免开发者账号）
 #   --configuration <cfg>       Release（默认）| Debug
@@ -19,8 +19,8 @@
 #   -h|--help                   显示本说明
 #
 # 产物（默认落在 publish/release/<版本>/）：
-#   MiHomeHub.app                                   可双击启动的 bundle
-#   MiHomeHub-Setup-<版本>-<rid>.dmg                分发件（资产名沿用 Windows 版的命名规则）
+#   MIWIHomeDeck.app                                   可双击启动的 bundle
+#   MIWIHomeDeck-Setup-<版本>-<rid>.dmg                分发件（资产名沿用 Windows 版的命名规则）
 #   update-macos-<rid>.json                        更新清单（字段与 update.json 一致）
 #   SHA256SUMS-macos-<rid>.txt                     校验清单（格式同 Windows 版 SHA256SUMS.txt）
 set -euo pipefail
@@ -28,10 +28,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
-APP_NAME="MiHomeHub"
-BUNDLE_ID="com.feiyu.mihomehub"
+APP_NAME="MIWIHomeDeck"
+BUNDLE_ID="com.feiyu.miwihomedeck"
 MIN_MACOS="12.0"
-ICON_NAME="MiHomeHub.icns"
+ICON_NAME="MIWIHomeDeck.icns"
 
 RID="osx-arm64"
 VERSION=""
@@ -87,9 +87,9 @@ fi
 
 # ---------------------------------------------------------------- 版本
 if [[ -z "$VERSION" ]]; then
-	VERSION="$(sed -n 's:.*<Version>\([^<]*\)</Version>.*:\1:p' "$ROOT_DIR/MiHomeHub.csproj" | head -n 1 | tr -d '[:space:]')"
+	VERSION="$(sed -n 's:.*<Version>\([^<]*\)</Version>.*:\1:p' "$ROOT_DIR/MIWIHomeDeck.csproj" | head -n 1 | tr -d '[:space:]')"
 fi
-[[ -n "$VERSION" ]] || fail "读不到版本号（MiHomeHub.csproj 里没有 <Version>），请用 --version 指定"
+[[ -n "$VERSION" ]] || fail "读不到版本号（MIWIHomeDeck.csproj 里没有 <Version>），请用 --version 指定"
 [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] || fail "版本号非法：${VERSION}（需要 major.minor.patch）"
 
 case "$RID" in
@@ -120,7 +120,7 @@ DMG_PATH="$OUT_DIR/$DMG_NAME"
 MANIFEST_NAME="update-macos-$RID.json"
 SUMS_NAME="SHA256SUMS-macos-$RID.txt"
 
-echo "MiHomeHub macOS 打包"
+echo "MIWIHomeDeck macOS 打包"
 echo "  RID            $RID"
 echo "  版本           $VERSION"
 echo "  配置           $CONFIGURATION"
@@ -137,7 +137,7 @@ else
 	info "dotnet publish（-r $RID -c ${CONFIGURATION}）"
 	rm -rf "$PUBLISH_DIR" "$PUBLISH_OBJ_DIR" "$PUBLISH_BIN_DIR"
 	mkdir -p "$PUBLISH_DIR"
-	dotnet publish "$ROOT_DIR/MiHomeHub.csproj" \
+	dotnet publish "$ROOT_DIR/MIWIHomeDeck.csproj" \
 		--configuration "$CONFIGURATION" \
 		--runtime "$RID" \
 		--self-contained true \
@@ -248,7 +248,7 @@ DMG_STAGE="$STAGE_DIR/dmg"
 rm -rf "$DMG_STAGE"
 mkdir -p "$DMG_STAGE"
 cp -R "$APP_DIR" "$DMG_STAGE/"
-# 给用户一个直观的拖拽目标：直接把 MiHomeHub 拖到“应用程序”。
+# 给用户一个直观的拖拽目标：直接把 MIWIHomeDeck 拖到“应用程序”。
 # 少了这个软链接，用户容易在挂载的 DMG 里直接双击运行，应用不会进入启动台。
 ln -s /Applications "$DMG_STAGE/Applications"
 
@@ -282,7 +282,7 @@ tell application "Finder"
 		set arrangement of theViewOptions to not arranged
 		set icon size of theViewOptions to 128
 		set background picture of theViewOptions to file ".background:background.png"
-		set position of item "MiHomeHub.app" of container window to {190, 260}
+		set position of item "MIWIHomeDeck.app" of container window to {190, 260}
 		set position of item "Applications" of container window to {530, 260}
 		close
 		open

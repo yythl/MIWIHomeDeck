@@ -15,7 +15,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 
-namespace MiHomeHub.Controls;
+namespace MIWIHomeDeck.Controls;
 
 /// <summary>
 /// 时分选择：32 高触发器 + 浮层「时 / 分」双列滚轮，交互取自 FeiyuUI 的 FyTimePicker。

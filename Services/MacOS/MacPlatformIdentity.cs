@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace MiHomeHub.Services.MacOS;
+namespace MIWIHomeDeck.Services.MacOS;
 
 /// <summary>
 /// 本机密钥根：优先取 IOPlatformUUID（整机标识，重装系统不变，换主板才变），
@@ -48,7 +48,7 @@ internal static class MacPlatformIdentity
             var uuid = TryReadPlatformUuid();
             if (!string.IsNullOrEmpty(uuid))
             {
-                _material = Encoding.UTF8.GetBytes("mihomehub-uuid:" + uuid);
+                _material = Encoding.UTF8.GetBytes("miwihomedeck-uuid:" + uuid);
                 return _material;
             }
 
@@ -99,7 +99,7 @@ internal static class MacPlatformIdentity
         }
     }
 
-    /// <summary>退回方案：<c>~/Library/Application Support/Feiyu/MiHomeHub/device.key</c>，权限 0600。</summary>
+    /// <summary>退回方案：<c>~/Library/Application Support/Feiyu/MIWIHomeDeck/device.key</c>，权限 0600。</summary>
     private static byte[] ReadOrCreateDeviceKey()
     {
         var path = Path.Combine(AppPaths.Dir, DeviceKeyFile);

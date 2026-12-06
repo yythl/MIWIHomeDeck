@@ -4,7 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 
-namespace MiHomeHub.Controls;
+namespace MIWIHomeDeck.Controls;
 
 /// <summary>
 /// 摄像头连接中的加载态（镜头双环 + 渐隐扫光弧 + 呼吸光晕 + 可换文案）。

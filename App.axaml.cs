@@ -11,13 +11,13 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using MiHomeHub.Services;
-using MiHomeHub.Services.Setup;
-using MiHomeHub.ViewModels;
-using MiHomeHub.Views;
+using MIWIHomeDeck.Services;
+using MIWIHomeDeck.Services.Setup;
+using MIWIHomeDeck.ViewModels;
+using MIWIHomeDeck.Views;
 using System.Diagnostics;
 
-namespace MiHomeHub;
+namespace MIWIHomeDeck;
 
 public partial class App : Application
 {
@@ -386,7 +386,7 @@ public partial class App : Application
         void Start(object? sender, EventArgs e)
         {
             main.Opened -= Start;
-            _trayIcon = TrayIconHost.Create(main, "米家 · 控制中心");
+            _trayIcon = TrayIconHost.Create(main, "MIWIHomeDeck · 控制中心");
             if (_trayIcon is null)
             {
                 // 托盘没建起来（macOS 上状态栏图标创建失败）：绝不能把窗口收进托盘，
@@ -623,7 +623,7 @@ public partial class App : Application
             {
                 Services.CrashLog.Write("UI", e.Exception);
                 // 兜底：单条 UI 回调抛异常不应该把整个进程带走（macOS 上就是直接 abort，
-                // 系统弹「MiHomeHub 意外退出」）。记完日志继续跑，坏掉的最多是一个组件。
+                // 系统弹「MIWIHomeDeck 意外退出」）。记完日志继续跑，坏掉的最多是一个组件。
                 e.Handled = true;
             };
         }
@@ -658,7 +658,7 @@ public partial class App : Application
         Services.DesktopOwner.Release();
 
         // macOS 从 .app 启动时必须走 open 重新拉起整个 bundle：
-        // 直接执行 Contents/MacOS/MiHomeHub 会绕过 Info.plist，Dock 图标/激活策略都会退化。
+        // 直接执行 Contents/MacOS/MIWIHomeDeck 会绕过 Info.plist，Dock 图标/激活策略都会退化。
         if (OperatingSystem.IsMacOS() && Services.MacOS.MacOsUpdater.TryGetRunningBundle(out var bundle))
         {
             try

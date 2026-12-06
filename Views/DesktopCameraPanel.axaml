@@ -1,14 +1,14 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="clr-namespace:MiHomeHub.ViewModels"
-             xmlns:ctl="clr-namespace:MiHomeHub.Controls"
-             x:Class="MiHomeHub.Views.DesktopCameraPanel"
+             xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
+             xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
+             x:Class="MIWIHomeDeck.Views.DesktopCameraPanel"
              x:DataType="vm:DesktopCameraVm"
              ClipToBounds="False">
 
     <UserControl.Styles>
         <!-- 云台方向盘样式：和详情抽屉、两个放大窗共用 Themes/CameraPtzStyles -->
-        <StyleInclude Source="avares://MiHomeHub/Themes/CameraPtzStyles.axaml" />
+        <StyleInclude Source="avares://MIWIHomeDeck/Themes/CameraPtzStyles.axaml" />
         <!-- 身份行：整行可点（多台摄像头时点它开切换下拉，只有一台时回到详情） -->
         <Style Selector="Button.DskPick">
             <Setter Property="Padding" Value="0" />

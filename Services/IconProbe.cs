@@ -8,15 +8,15 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
-using MiHomeHub.Models;
+using MIWIHomeDeck.Models;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 设备拟物图来源探针（只读）：把每个家庭的设备原始字段（icon / subclass_id / devPicInfo）
 /// 与 productconfig 接口返回的 icon_real 落盘，确认新型号（如 trytogo 灯）的图从哪来。
-/// 用法：MiHomeHub.exe --icon-probe
-/// 输出：%APPDATA%\Feiyu\MiHomeHub\icon-probe.txt
+/// 用法：MIWIHomeDeck.exe --icon-probe
+/// 输出：%APPDATA%\Feiyu\MIWIHomeDeck\icon-probe.txt
 /// </summary>
 internal static class IconProbe
 {
@@ -34,7 +34,7 @@ internal static class IconProbe
     public static async Task RunAsync(string[] extraModels)
     {
         Sb.Clear();
-        W($"MiHomeHub 拟物图探针  {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+        W($"MIWIHomeDeck 拟物图探针  {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
 
         var auth = MijiaAuth.LoadOrEmpty();
         if (string.IsNullOrEmpty(auth.Auth.ServiceToken)) { W("!! 没有登录态"); Finish(); return; }
@@ -166,12 +166,12 @@ internal static class IconProbe
 
     /// <summary>
     /// 把指定型号设备的完整原始响应落盘（新旧两个设备列表接口都取），用于确认图片字段的真实名字和层级。
-    /// 用法：MiHomeHub.exe --icon-probe-raw togo
+    /// 用法：MIWIHomeDeck.exe --icon-probe-raw togo
     /// </summary>
     public static async Task RunRawAsync(string modelFilter)
     {
         Sb.Clear();
-        W($"MiHomeHub 设备原始响应导出  {DateTime.Now:yyyy-MM-dd HH:mm:ss}  filter={modelFilter}");
+        W($"MIWIHomeDeck 设备原始响应导出  {DateTime.Now:yyyy-MM-dd HH:mm:ss}  filter={modelFilter}");
 
         var auth = MijiaAuth.LoadOrEmpty();
         if (string.IsNullOrEmpty(auth.Auth.ServiceToken)) { W("!! 没有登录态"); Finish(); return; }
@@ -223,7 +223,7 @@ internal static class IconProbe
     public static async Task RunProductRawAsync(string[] models)
     {
         Sb.Clear();
-        W($"MiHomeHub 产品配置原始查询  {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+        W($"MIWIHomeDeck 产品配置原始查询  {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
 
         var auth = MijiaAuth.LoadOrEmpty();
         if (string.IsNullOrEmpty(auth.Auth.ServiceToken)) { W("!! 没有登录态"); Finish(); return; }
@@ -257,7 +257,7 @@ internal static class IconProbe
     public static async Task RunPluginRawAsync(string[] models)
     {
         Sb.Clear();
-        W($"MiHomeHub 插件元数据查询  {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+        W($"MIWIHomeDeck 插件元数据查询  {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
 
         var auth = MijiaAuth.LoadOrEmpty();
         if (string.IsNullOrEmpty(auth.Auth.ServiceToken)) { W("!! 没有登录态"); Finish(); return; }

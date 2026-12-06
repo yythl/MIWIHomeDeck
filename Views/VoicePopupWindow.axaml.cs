@@ -6,9 +6,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
-using MiHomeHub.Controls;
+using MIWIHomeDeck.Controls;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 /// <summary>
 /// 小爱语音指令的独立弹窗：快捷键「小爱同学」唤出，内容与标题栏浮层是同一份

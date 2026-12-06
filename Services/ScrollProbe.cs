@@ -11,11 +11,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using MiHomeHub.Controls;
-using MiHomeHub.ViewModels;
-using MiHomeHub.Views;
+using MIWIHomeDeck.Controls;
+using MIWIHomeDeck.ViewModels;
+using MIWIHomeDeck.Views;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 首页滚动卡顿的进程内取证（命令行 <c>--scroll-probe</c>）。
@@ -28,7 +28,7 @@ namespace MiHomeHub.Services;
 /// </para>
 /// <para>
 /// 加 <c>--scroll-probe-noshadow</c> 关掉卡片投影再测一轮，用来把渲染层的开销和布局区分开。
-/// 结果写到 <c>%APPDATA%\Feiyu\MiHomeHub\scroll-probe.log</c>，跑完直接退出进程。
+/// 结果写到 <c>%APPDATA%\Feiyu\MIWIHomeDeck\scroll-probe.log</c>，跑完直接退出进程。
 /// </para>
 /// </summary>
 internal static class ScrollProbe

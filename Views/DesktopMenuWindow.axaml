@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="clr-namespace:MiHomeHub.ViewModels"
-        x:Class="MiHomeHub.Views.DesktopMenuWindow"
+        xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
+        x:Class="MIWIHomeDeck.Views.DesktopMenuWindow"
         x:DataType="vm:DesktopZoneVm"
         Title="分区菜单"
         SizeToContent="WidthAndHeight" MinWidth="132"
@@ -16,7 +16,7 @@
     <Window.Styles>
         <!-- 与数据卡菜单同一份（形状 / 行高 / 悬停淡入 / 入场都在 Themes/MenuPopupStyles.axaml），
              本窗只多一条底部提示文字 -->
-        <StyleInclude Source="avares://MiHomeHub/Themes/MenuPopupStyles.axaml" />
+        <StyleInclude Source="avares://MIWIHomeDeck/Themes/MenuPopupStyles.axaml" />
         <Style Selector="TextBlock.MenuHint">
             <Setter Property="FontSize" Value="11" />
             <Setter Property="Foreground" Value="#6BFFFFFF" />

@@ -9,11 +9,11 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using CommunityToolkit.Mvvm.Input;
-using MiHomeHub.Services;
-using MiHomeHub.Services.Setup;
-using MiHomeHub.ViewModels;
+using MIWIHomeDeck.Services;
+using MIWIHomeDeck.Services.Setup;
+using MIWIHomeDeck.ViewModels;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 /// <summary>
 /// 安装位置选择窗：常用位置 + 盘符 + 子文件夹逐层进入，也可以直接粘贴路径回车。

@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 规格中文化：不少第三方/贴牌设备（如 chuangmi 摄像机）的 MIoT 规格只带英文 description，

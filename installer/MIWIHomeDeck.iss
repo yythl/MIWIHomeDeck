@@ -1,19 +1,19 @@
-; MiHomeHub 安装器（自包含单文件，目标机无需安装 .NET）
+; MIWIHomeDeck 安装器（自包含单文件，目标机无需安装 .NET）
 ;
 ; 一键打包: .\scripts\release.ps1 -Bump patch
 ; 手动编译前置:
 ;   1. 先执行:  .\scripts\publish-sc.ps1
 ;   2. 安装 Inno Setup 6 (https://jrsoftware.org/isdl.php)
-;   3. 编译:    iscc installer\MiHomeHub.iss
+;   3. 编译:    iscc installer\MIWIHomeDeck.iss
 
-#define MyAppName "MiHomeHub"
+#define MyAppName "MIWIHomeDeck"
 #define MyAppVersion "1.1.3"
 #define MyAppPublisher "Feiyu"
-#define MyAppExeName "MiHomeHub.exe"
+#define MyAppExeName "MIWIHomeDeck.exe"
 #define PublishDir "..\publish\sc-win-x64"
 
 [Setup]
-AppId={{B3E7F1A2-5C4D-4E8B-9A61-2D7C0E9F4A81}
+AppId={{8F3C2D61-7A4B-4E52-9C87-1B6E5D9A2F04}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 VersionInfoVersion={#MyAppVersion}
@@ -24,7 +24,7 @@ DisableProgramGroupPage=yes
 ; 自包含单文件安装到 Program Files 仍建议管理员权限；若只想装到用户目录可改 lowest
 PrivilegesRequired=admin
 OutputDir=..\publish\release\{#MyAppVersion}
-OutputBaseFilename=MiHomeHub-Setup-{#MyAppVersion}-win-x64
+OutputBaseFilename=MIWIHomeDeck-Setup-{#MyAppVersion}-win-x64
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern

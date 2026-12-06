@@ -3,9 +3,9 @@
 
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
-using MiHomeHub.Services;
+using MIWIHomeDeck.Services;
 
-namespace MiHomeHub.ViewModels;
+namespace MIWIHomeDeck.ViewModels;
 
 /// <summary>
 /// 设置页「桌面数据卡」摘要：只报已投到桌面的张数与总数，逐张开 / 关统一在首页

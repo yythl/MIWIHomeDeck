@@ -7,7 +7,7 @@ using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace MiHomeHub.Services.Setup;
+namespace MIWIHomeDeck.Services.Setup;
 
 internal sealed record SetupRegistryValue(string Name, int Type, byte[] Data);
 

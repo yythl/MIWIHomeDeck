@@ -12,10 +12,10 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Threading;
-using MiHomeHub.Services;
-using MiHomeHub.ViewModels;
+using MIWIHomeDeck.Services;
+using MIWIHomeDeck.ViewModels;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 /// <summary>
 /// 托盘菜单：透明无边框窗口承载自绘卡片，比系统原生托盘菜单更贴近应用视觉。
@@ -614,6 +614,6 @@ public partial class TrayMenuWindow : Window
     public static PixelPoint CursorPosition()
     {
         // 全限定名：本类里已有一个同名成员 CursorPosition，裸写会解析成方法组
-        return MiHomeHub.Services.CursorPosition.TryGet(out var p) ? p : default;
+        return MIWIHomeDeck.Services.CursorPosition.TryGet(out var p) ? p : default;
     }
 }

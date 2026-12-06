@@ -7,7 +7,7 @@ using System.Text;
 using System.Threading;
 using Avalonia.Threading;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 单实例：保证只跑一个常驻进程。
@@ -26,8 +26,8 @@ public static class SingleInstance
     // ---- Windows：命名内核对象 ----
     // "Local\" 是 Windows 的命名对象作用域前缀；macOS 不走这条路，不需要。
     // 末尾拼的 ScopeSuffix 见下方「实例作用域」：安装版是空串，名字保持原样。
-    private static string MutexName => @"Local\MiHomeHub.SingleInstance" + ScopeSuffix;
-    private static string ShowEventName => @"Local\MiHomeHub.ShowMain" + ScopeSuffix;
+    private static string MutexName => @"Local\MIWIHomeDeck.SingleInstance" + ScopeSuffix;
+    private static string ShowEventName => @"Local\MIWIHomeDeck.ShowMain" + ScopeSuffix;
 
     // ---- 实例作用域 ----
     // 生产安装版（exe 不在源码目录里）没有 scope，行为和以前完全一致：
@@ -35,7 +35,7 @@ public static class SingleInstance
     // 从源码目录 / worktree 跑出来的 exe 自动带上 "dev-<仓库路径哈希>"，
     // 于是 main、floorplan、macos 三个目录的构建可以同时开着、互不顶替，
     // 同一目录重复启动仍然回到那一扇窗。
-    // 想手工指定（比如把 exe 拷到别处、或想跑第二份配置）就设环境变量 MIHOMEHUB_INSTANCE=名字。
+    // 想手工指定（比如把 exe 拷到别处、或想跑第二份配置）就设环境变量 MIWIHOMEDECK_INSTANCE=名字。
     private static readonly string Scope = ResolveScope();
 
     /// <summary>安装版（exe 不在源码目录里）：没有 scope，全局单实例。桌面归属的优先级也看它。</summary>
@@ -191,7 +191,7 @@ public static class SingleInstance
     /// </summary>
     private static string ResolveScope()
     {
-        var configured = Environment.GetEnvironmentVariable("MIHOMEHUB_INSTANCE");
+        var configured = Environment.GetEnvironmentVariable("MIWIHOMEDECK_INSTANCE");
         if (!string.IsNullOrWhiteSpace(configured)) return SanitizeScope(configured);
 
         var repoRoot = FindRepoRoot(AppContext.BaseDirectory);
@@ -200,7 +200,7 @@ public static class SingleInstance
     }
 
     /// <summary>
-    /// 从 exe 所在目录往上找 .git / MiHomeHub.csproj：找到就说明这是源码目录里的构建。
+    /// 从 exe 所在目录往上找 .git / MIWIHomeDeck.csproj：找到就说明这是源码目录里的构建。
     /// 安装版的 exe 在 Program Files 或用户安装目录，往上几层不会有这两样东西。
     /// </summary>
     private static string? FindRepoRoot(string baseDir)
@@ -214,7 +214,7 @@ public static class SingleInstance
             var candidate = dir.FullName;
             if (Directory.Exists(Path.Combine(candidate, ".git"))
                 || File.Exists(Path.Combine(candidate, ".git"))          // worktree 里 .git 是指针文件
-                || File.Exists(Path.Combine(candidate, "MiHomeHub.csproj")))
+                || File.Exists(Path.Combine(candidate, "MIWIHomeDeck.csproj")))
                 return candidate;
         }
         return null;

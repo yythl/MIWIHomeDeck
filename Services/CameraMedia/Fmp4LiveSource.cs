@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Net.Http;
 
-namespace MiHomeHub.Services.CameraMedia;
+namespace MIWIHomeDeck.Services.CameraMedia;
 
 /// <summary>
 /// 把内置画面源吐出的实时 fMP4（HEVC / H.264）在线拆开：先拿到 hvcC / avcC 参数集，

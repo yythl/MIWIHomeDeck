@@ -5,14 +5,14 @@ using System;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace MiHomeHub.Services.MacOS;
+namespace MIWIHomeDeck.Services.MacOS;
 
 /// <summary>
 /// macOS 侧凭证保护：AES-256-GCM 自包含加密串，密钥由 <see cref="MacPlatformIdentity"/> 的本机材料派生。
 /// <para>
 /// 为什么不用登录钥匙串：项目是 ad-hoc 签名，每重新编译一次签名（cdhash）就变一次，
 /// 系统会把新程序当成「另一个应用」，于是每出一版新构建就弹一次
-/// 「MiHomeHub 想使用登录钥匙串，请输入钥匙串密码」的系统授权框。
+/// 「MIWIHomeDeck 想使用登录钥匙串，请输入钥匙串密码」的系统授权框。
 /// 用户看到这个只会当成可疑软件；更糟的是没人点的时候
 /// <c>SecKeychainFindGenericPassword</c> 会挂在 securityd 上不返回，把调用线程卡住。
 /// 现在整条路径都不碰钥匙串，系统永远不会再弹框。
@@ -39,7 +39,7 @@ internal static class MacSecretFile
     private const int KeySize = 32;
 
     /// <summary>HKDF 的 info：把密钥绑定到「这个应用的这份 auth.json」，换用途就是另一把钥匙。</summary>
-    private static readonly byte[] Info = Encoding.UTF8.GetBytes("MiHomeHub/auth.json/v1");
+    private static readonly byte[] Info = Encoding.UTF8.GetBytes("MIWIHomeDeck/auth.json/v1");
 
     /// <summary>内容是不是本格式的密文。</summary>
     public static bool IsEncrypted(string text)

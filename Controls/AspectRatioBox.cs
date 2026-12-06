@@ -5,7 +5,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 
-namespace MiHomeHub.Controls;
+namespace MIWIHomeDeck.Controls;
 
 /// <summary>
 /// 按宽度算高度的容器：宽度取父级给的空间，高度按比例推出，画面就不会在上下留黑边。

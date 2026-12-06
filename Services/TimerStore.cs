@@ -7,9 +7,9 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using MiHomeHub.Models;
+using MIWIHomeDeck.Models;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>timers.json 的落盘结构。</summary>
 public sealed class TimerStoreData
@@ -18,7 +18,7 @@ public sealed class TimerStoreData
 }
 
 /// <summary>
-/// 本机定时任务持久化在 %APPDATA%\Feiyu\MiHomeHub\timers.json。
+/// 本机定时任务持久化在 %APPDATA%\Feiyu\MIWIHomeDeck\timers.json。
 /// 文件只有几 KB，直接同步落盘（先写 .tmp 再替换，断电不会留半截 JSON）——
 /// 定时任务丢一条就是「到点没动作」，这里不省这点写入开销。
 /// </summary>

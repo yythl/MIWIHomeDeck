@@ -1,8 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:ctl="clr-namespace:MiHomeHub.Controls"
-        xmlns:vm="clr-namespace:MiHomeHub.ViewModels"
-        x:Class="MiHomeHub.Views.FolderPickerWindow"
+        xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
+        xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
+        x:Class="MIWIHomeDeck.Views.FolderPickerWindow"
         Title="选择安装位置"
         Width="816" Height="620"
         SystemDecorations="None"
@@ -15,7 +15,7 @@
         RenderOptions.TextRenderingMode="Antialias">
 
     <Window.Styles>
-        <StyleInclude Source="avares://MiHomeHub/Themes/MainWindowStyles.axaml" />
+        <StyleInclude Source="avares://MIWIHomeDeck/Themes/MainWindowStyles.axaml" />
 
         <!-- 目录行：整行可点，悬停换底；不做选中态，点一下就是进入。
              静止态不能用 Transparent：BrushTransition 逐通道插值，从 (0,0,0,0) 起步会先冲成

@@ -4,7 +4,7 @@
 using System.Windows.Input;
 using Avalonia.Media;
 
-namespace MiHomeHub.ViewModels;
+namespace MIWIHomeDeck.ViewModels;
 
 /// <summary>
 /// 设备卡的宿主契约：主窗口列表与桌面分区共用同一张设备卡（DeviceCardTemplate），

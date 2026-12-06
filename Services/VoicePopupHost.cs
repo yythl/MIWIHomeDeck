@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Avalonia.Threading;
-using MiHomeHub.ViewModels;
-using MiHomeHub.Views;
+using MIWIHomeDeck.ViewModels;
+using MIWIHomeDeck.Views;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 小爱语音独立弹窗的宿主：整台电脑只开一扇，重复触发只把它叫到前面。

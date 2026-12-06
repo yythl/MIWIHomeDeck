@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace MiHomeHub.Widgets;
+namespace MIWIHomeDeck.Widgets;
 
 /// <summary>
 /// 组件设置的通用读写约定。

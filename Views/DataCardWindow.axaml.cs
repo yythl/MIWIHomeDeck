@@ -13,13 +13,13 @@ using Avalonia.Interactivity;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using MiHomeHub.Controls;
-using MiHomeHub.Services;
-using MiHomeHub.Services.MacOS;
-using MiHomeHub.ViewModels;
-using MiHomeHub.Widgets;
+using MIWIHomeDeck.Controls;
+using MIWIHomeDeck.Services;
+using MIWIHomeDeck.Services.MacOS;
+using MIWIHomeDeck.ViewModels;
+using MIWIHomeDeck.Widgets;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 /// <summary>
 /// 一张贴桌面的数据卡：无标题栏，整窗即卡；背后挂 Zonex 的 <see cref="GlassBackdropHost"/>
@@ -210,7 +210,7 @@ public partial class DataCardWindow : Window, IDesktopWindow, IWidgetWindow
 
         if (DesktopPreview.OnTop)
         {
-            // 显式置顶预览（MIHOMEHUB_DESKTOP_PREVIEW=1）：不做桌面层，只把窗置顶，方便核对卡面排版与玻璃。
+            // 显式置顶预览（MIWIHOMEDECK_DESKTOP_PREVIEW=1）：不做桌面层，只把窗置顶，方便核对卡面排版与玻璃。
             // 日志开关不再影响层级 —— 桌面卡任何时候都不能浮到普通窗口之上。
             Topmost = true;
             DesktopEmbed.KillSystemFrame(_hwnd);
@@ -290,7 +290,7 @@ public partial class DataCardWindow : Window, IDesktopWindow, IWidgetWindow
 
         if (DesktopPreview.OnTop)
         {
-            // 显式置顶预览：只在 MIHOMEHUB_DESKTOP_PREVIEW=1 时生效，日志开关不再把卡片顶上去
+            // 显式置顶预览：只在 MIWIHOMEDECK_DESKTOP_PREVIEW=1 时生效，日志开关不再把卡片顶上去
             Topmost = true;
             ApplyChromeMac();
             StartMacBlurWatch();

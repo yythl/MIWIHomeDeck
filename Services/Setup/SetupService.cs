@@ -6,9 +6,9 @@ using System.IO;
 using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Threading.Tasks;
-using MiHomeHub.Services.Telemetry;
+using MIWIHomeDeck.Services.Telemetry;
 
-namespace MiHomeHub.Services.Setup;
+namespace MIWIHomeDeck.Services.Setup;
 
 public enum SetupMode
 {

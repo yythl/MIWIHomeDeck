@@ -5,9 +5,9 @@ using System;
 using System.Runtime.InteropServices;
 using System.Text;
 using Avalonia.Threading;
-using MiHomeHub.Services.MacOS;
+using MIWIHomeDeck.Services.MacOS;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 全局鼠标钩子：识别「双击桌面空白处」，用来显示 / 隐藏所有桌面分区卡片。
@@ -67,7 +67,7 @@ internal static class DesktopDoubleClickHook
     /// <summary>
     /// 现在该不该挂着这个钩子：桌面分区总开关开着（桌面上有东西可切）、且没关掉「双击桌面切换」。
     /// 两条都不成立时钩子纯属空转——它拦的是全系统的鼠标事件，白挂着只会给每一下点击加一层开销。
-    /// 桌面不在本实例手里（另一份 MiHomeHub 正显示桌面组件）时同样不挂：这里没有卡窗可切，
+    /// 桌面不在本实例手里（另一份 MIWIHomeDeck 正显示桌面组件）时同样不挂：这里没有卡窗可切，
     /// 几份构建各挂一条全局钩子只会一起空转。
     /// </summary>
     private static bool ShouldRun => DesktopOwner.IsOwner && DesktopHost.Enabled && AppSettingsStore.DoubleClickDesktopToggles;

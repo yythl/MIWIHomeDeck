@@ -7,7 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 
-namespace MiHomeHub.Controls;
+namespace MIWIHomeDeck.Controls;
 
 /// <summary>
 /// 全局 ToolTip 形状策略：只有「单行」才收成胶囊（全圆角），一旦换行（长文本换行或内容自带换行）

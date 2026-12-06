@@ -20,11 +20,11 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using MiHomeHub.Models;
-using MiHomeHub.Services;
+using MIWIHomeDeck.Models;
+using MIWIHomeDeck.Services;
 using QRCoder;
 
-namespace MiHomeHub.ViewModels;
+namespace MIWIHomeDeck.ViewModels;
 
 public partial class MainViewModel : ObservableObject
 {
@@ -3133,7 +3133,7 @@ public partial class MainViewModel : ObservableObject
 
         var lines = new[]
         {
-            "MiHomeHub 画面源自检",
+            "MIWIHomeDeck 画面源自检",
             $"时间：{DateTime.Now:yyyy-MM-dd HH:mm:ss}",
             $"阶段：{probe.Stage} / {probe.Code}",
             $"画面源：{probe.BaseUrl}",

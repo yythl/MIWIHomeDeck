@@ -3,7 +3,7 @@
 
 using Avalonia.Controls;
 
-namespace MiHomeHub.Services.MacOS;
+namespace MIWIHomeDeck.Services.MacOS;
 
 /// <summary>
 /// 播放窗的窗口键按平台二选一：macOS 上亮出自己画的一组红绿灯，右上角那组

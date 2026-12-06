@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="MiHomeHub.Views.SetupWindow"
-        Title="MiHomeHub"
+        x:Class="MIWIHomeDeck.Views.SetupWindow"
+        Title="MIWIHomeDeck"
         Width="540"
         MinHeight="680"
         SizeToContent="Height"
@@ -159,12 +159,12 @@
                                 BorderThickness="1"
                                 ClipToBounds="True"
                                 HorizontalAlignment="Center">
-                            <Image Source="avares://MiHomeHub/Assets/logo-256.png"
+                            <Image Source="avares://MIWIHomeDeck/Assets/logo-256.png"
                                    Stretch="UniformToFill"
                                    RenderOptions.BitmapInterpolationMode="HighQuality" />
                         </Border>
                         <TextBlock Name="TxtTitle"
-                                   Text="MiHomeHub"
+                                   Text="MIWIHomeDeck"
                                    FontSize="28"
                                    FontWeight="Bold"
                                    Foreground="{DynamicResource TextBrush}"
@@ -331,7 +331,7 @@
                                 CornerRadius="12"
                                 Padding="16,12">
                             <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Text="立即启动 MiHomeHub"
+                                <TextBlock Text="立即启动 MIWIHomeDeck"
                                            FontSize="13.5"
                                            Foreground="{DynamicResource TextBrush}"
                                            VerticalAlignment="Center" />

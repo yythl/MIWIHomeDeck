@@ -6,7 +6,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace MiHomeHub.Services.Setup;
+namespace MIWIHomeDeck.Services.Setup;
 
 /// <summary>
 /// 创建 .lnk 快捷方式（IShellLinkW + IPersistFile）。安装器需要按真实快捷方式写开始菜单/桌面，
@@ -15,7 +15,7 @@ namespace MiHomeHub.Services.Setup;
 /// </summary>
 internal static class SetupShortcut
 {
-    public static bool Create(string targetExe, string lnkPath, string description = "MiHomeHub")
+    public static bool Create(string targetExe, string lnkPath, string description = "MIWIHomeDeck")
     {
         if (!OperatingSystem.IsWindows()) return false;
         IShellLinkW? link = null;

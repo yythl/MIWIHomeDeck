@@ -3,10 +3,10 @@
 
 using System;
 using Avalonia.Controls;
-using MiHomeHub.Controls;
-using MiHomeHub.ViewModels;
+using MIWIHomeDeck.Controls;
+using MIWIHomeDeck.ViewModels;
 
-namespace MiHomeHub.Views;
+namespace MIWIHomeDeck.Views;
 
 public partial class TrendCardDialogView : UserControl
 {

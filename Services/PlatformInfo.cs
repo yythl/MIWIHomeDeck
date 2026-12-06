@@ -3,7 +3,7 @@
 
 using System.Runtime.InteropServices;
 
-namespace MiHomeHub.Services;
+namespace MIWIHomeDeck.Services;
 
 /// <summary>
 /// 当前构建的身份：运行平台 / 发行线（内核）/ 架构。

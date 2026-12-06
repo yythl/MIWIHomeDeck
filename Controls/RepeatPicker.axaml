@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="MiHomeHub.Controls.RepeatPicker">
+             x:Class="MIWIHomeDeck.Controls.RepeatPicker">
     <!-- 重复选择：仅一次 / 每天 / 工作日 / 周末 单选；下面「周几」可多选，点选后弹层不关，
          连续勾周一、周三、周五，点「完成」收起。 -->
     <UserControl.Styles>
