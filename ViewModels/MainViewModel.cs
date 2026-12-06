@@ -6379,6 +6379,14 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void OpenUrl(string? url) => OpenExternal(url);
 
+    /// <summary>设备详情·型号：打开 MIOT 规格站对应产品页（使用说明 / 常见问题 / 技术规格）。</summary>
+    [RelayCommand]
+    private void OpenDeviceSpec(string? model)
+    {
+        if (string.IsNullOrWhiteSpace(model)) return;
+        OpenExternal($"https://home.miot-spec.com/p/{Uri.EscapeDataString(model.Trim())}");
+    }
+
     /// <summary>打开外链并告知是否真的拉起了浏览器（下载失败的兜底要用它的结果写提示）。</summary>
     private bool OpenExternal(string? url)
     {

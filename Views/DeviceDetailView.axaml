@@ -70,6 +70,35 @@
         <Style Selector="Button.ChipEdit:pressed">
             <Setter Property="Background" Value="{DynamicResource AccentSoft2Brush}" />
         </Style>
+        <!-- 设备信息里的型号：当外链用，点一下去 MIOT 规格站看使用说明与技术规格；
+             去掉按钮底色与边框，只留蓝色文字、手型光标和悬停下划线 -->
+        <Style Selector="Button.ModelLink">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.ModelLink TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource BlueBrush}" />
+        </Style>
+        <Style Selector="Button.ModelLink:pointerover TextBlock">
+            <Setter Property="TextDecorations" Value="Underline" />
+        </Style>
+        <!-- 没有型号的设备（虚拟设备 / 场景等）：保持普通文字色、箭头光标，点了也不跳 -->
+        <Style Selector="Button.ModelLink:disabled">
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+        <Style Selector="Button.ModelLink:disabled TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Text2Brush}" />
+        </Style>
         <!-- 绑定胶囊的右内距只为解绑叉留位：没绑定时叉不显示，那截右内距一起收掉，不留空壳 -->
         <Style Selector="Button.Chip.BindChip">
             <Setter Property="Padding" Value="12,0" />
@@ -2151,10 +2180,15 @@
                 </Grid>
                 <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Text="型号" Foreground="{DynamicResource Text2Brush}" FontSize="13" />
-                    <TextBlock Grid.Column="1" Text="{Binding DrawerDevice.Model}" FontSize="13"
-                               FontWeight="Normal" MaxWidth="180" TextTrimming="CharacterEllipsis"
-                               ToolTip.Tip="{Binding DrawerDevice.Model}"
-                               Foreground="{DynamicResource Text2Brush}" />
+                    <Button Grid.Column="1" Classes="ModelLink"
+                            Command="{Binding OpenDeviceSpecCommand}"
+                            CommandParameter="{Binding DrawerDevice.Model}"
+                            IsEnabled="{Binding DrawerDevice.Model, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                            ToolTip.Tip="在 MIOT 规格站查看使用说明与技术规格">
+                        <TextBlock Text="{Binding DrawerDevice.Model}" FontSize="13"
+                                   FontWeight="Normal" MaxWidth="180"
+                                   TextTrimming="CharacterEllipsis" />
+                    </Button>
                 </Grid>
                 <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Text="设备 ID" Foreground="{DynamicResource Text2Brush}" FontSize="13" />
