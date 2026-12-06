@@ -64,6 +64,48 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _isAdvancedExpanded;
     [ObservableProperty] private bool _hasDrawerMetricTiles;
 
+    /// <summary>抽屉里是否显示「组内单灯」：组有解析到的成员设备时打开。</summary>
+    [ObservableProperty] private bool _hasDrawerGroupMembers;
+
+    /// <summary>详情抽屉的浏览器式页签：一台设备一页，新开页不顶掉已开的页。</summary>
+    public ObservableCollection<DrawerTabVm> DrawerTabs { get; } = new();
+
+    /// <summary>只有一页时把页签条收起来，保持原来的干净布局。</summary>
+    [ObservableProperty] private bool _hasDrawerTabs;
+
+    [RelayCommand]
+    private void ActivateDrawerTab(DrawerTabVm? tab)
+    {
+        if (tab == null) return;
+        foreach (var t in DrawerTabs) t.IsActive = ReferenceEquals(t, tab);
+        HasDrawerTabs = DrawerTabs.Count > 1;
+        // 已经停在这一页就不用再把整块详情重建一遍
+        if (ReferenceEquals(DrawerDevice, tab.Device) && IsDrawerOpen) return;
+        ShowDrawerDevice(tab.Device);
+    }
+
+    [RelayCommand]
+    private void CloseDrawerTab(DrawerTabVm? tab)
+    {
+        if (tab == null) return;
+        var index = DrawerTabs.IndexOf(tab);
+        if (index < 0) return;
+
+        DrawerTabs.RemoveAt(index);
+        HasDrawerTabs = DrawerTabs.Count > 1;
+
+        // 页签全关掉 = 收起整块抽屉
+        if (DrawerTabs.Count == 0)
+        {
+            CloseOverlaysCommand.Execute(null);
+            return;
+        }
+
+        // 关掉的是当前页：切到隔壁那页，不把其它页一起收走
+        if (tab.IsActive)
+            ActivateDrawerTab(DrawerTabs[Math.Min(index, DrawerTabs.Count - 1)]);
+    }
+
     /// <summary>顶部「快捷操作」按钮格的列数：最多三列，2 / 4 枚按两列铺，避免末尾孤零零一枚。</summary>
     [ObservableProperty] private int _drawerSpecActionColumns = 3;
 
@@ -1168,9 +1210,24 @@ public partial class MainViewModel : ObservableObject
 
     [RelayCommand]
     private void OpenDrawer(MijiaDevice? device)
-    {        // 按键卡点开的是父设备的详情：整台键位、命名、房间都在同一页里
+    {
+        // 按键卡点开的是父设备的详情：整台键位、命名、房间都在同一页里
         if (device?.ChannelCardParent is { } cardParent) device = cardParent;
         if (device == null) return;
+
+        // 浏览器式页签：这台已经开着就直接切过去，没开就新开一页，原来的页留着
+        var tab = DrawerTabs.FirstOrDefault(t => ReferenceEquals(t.Device, device));
+        if (tab == null)
+        {
+            tab = new DrawerTabVm(device);
+            DrawerTabs.Add(tab);
+        }
+        ActivateDrawerTab(tab);
+    }
+
+    /// <summary>把一台设备铺进抽屉；页签的增删切换在外面处理。</summary>
+    private void ShowDrawerDevice(MijiaDevice device)
+    {
         // 从「全屋灯光」这类清单里点进来：关详情只退回清单，清单本身要留着
         _drawerFromStatList = IsStatListOpen;
         // 换设备时先把上一台的画面停掉：解码线程和画面源都只服务一台摄像机
@@ -1197,6 +1254,8 @@ public partial class MainViewModel : ObservableObject
         // 每次打开都回到默认折叠，不继承上一台设备的展开态
         IsSmartSceneExpanded = false;
         BuildSpecPanel(device);
+        // 灯组 / 设备组：详情里直接列出组内成员，可逐台开关、点名称跳到那台设备的详情
+        HasDrawerGroupMembers = device.IsGroup && device.GroupMemberDevices.Count > 0;
 
         // 中枢网关：云端设备列表带 localip 时直接用它，没带就回落上次手填/扫描到的地址
         if (device.IsHub)
@@ -1252,6 +1311,7 @@ public partial class MainViewModel : ObservableObject
         HasAdvancedPanel = false;
         HasAdvancedActions = false;
         HasDrawerMetricTiles = false;
+        HasDrawerGroupMembers = false;
         DrawerSpecActionColumns = 3;
         IsAdvancedExpanded = false;
         IsSmartSceneExpanded = false;

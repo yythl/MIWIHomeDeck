@@ -133,6 +133,10 @@ public sealed record CustomIconTarget(string Scope, string Key, string Label, bo
     public bool IsDevice => Scope == CustomIconStore.DeviceScope;
 }
 
+/// <summary>批量设置设备图标时选中的来源：位图字节 / SVG 文本 + 颜色 / 内置图标 id，落盘由调用方决定。</summary>
+public sealed record CustomIconPick(byte[]? PngBytes, string PngName, string? SvgText, string? SvgColor,
+    string? BuiltinId);
+
 /// <summary>侧栏导航行 Tag 的图标识描述：默认 key + 可选的自定义图标。
 /// 转换器同时兼容裸字符串（首页 / 智能 / 快捷键那三行仍直接写 key）。</summary>
 public sealed class NavIconRef
@@ -446,4 +450,19 @@ public sealed partial class TrendCardOptionItem : ObservableObject
         IsOnDesktop = on;
         _muteDesktop = false;
     }
+}
+
+/// <summary>
+/// 设备详情抽屉的浏览器式页签：一台设备一页。切页只换抽屉内容，
+/// 已打开的其他页保留，关掉当前页会自动切到隔壁页。
+/// </summary>
+public partial class DrawerTabVm : ObservableObject
+{
+    public DrawerTabVm(MijiaDevice device) => Device = device;
+
+    public MijiaDevice Device { get; }
+
+    public string Name => Device.Name;
+
+    [ObservableProperty] private bool _isActive;
 }

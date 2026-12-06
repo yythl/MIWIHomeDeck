@@ -733,7 +733,7 @@
                         <TextBlock Text="关于" FontSize="14.5" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextBrush}" />
                         <Grid ColumnDefinitions="Auto,*">
-                            <Image Width="34" Height="34" Source="{StaticResource LogoImage}"
+                            <Image Width="34" Height="34" Source="avares://MIWIHomeDeck/Assets/logo-256.png"
                                    VerticalAlignment="Center" />
                             <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
                                 <TextBlock Text="MIWIHomeDeck" FontSize="13.5" FontWeight="Normal"

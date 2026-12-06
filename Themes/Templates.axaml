@@ -1,4 +1,4 @@
-<ResourceDictionary
+﻿<ResourceDictionary
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ani="clr-namespace:Avalonia.Animation.Easings;assembly=Avalonia.Base"
@@ -265,7 +265,12 @@
                 <ctl:DeviceCardButton Classes="DevCard" Classes.on="{Binding IsOn}"
                         Classes.sw="{Binding ShowCardSwitch}"
                         IsEnabled="{Binding IsOnline}"
+                        IsBatchSelected="{Binding IsBatchSelected}"
                         ctl:LazyContextMenu.MenuTemplate="{StaticResource DeviceCardMenuTemplate}"
+                        IsSelectMode="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsBatchIconSelecting}"
+                        LongPressCommand="{Binding $parent[Window].((vm:MainViewModel)DataContext).EnterBatchIconSelectionCommand}"
+                        LongPressCommandParameter="{Binding}"
+                        ToggleCommand="{Binding $parent[Window].((vm:MainViewModel)DataContext).ToggleBatchIconDeviceCommand}"
                         Command="{Binding $parent[Window].((vm:IDeviceCardHost)DataContext).OpenCardCommand}"
                         CommandParameter="{Binding}">
                     <Panel>
@@ -296,6 +301,7 @@
                             <!-- 「更多」浮在设备图标正中（卡片悬停时淡入）：容器透明、不铺方底，
                                  只把三个点居中；与图标同格叠放，不占布局槽，设备图标照常显示 -->
                             <ctl:DeviceMoreButton Classes="MoreBtn" ctl:MenuOpener.OpenOnClick="True"
+                                    IsEnabled="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsNotBatchIconSelecting}"
                                     HorizontalAlignment="Center" VerticalAlignment="Center"
                                     ToolTip.Tip="更多">
                                 <Border Classes="MoreBtnPill">
@@ -386,6 +392,7 @@
                         <Grid Grid.Column="2" MinWidth="32">
                             <ctl:DevicePowerButton Classes="Power" Classes.curtain="{Binding IsCurtain}"
                                           Classes.key="{Binding CardPowerIsKey}"
+                                          IsSelectMode="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsBatchIconSelecting}"
                                           HorizontalAlignment="Center" VerticalAlignment="Center"
                                           Margin="0"
                                           IsVisible="{Binding ShowCardPower}"

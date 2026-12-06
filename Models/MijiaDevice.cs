@@ -134,6 +134,12 @@ public partial class MijiaDevice : ObservableObject
     [JsonPropertyName("groupMembers")] public List<string> GroupMembers { get; set; } = new();
 
     /// <summary>
+    /// 组内成员设备的运行时引用（由设备清单解析后填充），详情抽屉里据此列出并逐台控制；
+    /// 不落盘，重启或设备清单换代后重新挂上。
+    /// </summary>
+    [JsonIgnore] public ObservableCollection<MijiaDevice> GroupMemberDevices { get; } = new();
+
+    /// <summary>
     /// 由房间归属填充，接口本身不带；带 JsonPropertyName 是为了 devices.json 本地缓存能还原房间。
     /// </summary>
     [JsonPropertyName("roomName")] public string RoomName { get; set; } = "未分配房间";
@@ -157,6 +163,10 @@ public partial class MijiaDevice : ObservableObject
     /// <summary>开关态来自独立接口；缓存写入 isOn，重启后先显示上次状态再联网校正。</summary>
     [property: JsonPropertyName("isOn")]
     [ObservableProperty] private bool _isOn;
+
+    /// <summary>批量图标多选模式下的勾选状态，只在本次会话里用，不写缓存。</summary>
+    [JsonIgnore]
+    [ObservableProperty] private bool _isBatchSelected;
 
     /// <summary>
     /// 设备自己的封面图地址，来自设备列表原始字段（自定义封面上传的 devPicInfo.logo，或云端按设备下发的 icon）。

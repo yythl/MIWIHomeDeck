@@ -609,6 +609,29 @@
         <Style Selector="Border.CamNote.notice Rectangle.CamNoteRule">
             <Setter Property="Stroke" Value="{DynamicResource TrackBrush}" />
         </Style>
+        <!-- 组内成员行：点名称区跳到这盏灯自己的详情；悬停给一点浅底反馈 -->
+        <Style Selector="Button.MemberOpen">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="2,2" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="Bd" CornerRadius="8" Background="{TemplateBinding Background}">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.MemberOpen:pointerover /template/ Border#Bd">
+            <Setter Property="Background" Value="{DynamicResource Surface4Brush}" />
+        </Style>
+        <Style Selector="Button.MemberOpen:pressed /template/ Border#Bd">
+            <Setter Property="Background" Value="{DynamicResource Surface5Brush}" />
+        </Style>
     </UserControl.Styles>
     <!-- 卡片之间的留白统一在这里收：16 显得一张一张离得远，整列读下来一直在断 -->
     <StackPanel Spacing="12">
@@ -647,6 +670,76 @@
                         Command="{Binding ResetCardMetricsCommand}" />
             </Grid>
         </StackPanel>
+        <!-- 灯组 / 设备组：详情里直接列出组内成员（灯组就是单灯），可逐台开关；
+             点名称区直接跳到那盏灯的详情，不用回列表里再找 -->
+        <Border Classes="DrCard" IsVisible="{Binding HasDrawerGroupMembers}">
+            <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <TextBlock Text="组内单灯" FontSize="14" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="Hint" Text="点名称在抽屉里新开一页"
+                               VerticalAlignment="Center" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding DrawerDevice.GroupMemberDevices}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="m:MijiaDevice">
+                            <Border Classes="LampRow" Classes.is-on="{Binding IsOn}"
+                                    Classes.ctl-off="{Binding !IsOnline}">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="9">
+                                    <Button Grid.Column="0" Classes="MemberOpen"
+                                            Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenDrawerCommand}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip.Tip="在灯组详情旁边新开一页">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
+                                            <Panel Grid.Column="0" Width="30" Height="30" VerticalAlignment="Center">
+                                                <Panel IsVisible="{Binding !HasCustomIcon}">
+                                                    <Border Classes="DevIc" Width="30" Height="30"
+                                                            IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNull}}">
+                                                        <Path Classes="DevIcon" Classes.on="{Binding IsOn}"
+                                                              Width="18" Height="18" Stretch="Uniform"
+                                                              StrokeThickness="1.7"
+                                                              StrokeLineCap="Round" StrokeJoin="Round"
+                                                              Data="{Binding Converter={StaticResource DeviceIcon}}" />
+                                                    </Border>
+                                                    <Border Classes="DevPhoto" Width="30" Height="30"
+                                                            IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                        <Image Source="{Binding Icon}" Stretch="Uniform"
+                                                               RenderOptions.BitmapInterpolationMode="MediumQuality" />
+                                                    </Border>
+                                                </Panel>
+                                                <ctl:RoundedImage Width="30" Height="30" CornerRadius="9"
+                                                                  IsHitTestVisible="False"
+                                                                  IsVisible="{Binding HasCustomIcon}"
+                                                                  Source="{Binding CustomIcon.Image}" />
+                                            </Panel>
+                                            <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="Medium"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Foreground="{DynamicResource TextBrush}" />
+                                                <TextBlock Text="{Binding RoomName}" FontSize="10.5"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Foreground="{DynamicResource Text3Brush}" />
+                                            </StackPanel>
+                                            <Path Grid.Column="2" Width="9" Height="9" Stretch="Uniform"
+                                                  VerticalAlignment="Center" Margin="2,0,0,0"
+                                                  Stroke="{DynamicResource Text3Brush}" StrokeThickness="1.8"
+                                                  StrokeLineCap="Round" StrokeJoin="Round"
+                                                  Data="M4,2 L8,6 L4,10" />
+                                        </Grid>
+                                    </Button>
+                                    <ToggleButton Grid.Column="1" Classes="Switch" VerticalAlignment="Center"
+                                                  IsChecked="{Binding IsOn, Mode=TwoWay}"
+                                                  IsEnabled="{Binding IsOnline}"
+                                                  ToolTip.Tip="{Binding CardPowerTip}"
+                                                  Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ToggleDeviceCommand}"
+                                                  CommandParameter="{Binding}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
         <!-- 浴霸：整机开关控的是灯，先把照明 / 夜灯 / 取暖 / 吹风 / 换气这些最常用的功能
              摆到顶部，点一下就开关；档位、目标温度与一键收尾也在这里，不用再翻高级设置 -->
         <Border Classes="DrCard" Classes.ctl-off="{Binding !DrawerDevice.IsOnline}"

@@ -98,6 +98,10 @@ public partial class MainViewModel : ObservableObject
     private long _lastHoverRefreshAt;
     /// <summary>快节拍窗口的截止时刻（TickCount64）；0 表示不在快节拍里。</summary>
     private long _fastPollUntil;
+    /// <summary>设备清单上次轻量刷新的 UTC 时刻：轮询里周期性重拉，让米家 App 新建/调整灯组后自动同步。</summary>
+    private DateTime _lastRosterRefreshUtc = DateTime.MinValue;
+    private bool _refreshingRoster;
+    private static readonly TimeSpan RosterRefreshInterval = TimeSpan.FromMinutes(2);
     private const int PollSeconds = 10;
     /// <summary>主窗口收起、但桌面上还开着组件分区时的降频轮询间隔。</summary>
     private const int BackgroundPollSeconds = 30;
@@ -948,6 +952,8 @@ public partial class MainViewModel : ObservableObject
             if (_pollTick == 1 || _pollTick % 2 == 0) await PollSensorEventsAsync();
             // 智能页/抽屉在前台时顺带对齐自动化启停态（最小间隔 30s，内部节流）
             if (IsSceneSurfaceActive) await SyncSceneEnableStatesAsync(force: false);
+            // 周期性轻量重拉设备清单：米家 App 里新建/解散/调整灯组后，成员灯自动跟着隐藏/恢复
+            _ = RefreshDeviceRosterAsync();
         }
         finally
         {
@@ -963,6 +969,57 @@ public partial class MainViewModel : ObservableObject
         _fastPollUntil = 0;
         // 快节拍结束：回到当前应处的节拍（后台降频中就是 30 秒，否则 10 秒）
         _pollTimer.Interval = TimeSpan.FromSeconds(_backgroundPolling ? BackgroundPollSeconds : PollSeconds);
+    }
+
+    /// <summary>
+    /// 轮询里周期性轻量刷新设备清单：只重拉 home_device_list 并合并 + 重建上屏，
+    /// 不重拉规格/图标/场景（已在加载时解析，合并复用旧实例）。
+    /// 目的：用户在米家 App 新建/解散/调整灯组后，成员灯能自动跟着隐藏/恢复，不必手动刷新。
+    /// 受 <see cref="RosterRefreshInterval"/> 节流，且已有一轮在途时直接跳过。
+    /// </summary>
+    private async Task RefreshDeviceRosterAsync()
+    {
+        if (_client == null || !IsLoggedIn || !HasDevices || SelectedHome == null || _refreshingRoster) return;
+        if (DateTime.UtcNow - _lastRosterRefreshUtc < RosterRefreshInterval) return;
+
+        var home = _client.FindHome(SelectedHome.Id);
+        if (home == null) return;
+
+        // 发起前就记时刻：失败也按间隔节流，避免断网时每 10 秒重试一次刷屏
+        _lastRosterRefreshUtc = DateTime.UtcNow;
+        _refreshingRoster = true;
+        try
+        {
+            var fresh = await LoadHomeDevicesAsync(home);
+            foreach (var d in fresh) d.ApplyLegacyDefaults();
+
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                _allDevices = MergeDevices(_allDevices, fresh);
+                ApplyRoomOverrides(_allDevices);
+                ApplyNameOverrides(_allDevices);
+                RebuildVisibleDevices();
+                SyncSceneGroups();
+                RebuildRooms();
+                ApplyFilter();
+                RebuildHomeGroups();
+                UpdateStats();
+                RefreshSpeakers();
+                // 抽屉正开着一个组：成员增删跟着这次重拉走，组内单灯列表不用重开才更新
+                if (IsDrawerOpen && DrawerDevice is { IsGroup: true } drawerGroup)
+                    HasDrawerGroupMembers = drawerGroup.GroupMemberDevices.Count > 0;
+            });
+
+            _ = Task.Run(() => DeviceCacheStore.Save(_allDevices.ToList()));
+        }
+        catch (Exception ex)
+        {
+            Log($"刷新设备清单失败：{ex.Message}");
+        }
+        finally
+        {
+            _refreshingRoster = false;
+        }
     }
 
     /// <summary>
@@ -1454,6 +1511,8 @@ public partial class MainViewModel : ObservableObject
             _ = ResolveSpecsThenRefreshAsync(devices, gen);
 
             Log($"「{homeName}」已加载 {_allDevices.Count} 个设备、{SceneItems.Count} 个场景");
+            // 刚全量加载完，周期刷新从这一刻起算 2 分钟，避免启动后第一拍就又重拉一次
+            _lastRosterRefreshUtc = DateTime.UtcNow;
             TelemetryService.Track("devices_loaded", "加载设备", new Dictionary<string, object?>
             {
                 ["ok"] = true,
@@ -2957,6 +3016,16 @@ public partial class MainViewModel : ObservableObject
             }
         }
 
+        // 组内成员设备的运行时引用：卡片上展开时直接列出、逐台开关
+        foreach (var g in _allDevices)
+        {
+            if (!g.IsGroup) continue;
+            g.GroupMemberDevices.Clear();
+            foreach (var did in g.GroupMembers)
+                if (byDid.TryGetValue(did, out var member) && !ReferenceEquals(member, g))
+                    g.GroupMemberDevices.Add(member);
+        }
+
         // 父卡先把键位补齐：规格解析晚到时也照样能逐路控制，不会因为子卡藏起来而丢操作
         foreach (var (parentDid, children) in childrenByParent)
             byDid[parentDid]?.EnsureFallbackChannels(children);
@@ -3817,6 +3886,87 @@ public partial class MainViewModel : ObservableObject
     /// <summary>视图订阅后弹出图标选择窗；视图模型只负责说明「给谁换」。</summary>
     public event EventHandler<CustomIconTarget>? IconEditorRequested;
 
+    // ===== 批量图标：设置页勾选多台设备，统一切成同一枚图标 =====
+
+    // ===== 批量图标：长按设备卡进入多选，统一切成同一枚图标 =====
+
+    /// <summary>是否处于批量图标多选模式：卡片点击改为勾选，界面底部浮出操作条。</summary>
+    [ObservableProperty] private bool _isBatchIconSelecting;
+
+    /// <summary>多选时卡片里的电源键 / 「更多」要停用，避免误触。</summary>
+    public bool IsNotBatchIconSelecting => !IsBatchIconSelecting;
+
+    partial void OnIsBatchIconSelectingChanged(bool value) =>
+        OnPropertyChanged(nameof(IsNotBatchIconSelecting));
+
+    public string BatchIconSummary => $"已选 {_allDevices.Count(d => d.IsBatchSelected)} 台设备";
+
+    public bool HasBatchIconSelection => _allDevices.Any(d => d.IsBatchSelected);
+
+    /// <summary>视图订阅后弹出批量图标选择窗，选完回调 <see cref="ApplyBatchIcon"/>。</summary>
+    public event EventHandler? BatchIconPickRequested;
+
+    /// <summary>长按某张设备卡：进入多选并只勾中这一台。</summary>
+    [RelayCommand]
+    private void EnterBatchIconSelection(MijiaDevice? device)
+    {
+        if (device is null) return;
+        foreach (var d in _allDevices) d.IsBatchSelected = false;
+        device.IsBatchSelected = true;
+        IsBatchIconSelecting = true;
+        RaiseBatchIconSummary();
+    }
+
+    /// <summary>多选模式下点卡片：切换这一台的勾选。</summary>
+    [RelayCommand]
+    private void ToggleBatchIconDevice(MijiaDevice? device)
+    {
+        if (device is null) return;
+        device.IsBatchSelected = !device.IsBatchSelected;
+        RaiseBatchIconSummary();
+    }
+
+    [RelayCommand]
+    private void ExitBatchIconSelection()
+    {
+        foreach (var d in _allDevices) d.IsBatchSelected = false;
+        IsBatchIconSelecting = false;
+        RaiseBatchIconSummary();
+    }
+
+    [RelayCommand]
+    private void BatchIconPick()
+    {
+        if (!HasBatchIconSelection) return;
+        BatchIconPickRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void RaiseBatchIconSummary()
+    {
+        OnPropertyChanged(nameof(BatchIconSummary));
+        OnPropertyChanged(nameof(HasBatchIconSelection));
+    }
+
+    /// <summary>把选好的图标来源逐台写到勾选的设备上（每台各自独立落盘，失败不影响其余）。</summary>
+    public void ApplyBatchIcon(CustomIconPick pick)
+    {
+        var dids = _allDevices.Where(d => d.IsBatchSelected).Select(d => d.Did).ToList();
+        if (dids.Count == 0) return;
+
+        var ok = 0;
+        foreach (var did in dids)
+        {
+            var saved = pick.SvgText is { Length: > 0 } svg
+                ? CustomIconStore.SetSvg(CustomIconStore.DeviceScope, did, svg, pick.SvgColor, out _)
+                : pick.PngBytes is { Length: > 0 } png &&
+                  CustomIconStore.SetPng(CustomIconStore.DeviceScope, did, pick.PngName, png, out _, pick.BuiltinId);
+            if (saved) ok++;
+        }
+
+        Log($"批量图标：{ok}/{dids.Count} 台设备已更新");
+        ExitBatchIconSelection();
+    }
+
     [RelayCommand]
     private void EditRoomIcon(RoomChip? chip)
     {
@@ -4039,6 +4189,9 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void CloseOverlays()
     {
+        // 抽屉收起时把页签一起清掉，下次打开从单页开始
+        DrawerTabs.Clear();
+        HasDrawerTabs = false;
         // 详情是从「全屋灯光」这类清单里点开的：关详情只退回到清单那层，清单还要留在原位
         // （关闭钮 / 遮罩 / Esc 都走这里，所以统一在这一处分层）
         if (IsDrawerOpen && _drawerFromStatList)

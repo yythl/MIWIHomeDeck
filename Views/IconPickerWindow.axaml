@@ -74,6 +74,37 @@
             <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
         </Style>
 
+        <!-- 自建图标的删除角标：小圆 ×，压在格子右上角，只对用户上传的图标显示 -->
+        <Style Selector="Button.IconDelete">
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Content" Value="×" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{DynamicResource Text2Brush}" />
+            <Setter Property="Background" Value="{DynamicResource Surface5Brush}" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Margin" Value="0,-4,-4,0" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="Bd" CornerRadius="8"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{DynamicResource LineStrongBrush}" BorderThickness="1">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.IconDelete:pointerover /template/ Border#Bd">
+            <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+        </Style>
+        <Style Selector="Button.IconDelete:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+        </Style>
+
         <!-- SVG 素材站：只做成可点的文字链接，放在导入按钮右侧，不额外占一行高度 -->
         <Style Selector="TextBlock.SiteLink">
             <Setter Property="FontSize" Value="10.5" />
@@ -167,8 +198,17 @@
                 </ctl:SlidingTabPanel>
             </Border>
 
-            <!-- 内置图标：米家「更换图标」里的通用设备图，首次联网取图并缓存；40 枚一排 10 个正好四排 -->
+            <!-- 内置图标：米家「更换图标」里的通用设备图 + 用户自己上传的 PNG（排最前） -->
             <StackPanel Spacing="0" MinHeight="240" IsVisible="{Binding IsBuiltinMode}">
+                <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
+                    <Button Classes="BtnGhost" Height="30" Padding="12,0"
+                            Content="上传 PNG 图标…"
+                            Click="OnUploadBuiltinClick" />
+                    <TextBlock Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center"
+                               FontSize="10.5" TextWrapping="Wrap"
+                               Foreground="{DynamicResource Text3Brush}"
+                               Text="上传后常驻内置图标，所有设备都能选用；格子上角的 × 可删除" />
+                </Grid>
                 <ItemsControl ItemsSource="{Binding BuiltinIcons}"
                               IsVisible="{Binding HasBuiltinIcons}">
                     <ItemsControl.ItemsPanel>
@@ -178,13 +218,19 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:BuiltinIconOption">
-                            <Button Classes="BuiltinTile"
-                                    Classes.on="{Binding IsSelected}"
-                                    ToolTip.Tip="{Binding ToolTip}"
-                                    Click="OnBuiltinClick">
-                                <Image Source="{Binding Image}" Width="48" Height="48"
-                                       RenderOptions.BitmapInterpolationMode="MediumQuality" />
-                            </Button>
+                            <Panel>
+                                <Button Classes="BuiltinTile"
+                                        Classes.on="{Binding IsSelected}"
+                                        ToolTip.Tip="{Binding ToolTip}"
+                                        Click="OnBuiltinClick">
+                                    <Image Source="{Binding Image}" Width="48" Height="48"
+                                           RenderOptions.BitmapInterpolationMode="MediumQuality" />
+                                </Button>
+                                <Button Classes="IconDelete"
+                                        IsVisible="{Binding IsUserIcon}"
+                                        ToolTip.Tip="从内置图标里删除"
+                                        Click="OnDeleteUserIconClick" />
+                            </Panel>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>

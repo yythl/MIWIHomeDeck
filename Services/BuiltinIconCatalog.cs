@@ -193,10 +193,20 @@ public static class BuiltinIconCatalog
 public sealed class BuiltinIcon
 {
     public uint Id { get; init; }
+
+    /// <summary>用户上传到内建图库的图标 id；米家内置图标为 null。</summary>
+    public string? UserId { get; init; }
+
     public string Name { get; init; } = "";
     public string Category { get; init; } = "";
     public required IImage Image { get; init; }
     public required byte[] Bytes { get; init; }
+
+    /// <summary>用户自己上传的图标：格子上要显示删除角标。</summary>
+    public bool IsUserIcon => UserId is not null;
+
+    /// <summary>跨会话稳定的标识：米家图标用目录 id，用户图标加 user: 前缀；重开弹窗据此回显高亮。</summary>
+    public string Key => UserId is null ? Id.ToString() : "user:" + UserId;
 }
 
 /// <summary>内置图标加载结果：Icons 为空时 Hint 说明原因（没网 / 清单坏了）。</summary>

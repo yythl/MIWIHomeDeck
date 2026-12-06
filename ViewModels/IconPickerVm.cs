@@ -22,7 +22,8 @@ namespace MIWIHomeDeck.ViewModels;
 /// </summary>
 public partial class IconPickerVm : ObservableObject
 {
-    private readonly CustomIconTarget _target;
+    private readonly CustomIconTarget? _target;
+    private readonly bool _batchMode;
     private readonly DispatcherTimer _svgDebounce;
 
     private byte[]? _pngBytes;
@@ -33,38 +34,59 @@ public partial class IconPickerVm : ObservableObject
     private string _builtinName = "";
 
     public IconPickerVm(CustomIconTarget target)
+        : this(target.Label,
+            target.Description ?? (target.IsRoom
+                ? "房间图标会同时用在侧栏、房间页和首页分组标题上，保存后立即生效"
+                : target.IsDevice
+                    ? "设备图标会同时用在设备卡、房间列表和桌面组件上，保存后立即生效"
+                    : "场景图标会同时用在智能页卡片、首页快捷场景和桌面分区上，保存后立即生效"),
+            target)
+    {
+    }
+
+    /// <summary>批量设置设备图标：只负责挑一枚图标，是否落盘、落到哪些设备由调用方决定。</summary>
+    public IconPickerVm(string batchTitle, string batchDescription)
+        : this(batchTitle, batchDescription, null)
+    {
+    }
+
+    private IconPickerVm(string title, string description, CustomIconTarget? target)
     {
         _target = target;
-        Title = target.Label;
-        Description = target.Description ?? (target.IsRoom
-            ? "房间图标会同时用在侧栏、房间页和首页分组标题上，保存后立即生效"
-            : target.IsDevice
-                ? "设备图标会同时用在设备卡、房间列表和桌面组件上，保存后立即生效"
-                : "场景图标会同时用在智能页卡片、首页快捷场景和桌面分区上，保存后立即生效");
+        _batchMode = target is null;
+        Title = title;
+        Description = description;
 
-        var existing = CustomIconStore.Get(target.Scope, target.Key);
-        HasExisting = existing is not null;
-        _existingBuiltinId = existing?.BuiltinId;
-        if (existing is { IsSvg: true, SvgText: not null })
+        if (target is not null)
         {
-            _svgText = existing.SvgText;
-            _svgColor = existing.ColorHex ?? "";
-            _preview = existing.Image;
-            _modeIndex = 1;
-        }
-        else if (existing is { Kind: CustomIconKind.Png, FilePath: not null })
-        {
-            _pngName = Path.GetFileName(existing.FilePath);
-            _pngFileName = _pngName;
-            try { _pngBytes = File.ReadAllBytes(existing.FilePath); }
-            catch { _pngBytes = null; }
-            _preview = existing.Image;
-            // 来自内置图标的位图回到「内置图标」页并高亮，用户自选的 PNG 仍落在 PNG 页
-            _modeIndex = string.IsNullOrEmpty(existing.BuiltinId) ? 2 : 0;
+            var existing = CustomIconStore.Get(target.Scope, target.Key);
+            HasExisting = existing is not null;
+            _existingBuiltinId = existing?.BuiltinId;
+            if (existing is { IsSvg: true, SvgText: not null })
+            {
+                _svgText = existing.SvgText;
+                _svgColor = existing.ColorHex ?? "";
+                _preview = existing.Image;
+                _modeIndex = 1;
+            }
+            else if (existing is { Kind: CustomIconKind.Png, FilePath: not null })
+            {
+                _pngName = Path.GetFileName(existing.FilePath);
+                _pngFileName = _pngName;
+                try { _pngBytes = File.ReadAllBytes(existing.FilePath); }
+                catch { _pngBytes = null; }
+                _preview = existing.Image;
+                // 来自内置图标的位图回到「内置图标」页并高亮，用户自选的 PNG 仍落在 PNG 页
+                _modeIndex = string.IsNullOrEmpty(existing.BuiltinId) ? 2 : 0;
+            }
+            else
+            {
+                // 没有任何自定义图标时先给内置图库，贴代码 / 选图片随时能切
+                _modeIndex = 0;
+            }
         }
         else
         {
-            // 没有任何自定义图标时先给内置图库，贴代码 / 选图片随时能切
             _modeIndex = 0;
         }
 
@@ -306,6 +328,21 @@ public partial class IconPickerVm : ObservableObject
     [RelayCommand]
     private void Apply()
     {
+        // 批量模式只挑图标：把来源交给调用方统一落到多台设备上
+        if (_batchMode)
+        {
+            if (!TryBuildPick(out var pick, out var pickError))
+            {
+                Status = pickError ?? "先选一枚图标";
+                return;
+            }
+
+            Pick = pick;
+            CloseRequested?.Invoke();
+            return;
+        }
+
+        var target = _target!;
         if (IsBuiltinMode)
         {
             if (_selectedBuiltin is null || _builtinBytes is null)
@@ -314,9 +351,9 @@ public partial class IconPickerVm : ObservableObject
                 return;
             }
 
-            if (!CustomIconStore.SetPng(_target.Scope, _target.Key,
+            if (!CustomIconStore.SetPng(target.Scope, target.Key,
                     _builtinName + ".png", _builtinBytes, out var builtinError,
-                    _selectedBuiltin.Id.ToString()))
+                    _selectedBuiltin.Key))
             {
                 Status = builtinError ?? "图标保存失败";
                 return;
@@ -330,7 +367,7 @@ public partial class IconPickerVm : ObservableObject
                 return;
             }
 
-            if (!CustomIconStore.SetSvg(_target.Scope, _target.Key, SvgText, SvgColor, out var error))
+            if (!CustomIconStore.SetSvg(target.Scope, target.Key, SvgText, SvgColor, out var error))
             {
                 Status = error ?? "SVG 保存失败";
                 return;
@@ -344,7 +381,7 @@ public partial class IconPickerVm : ObservableObject
                 return;
             }
 
-            if (!CustomIconStore.SetPng(_target.Scope, _target.Key, _pngName, _pngBytes, out var error))
+            if (!CustomIconStore.SetPng(target.Scope, target.Key, _pngName, _pngBytes, out var error))
             {
                 Status = error ?? "图片保存失败";
                 return;
@@ -354,9 +391,50 @@ public partial class IconPickerVm : ObservableObject
         CloseRequested?.Invoke();
     }
 
+    /// <summary>把当前选中的来源整理成可复制的数据；批量落盘时用。</summary>
+    private bool TryBuildPick(out CustomIconPick pick, out string? error)
+    {
+        pick = default!;
+        error = null;
+
+        if (IsBuiltinMode)
+        {
+            if (_selectedBuiltin is null || _builtinBytes is null)
+            {
+                error = "先选一个内置图标";
+                return false;
+            }
+            pick = new CustomIconPick(_builtinBytes, _builtinName + ".png", null, null, _selectedBuiltin.Key);
+            return true;
+        }
+
+        if (IsSvgMode)
+        {
+            if (string.IsNullOrWhiteSpace(SvgText))
+            {
+                error = "先粘贴 SVG 代码，或从 .svg 文件导入";
+                return false;
+            }
+            pick = new CustomIconPick(null, "", SvgText, SvgColor, null);
+            return true;
+        }
+
+        if (_pngBytes is null)
+        {
+            error = "先选一张 PNG 图片";
+            return false;
+        }
+        pick = new CustomIconPick(_pngBytes, _pngName, null, null, null);
+        return true;
+    }
+
+    /// <summary>批量模式下点「应用」后带出的图标来源；单目标模式始终为 null。</summary>
+    public CustomIconPick? Pick { get; private set; }
+
     [RelayCommand]
     private void Clear()
     {
+        if (_target is null) return;
         if (!CustomIconStore.Clear(_target.Scope, _target.Key))
         {
             Status = "这个对象本来就没有自定义图标";
@@ -378,7 +456,7 @@ public partial class IconPickerVm : ObservableObject
         _builtinName = option.Icon.Name;
 
         Preview = option.Icon.Image;
-        BuiltinLabel = "米家图标 · " + option.Icon.Name;
+        BuiltinLabel = option.Icon.IsUserIcon ? "自建图标 · " + option.Icon.Name : "米家图标 · " + option.Icon.Name;
         Status = "";
         UpdateCanApply();
     }
@@ -394,34 +472,26 @@ public partial class IconPickerVm : ObservableObject
         UpdateCanApply();
     }
 
-    /// <summary>加载内置图库；首次从米家 CDN 取图，之后读本地缓存，失败项下次打开会重试。</summary>
+    /// <summary>加载内置图库；用户自建图标每次实时扫描排前面，米家图标首次从 CDN 取图、之后走本地缓存。</summary>
     private async Task LoadBuiltinIconsAsync()
     {
         IsBuiltinLoading = true;
         BuiltinStatus = "";
         try
         {
+            foreach (var icon in UserIconLibrary.LoadAll())
+                BuiltinIcons.Add(new BuiltinIconOption(icon));
+            OnPropertyChanged(nameof(HasBuiltinIcons));
+
             var result = await Task.Run(BuiltinIconCatalog.LoadAsync);
             foreach (var icon in result.Icons)
                 BuiltinIcons.Add(new BuiltinIconOption(icon));
             OnPropertyChanged(nameof(HasBuiltinIcons));
 
             // 重开一个已用内置图标的对象：把原来那一枚继续选中，预览保持原样
-            if (!string.IsNullOrEmpty(_existingBuiltinId))
-            {
-                var current = BuiltinIcons.FirstOrDefault(o =>
-                    string.Equals(o.Id.ToString(), _existingBuiltinId, StringComparison.Ordinal));
-                if (current is not null)
-                {
-                    current.IsSelected = true;
-                    _selectedBuiltin = current.Icon;
-                    _builtinBytes = current.Icon.Bytes;
-                    _builtinName = current.Icon.Name;
-                    BuiltinLabel = "米家图标 · " + current.Icon.Name;
-                }
-            }
+            RestoreExistingBuiltinSelection();
 
-            if (result.Icons.Count == 0)
+            if (result.Icons.Count == 0 && BuiltinIcons.Count == 0)
                 BuiltinStatus = result.Hint ?? "没取到内置图标，检查网络后再打开";
             else if (result.Failed > 0)
                 BuiltinStatus = $"有 {result.Failed} 枚图标没加载出来，检查网络后再打开";
@@ -435,6 +505,53 @@ public partial class IconPickerVm : ObservableObject
             IsBuiltinLoading = false;
             UpdateCanApply();
         }
+    }
+
+    /// <summary>按稳定 Key 找回上次应用的图标并高亮（米家目录 id 与用户自建都能匹配）。</summary>
+    private void RestoreExistingBuiltinSelection()
+    {
+        if (string.IsNullOrEmpty(_existingBuiltinId)) return;
+        var current = BuiltinIcons.FirstOrDefault(o =>
+            string.Equals(o.Icon.Key, _existingBuiltinId, StringComparison.Ordinal));
+        if (current is null) return;
+
+        current.IsSelected = true;
+        _selectedBuiltin = current.Icon;
+        _builtinBytes = current.Icon.Bytes;
+        _builtinName = current.Icon.Name;
+        BuiltinLabel = current.Icon.IsUserIcon ? "自建图标 · " + current.Icon.Name : "米家图标 · " + current.Icon.Name;
+    }
+
+    /// <summary>内置图标页上传 PNG：存进自建图库并立刻选中，方便直接点应用。</summary>
+    public void AddUserIcon(string fileName, byte[] bytes)
+    {
+        var icon = UserIconLibrary.Add(fileName, bytes, out var error);
+        if (icon is null)
+        {
+            Status = error ?? "图标保存失败";
+            return;
+        }
+
+        var option = new BuiltinIconOption(icon);
+        BuiltinIcons.Insert(0, option);
+        OnPropertyChanged(nameof(HasBuiltinIcons));
+        SelectBuiltin(option);
+        Status = "";
+    }
+
+    /// <summary>从自建图库删除一枚图标；已经应用到设备上的副本不受影响。</summary>
+    public void RemoveUserIcon(BuiltinIconOption option)
+    {
+        if (option.Icon.UserId is not { Length: > 0 } id) return;
+        if (!UserIconLibrary.Remove(id))
+        {
+            Status = "删除失败，稍后再试";
+            return;
+        }
+
+        if (ReferenceEquals(_selectedBuiltin, option.Icon)) ClearBuiltinSelection();
+        BuiltinIcons.Remove(option);
+        OnPropertyChanged(nameof(HasBuiltinIcons));
     }
 
     private void ValidateSvgPreview()
@@ -494,7 +611,10 @@ public partial class BuiltinIconOption : ObservableObject
 
     public IImage Image => Icon.Image;
 
-    public string ToolTip => Icon.Name;
+    /// <summary>用户自己上传的图标：格子右上角显示删除角标。</summary>
+    public bool IsUserIcon => Icon.IsUserIcon;
+
+    public string ToolTip => Icon.IsUserIcon ? Icon.Name + " · 自建图标" : Icon.Name;
 
     [ObservableProperty] private bool _isSelected;
 }

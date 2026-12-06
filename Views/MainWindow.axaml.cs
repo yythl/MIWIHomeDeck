@@ -137,6 +137,7 @@ public partial class MainWindow : CustomWindow
             {
                 _observedMainViewModel.PropertyChanged -= OnMainViewModelPropertyChanged;
                 _observedMainViewModel.IconEditorRequested -= OnIconEditorRequested;
+                _observedMainViewModel.BatchIconPickRequested -= OnBatchIconPickRequested;
             }
             _observedMainViewModel = null;
         };
@@ -1255,14 +1256,39 @@ public partial class MainWindow : CustomWindow
         {
             _observedMainViewModel.PropertyChanged -= OnMainViewModelPropertyChanged;
             _observedMainViewModel.IconEditorRequested -= OnIconEditorRequested;
+            _observedMainViewModel.BatchIconPickRequested -= OnBatchIconPickRequested;
         }
         _observedMainViewModel = DataContext as MainViewModel;
         if (_observedMainViewModel is not null)
         {
             _observedMainViewModel.PropertyChanged += OnMainViewModelPropertyChanged;
             _observedMainViewModel.IconEditorRequested += OnIconEditorRequested;
+            _observedMainViewModel.BatchIconPickRequested += OnBatchIconPickRequested;
         }
         if (_mainContentRoot is not null) _mainContentRoot.DataContext = DataContext;
+    }
+
+    /// <summary>设置页批量图标：选一枚图标，回填给视图模型统一写进勾选的设备。</summary>
+    private async void OnBatchIconPickRequested(object? sender, EventArgs e)
+    {
+        if (_iconPickerOpen) return;
+        _iconPickerOpen = true;
+        try
+        {
+            var window = new IconPickerWindow("批量设置设备图标",
+                "为选中的设备统一设置同一枚图标，保存后立即生效");
+            await window.ShowDialog(this);
+            if (window.Pick is { } pick)
+                Vm?.ApplyBatchIcon(pick);
+        }
+        catch (Exception ex)
+        {
+            Vm?.Log("[IconPicker] 打开批量图标选择窗失败：" + ex.Message);
+        }
+        finally
+        {
+            _iconPickerOpen = false;
+        }
     }
 
     /// <summary>房间 / 场景要换图标时弹出选择窗；解析与落盘都在弹窗视图模型里完成。</summary>

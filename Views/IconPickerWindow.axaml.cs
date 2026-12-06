@@ -32,6 +32,18 @@ public partial class IconPickerWindow : Window
         Opened += (_, _) => SvgBox.Focus();
     }
 
+    /// <summary>批量设置设备图标：只挑一枚图标，选完从 <see cref="Pick"/> 取出结果。</summary>
+    public IconPickerWindow(string batchTitle, string batchDescription)
+    {
+        InitializeComponent();
+        _vm = new IconPickerVm(batchTitle, batchDescription);
+        DataContext = _vm;
+        _vm.CloseRequested = Close;
+    }
+
+    /// <summary>批量模式下用户点「应用」后带出的图标来源；取消 / 单目标模式为 null。</summary>
+    public CustomIconPick? Pick => _vm.Pick;
+
     /// <summary>Esc 等同于取消，和右上角关闭、遮罩点击走同一个出口。</summary>
     protected override void OnKeyDown(KeyEventArgs e)
     {
@@ -69,6 +81,32 @@ public partial class IconPickerWindow : Window
     {
         if (sender is Button { DataContext: BuiltinIconOption option })
             _vm.SelectBuiltin(option);
+    }
+
+    /// <summary>内置图标页上传 PNG：选一张图存进自建图库，下次打开（含其它对象）仍能选到。</summary>
+    private async void OnUploadBuiltinClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        try
+        {
+            var file = await PickFileAsync("上传 PNG 图标", "PNG 图片", "*.png");
+            if (file is null) return;
+
+            var bytes = await ReadBytesAsync(file);
+            if (bytes is null) return;
+            _vm.AddUserIcon(file.Name, bytes);
+        }
+        catch (Exception ex)
+        {
+            _vm.Status = "读取图片失败：" + ex.Message;
+        }
+    }
+
+    /// <summary>自建图标格子右上角的删除角标：只删图库素材，已应用的设备图标不受影响。</summary>
+    private void OnDeleteUserIconClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (sender is Button { DataContext: BuiltinIconOption option })
+            _vm.RemoveUserIcon(option);
     }
 
     /// <summary>SVG 素材站链接：用系统默认浏览器打开，失败就写进弹窗状态行。</summary>

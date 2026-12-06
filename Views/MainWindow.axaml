@@ -102,7 +102,7 @@
                     <Button x:Name="MacZoomLight" Classes="MacLight zoom" ToolTip.Tip="缩放"
                             Click="OnMacZoomClick" />
                 </StackPanel>
-                <Image Width="22" Height="22" Source="{StaticResource LogoImage}"
+                <Image Width="22" Height="22" Source="avares://MIWIHomeDeck/Assets/logo-256.png"
                        VerticalAlignment="Center" />
                 <TextBlock Text="MIWIHomeDeck · 控制中心" FontSize="13" FontWeight="SemiBold"
                            Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
@@ -457,6 +457,23 @@
                          挂在内容面板内层、遮罩之下：抽屉是根层 ZIndex=100，从弹窗里点卡片时抽屉会正常浮在弹窗之上，
                          弹窗遮罩只盖内容面板，与抽屉的遮罩范围保持一致。 -->
                     <views:DeviceListDialogView />
+                    <!-- 批量图标：长按设备卡进入多选后浮出的操作条（只盖内容面板，不挡侧栏） -->
+                    <Border ZIndex="95" IsVisible="{Binding IsBatchIconSelecting}"
+                            HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,26"
+                            CornerRadius="14" Padding="14,10"
+                            Background="{DynamicResource Surface5Brush}"
+                            BorderBrush="{DynamicResource LineStrongBrush}" BorderThickness="1"
+                            BoxShadow="0 8 24 0 #4D11182B">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBlock Text="{Binding BatchIconSummary}" VerticalAlignment="Center"
+                                       FontSize="12" Foreground="{DynamicResource Text2Brush}" />
+                            <Button Classes="BtnGhost" Height="30" Content="取消"
+                                    Command="{Binding ExitBatchIconSelectionCommand}" />
+                            <Button Classes="BtnPrimary" Height="30" Content="选择图标并应用…"
+                                    Command="{Binding BatchIconPickCommand}"
+                                    IsEnabled="{Binding HasBatchIconSelection}" />
+                        </StackPanel>
+                    </Border>
                 </Grid>
               </Border>
             </Border>

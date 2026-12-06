@@ -101,24 +101,4 @@
             <PathGeometry x:Key="GeoBath">M6,17 H18 V14 H6 Z M14,14 V8 M12,8 A3,3 0 1 0 15,8 M14,8 V4</PathGeometry>
             <PathGeometry x:Key="GeoEntry">M6,5 V19 H18 V5 M12,5 V19</PathGeometry>
             <PathGeometry x:Key="GeoBalcony">M3,6 H21 V18 H3 Z M6,12 H18 M10,6 V18 M14,6 V18</PathGeometry>
-            <!-- ======== 品牌标志（48 网格：圆肩 M + 橙点，卡底冷白、圆角 24%） ======== -->
-            <StreamGeometry x:Key="GeoBrandMark">M13.5,32.5 V21.5 Q13.5,18.4 16.3,20.1 L22.2,26.4 Q24,27.9 25.8,26.4 L31.7,20.1 Q34.5,18.4 34.5,21.5 V32.5</StreamGeometry>
-            <StreamGeometry x:Key="GeoBrandCard">M11.5,0 H36.5 A11.5,11.5 0 0 1 48,11.5 V36.5 A11.5,11.5 0 0 1 36.5,48 H11.5 A11.5,11.5 0 0 1 0,36.5 V11.5 A11.5,11.5 0 0 1 11.5,0 Z</StreamGeometry>
-            <DrawingImage x:Key="LogoImage">
-                <DrawingImage.Drawing>
-                    <DrawingGroup>
-                        <GeometryDrawing Brush="#F4F7FB" Geometry="{StaticResource GeoBrandCard}" />
-                        <GeometryDrawing Geometry="{StaticResource GeoBrandMark}">
-                            <GeometryDrawing.Pen>
-                                <Pen Brush="#28323F" Thickness="5.2" LineCap="Round" LineJoin="Round" />
-                            </GeometryDrawing.Pen>
-                        </GeometryDrawing>
-                        <GeometryDrawing Brush="#FF6900">
-                            <GeometryDrawing.Geometry>
-                                <EllipseGeometry Center="35.2,12.6" RadiusX="2.5" RadiusY="2.5" />
-                            </GeometryDrawing.Geometry>
-                        </GeometryDrawing>
-                    </DrawingGroup>
-                </DrawingImage.Drawing>
-            </DrawingImage>
 </ResourceDictionary>

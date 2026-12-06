@@ -1194,6 +1194,13 @@
                                    StrokeThickness="1.4" StrokeDashArray="3.5,2.5"
                                    RadiusX="16" RadiusY="16"
                                    Stroke="{DynamicResource AccentBrush}"/>
+                        <!-- 批量图标多选：选中时在卡片外侧发一圈主色光。
+                             必须画在 Border#Card 之外——卡面开了 ClipToBounds，画在里面会被裁成硬边。 -->
+                        <Border Name="SelectGlow" IsVisible="{TemplateBinding IsBatchSelected}"
+                                IsHitTestVisible="False"
+                                Margin="8" Height="80" CornerRadius="16"
+                                BorderThickness="1.5" BorderBrush="{DynamicResource AccentBrush}"
+                                BoxShadow="0 0 16 2 #7A2F6BFF"/>
                     </Panel>
                 </ControlTemplate>
             </Setter>

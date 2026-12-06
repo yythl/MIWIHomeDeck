@@ -23,6 +23,57 @@
                 </ControlTemplate>
             </Setter>
         </Style>
+        <!-- 浏览器式页签：未选中是浅底，当前页换成主色浅底 + 主色字 -->
+        <Style Selector="Border.DrawerTab">
+            <Setter Property="Background" Value="{DynamicResource Surface4Brush}" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Margin" Value="0,0,4,0" />
+            <Setter Property="Padding" Value="3,2" />
+        </Style>
+        <Style Selector="Border.DrawerTab.active">
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+        </Style>
+        <Style Selector="Button.DrawerTabBtn">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="7,2" />
+            <Setter Property="Foreground" Value="{DynamicResource Text2Brush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Border.DrawerTab.active Button.DrawerTabBtn">
+            <Setter Property="Foreground" Value="{DynamicResource Accent2Brush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.DrawerTabClose">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="9.5" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource Text3Brush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="Bd" CornerRadius="6" Background="{TemplateBinding Background}">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.DrawerTabClose:pointerover /template/ Border#Bd">
+            <Setter Property="Background" Value="{DynamicResource Surface5Brush}" />
+        </Style>
+        <Style Selector="Button.DrawerTabClose:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
     </UserControl.Styles>
         <!-- 边距对齐主内容面板（设备列表卡片）外沿：父级主体网格左右下各留 10、上留 0，
              抽屉右/上/下三边因此贴着面板边框铺开，不再四周悬空 5px、右下探出面板。 -->
@@ -39,6 +90,40 @@
             <Grid>
             <!-- DockPanel：头 Dock=Top，ScrollViewer 占满剩余高度，内容超出即可滚 -->
             <DockPanel LastChildFill="True">
+                <!-- 浏览器式页签：从灯组里点单灯会新开一页，灯组那页不关；
+                     只有一页时自动收起，保持原来的头部留白 -->
+                <Border DockPanel.Dock="Top" Margin="16,12,16,0"
+                        IsVisible="{Binding HasDrawerTabs}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding DrawerTabs}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="m:DrawerTabVm">
+                                    <Border Classes="DrawerTab" Classes.active="{Binding IsActive}">
+                                        <StackPanel Orientation="Horizontal" Spacing="1">
+                                            <Button Classes="DrawerTabBtn"
+                                                    Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).ActivateDrawerTabCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip.Tip="{Binding Name}">
+                                                <TextBlock Text="{Binding Name}" MaxWidth="140"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </Button>
+                                            <Button Classes="DrawerTabClose" Content="✕"
+                                                    Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).CloseDrawerTabCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip.Tip="关闭这一页" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
                 <Panel DockPanel.Dock="Top" Margin="22,20,20,0">
                     <StackPanel Spacing="0">
                         <!-- 图标在左、名称在右：图标放大到与「名称 + 房间」两行同高，两者上沿对齐，

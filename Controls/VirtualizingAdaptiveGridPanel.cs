@@ -59,6 +59,9 @@ public sealed class VirtualizingAdaptiveGridPanel : VirtualizingPanel
     // 首页每个房间各有一个面板：限制离屏留存，同时允许滚动一行时直接复用。
     private const int MinPoolLimit = 2;
     private const int MaxPoolLimit = 160;
+
+    /// <summary>面板离开视口后最多留几张卡复用；再多就释放，避免两百多台设备的控件树全常驻。</summary>
+    private const int MaxIdlePool = 12;
     private const double EstimatedRowHeight = 90;
     // 视口上下各预取一屏：拖动时一帧只走几十像素，跨行创建卡片的次数因此降到
     // 「每几帧一次」，绝大多数帧是纯平移（GPU 直接挪，不重绘）。
@@ -376,7 +379,11 @@ public sealed class VirtualizingAdaptiveGridPanel : VirtualizingPanel
         // 面板滚出视口时可见数是 0，按可见数算池就被压到 2，已经建好的卡片被整批丢弃；
         // 首页九个房间轮流进出视口、互相把对方的池挤空，一滚回来又得从 XAML 整棵重建。
         // 实测拖着滚 150 帧：重建 1172 张、复用只有 221 次，帧时间 70ms。
-        _poolLimit = Math.Clamp(Math.Max(visibleCount * 2, Items.Count), MinPoolLimit, MaxPoolLimit);
+        // 但也不能把所有卡片都留在池里：首页两百多台设备全留在树上时托管堆能到 600MB。
+        // 这里给每块面板留「两屏可见量」和最多 12 张的余量，滚出视口的房间只留少量复用卡。
+        _poolLimit = Math.Clamp(
+            Math.Max(visibleCount * 2, Math.Min(Items.Count, MaxIdlePool)),
+            MinPoolLimit, MaxPoolLimit);
         if (_pooledCount <= _poolLimit)
             return;
 

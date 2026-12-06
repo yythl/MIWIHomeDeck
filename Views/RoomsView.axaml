@@ -150,7 +150,7 @@
                   IsVisible="{Binding ShowSkeleton}">
         <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
-                <ctl:AdaptiveGridPanel MinItemWidth="240" Spacing="0" />
+                <ctl:VirtualizingAdaptiveGridPanel MinItemWidth="240" Spacing="0" />
             </ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
     </ItemsControl>

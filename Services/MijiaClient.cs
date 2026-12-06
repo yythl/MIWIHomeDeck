@@ -147,50 +147,66 @@ public class MijiaClient : IDisposable
 
     public async Task<List<MijiaDevice>> GetDevicesAsync(MijiaHome home)
     {
-        var r = await RequestAsync("/home/home_device_list", new
-        {
-            home_owner = home.Uid,
-            home_id = long.Parse(home.Id),
-            limit = 200,
-            start_did = "",
-            get_split_device = true,
-            support_smart_home = true,
-            get_cariot_device = true,
-            get_third_device = true
-        });
-        var list = r.TryGetProperty("device_info", out var d)
-            ? d.Deserialize<List<MijiaDevice>>() ?? new()
-            : new List<MijiaDevice>();
+        var list = new List<MijiaDevice>();
 
-        // 设备组（灯组等多设备虚拟设备）的成员 did 只出现在原始响应的
-        // extra.member_list.member_ship 里，DTO 不映射，这里补上：
-        // 场景里的组动作（type=4）要靠它把「1 个设备组」展开成真实设备数。
-        // 同一轮把设备自己的封面图（devPicInfo.logo / icon）也补上：型号产品图查不到时靠它。
-        if (r.TryGetProperty("device_info", out var rawArr) && rawArr.ValueKind == JsonValueKind.Array)
+        // 家庭设备超过 200 时接口分页：响应带 has_more / max_did，用 max_did 当下一页的 start_did
+        // 翻页，直到 has_more=false。只拉第一页的话，第二页往后的灯组（含其 member_ship 成员表）
+        // 拿不到，RebuildVisibleDevices 就没法把这些组的成员灯从上屏清单里滤掉。
+        string startDid = "";
+        const int maxPages = 50;
+        for (var page = 0; page < maxPages; page++)
         {
-            var byDid = new Dictionary<string, MijiaDevice>(StringComparer.Ordinal);
-            foreach (var x in list)
-                if (!string.IsNullOrEmpty(x.Did)) byDid[x.Did] = x;
-
-            foreach (var el in rawArr.EnumerateArray())
+            var r = await RequestAsync("/home/home_device_list", new
             {
-                if (el.ValueKind != JsonValueKind.Object) continue;
-                var did = el.TryGetProperty("did", out var de) ? de.ToString() : "";
-                var dev = byDid.TryGetValue(did, out var found) ? found : null;
-                if (dev != null)
-                    dev.CustomIconUrl = ExtractDeviceArtwork(el) ?? dev.CustomIconUrl;
+                home_owner = home.Uid,
+                home_id = long.Parse(home.Id),
+                limit = 200,
+                start_did = startDid,
+                get_split_device = true,
+                support_smart_home = true,
+                get_cariot_device = true,
+                get_third_device = true
+            });
 
-                if (!did.StartsWith("group.", StringComparison.OrdinalIgnoreCase)) continue;
-                if (dev == null) continue;
-                if (!el.TryGetProperty("extra", out var extra) || extra.ValueKind != JsonValueKind.Object) continue;
-                if (!extra.TryGetProperty("member_list", out var ml) || ml.ValueKind != JsonValueKind.Object) continue;
-                if (!ml.TryGetProperty("member_ship", out var ms) || ms.ValueKind != JsonValueKind.Object) continue;
+            if (r.TryGetProperty("device_info", out var rawArr) && rawArr.ValueKind == JsonValueKind.Array)
+            {
+                var pageDevices = rawArr.Deserialize<List<MijiaDevice>>() ?? new();
+                list.AddRange(pageDevices);
 
-                dev.GroupMembers.Clear();
-                foreach (var member in ms.EnumerateObject())
-                    if (!string.IsNullOrEmpty(member.Name)) dev.GroupMembers.Add(member.Name);
+                // 设备组（灯组等多设备虚拟设备）的成员 did 只出现在原始响应的
+                // extra.member_list.member_ship 里，DTO 不映射，趁这页 JsonElement 还活着补上：
+                // 场景里的组动作（type=4）也要靠它把「1 个设备组」展开成真实设备数。
+                // 同一轮把设备自己的封面图（devPicInfo.logo / icon）也补上：型号产品图查不到时靠它。
+                var byDid = new Dictionary<string, MijiaDevice>(StringComparer.Ordinal);
+                foreach (var x in list)
+                    if (!string.IsNullOrEmpty(x.Did)) byDid[x.Did] = x;
+
+                foreach (var el in rawArr.EnumerateArray())
+                {
+                    if (el.ValueKind != JsonValueKind.Object) continue;
+                    var did = el.TryGetProperty("did", out var de) ? de.ToString() : "";
+                    var dev = byDid.TryGetValue(did, out var found) ? found : null;
+                    if (dev != null)
+                        dev.CustomIconUrl = ExtractDeviceArtwork(el) ?? dev.CustomIconUrl;
+
+                    if (!did.StartsWith("group.", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (dev == null) continue;
+                    if (!el.TryGetProperty("extra", out var extra) || extra.ValueKind != JsonValueKind.Object) continue;
+                    if (!extra.TryGetProperty("member_list", out var ml) || ml.ValueKind != JsonValueKind.Object) continue;
+                    if (!ml.TryGetProperty("member_ship", out var ms) || ms.ValueKind != JsonValueKind.Object) continue;
+
+                    dev.GroupMembers.Clear();
+                    foreach (var member in ms.EnumerateObject())
+                        if (!string.IsNullOrEmpty(member.Name)) dev.GroupMembers.Add(member.Name);
+                }
             }
+
+            var hasMore = r.TryGetProperty("has_more", out var hm) && hm.ValueKind == JsonValueKind.True;
+            var nextDid = r.TryGetProperty("max_did", out var md) ? md.ToString() : "";
+            if (!hasMore || string.IsNullOrEmpty(nextDid) || nextDid == startDid) break;
+            startDid = nextDid;
         }
+
         foreach (var x in list)
         {
             x.HomeId = home.Id;
@@ -571,11 +587,16 @@ public class MijiaClient : IDisposable
             if (name != null) d.RoomName = name;
         }
 
-        // 灯组/设备组是虚拟设备：组自己的 roomlist 条目可能与成员灯不在同一房间
-        // （米家里挪过灯、组条目没跟着更新），此时以成员的实际房间为准，
-        // 否则整组灯会被藏到错误房间，真正的房间里一盏都看不到。
+        // 灯组/设备组是虚拟设备：组在 roomlist 里有明确房间时以它为准（与米家 App 一致），
+        // 只有拿不到房间时才用成员的实际房间兜底。
+        // 不能无条件用成员多数覆盖：成员灯常被用户收进「禁用」这类房间（在米家里等同于不显示），
+        // 覆盖会把组本身也一起拽走，用户在自己的房间（如客厅）里反而看不到这个组。
         foreach (var group in devices.Where(x => x.IsGroup && x.GroupMembers.Count > 0))
         {
+            if (!string.IsNullOrWhiteSpace(group.RoomName) &&
+                !string.Equals(group.RoomName, "未分配房间", StringComparison.Ordinal))
+                continue;
+
             var memberRooms = new List<string>();
             foreach (var memberDid in group.GroupMembers)
             {

@@ -7,7 +7,7 @@
 ;   3. 编译:    iscc installer\MIWIHomeDeck.iss
 
 #define MyAppName "MIWIHomeDeck"
-#define MyAppVersion "1.1.3"
+#define MyAppVersion "1.1.4"
 #define MyAppPublisher "Feiyu"
 #define MyAppExeName "MIWIHomeDeck.exe"
 #define PublishDir "..\publish\sc-win-x64"

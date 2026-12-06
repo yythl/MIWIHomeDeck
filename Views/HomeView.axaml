@@ -1313,7 +1313,7 @@
                                       IsVisible="{Binding ItemsVisible}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <ctl:VirtualizingAdaptiveGridPanel MinItemWidth="240" Spacing="0" KeepAlive="True" />
+                                    <ctl:VirtualizingAdaptiveGridPanel MinItemWidth="240" Spacing="0" />
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                         </ctl:RecyclingItemsControl>
@@ -1355,7 +1355,7 @@
                                            IsVisible="{Binding HiddenSectionExpanded}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <ctl:VirtualizingAdaptiveGridPanel MinItemWidth="240" Spacing="0" KeepAlive="True" />
+                            <ctl:VirtualizingAdaptiveGridPanel MinItemWidth="240" Spacing="0" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                 </ctl:RecyclingItemsControl>
