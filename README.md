@@ -2,6 +2,9 @@
 
 # MIWIHomeDeck
 
+![Uploading 9da55b7c-d50a-41e6-847f-edcce69065a1 (1).png…]()
+
+
 **在 MiHomeHub 基础上改进的米家桌面控制中心**
 
 深色玻璃拟态 · 深浅双主题 · 数据看板 · 桌面组件 · 摄像头实时画面
