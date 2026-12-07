@@ -34,9 +34,6 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _isLoginOpen;
     [ObservableProperty] private bool _isSettingsOpen;
     [ObservableProperty] private bool _isLogOpen;
-    /// <summary>关于页「赞赏支持」：收款码弹窗，叠在设置弹窗之上，打开时设置不关。</summary>
-    [ObservableProperty] private bool _isSupportOpen;
-
     [ObservableProperty] private bool _isLoggedIn;
     /// <summary>本地还留着 passToken，可一键登录、不必再扫码。</summary>
     [ObservableProperty] private bool _canQuickLogin;
@@ -300,6 +297,45 @@ public partial class MainViewModel : ObservableObject
         Log("已退出登录，设备列表已重置");
     }
 
+    /// <summary>本机还留着可复用的登录凭证（在线会话或 passToken）时才显示「清除本机登录数据」。</summary>
+    public bool ShowForgetLoginData => IsLoggedIn || CanQuickLogin;
+
+    /// <summary>彻底退出要二次确认：第一次只把按钮切成「确认彻底退出」。</summary>
+    [ObservableProperty] private bool _forgetLoginArmed;
+
+    public string ForgetLoginButtonText => ForgetLoginArmed ? "确认彻底退出" : "清除本机登录数据";
+
+    partial void OnForgetLoginArmedChanged(bool value) => OnPropertyChanged(nameof(ForgetLoginButtonText));
+
+    /// <summary>
+    /// 彻底退出：删除 auth.json、丢弃 passToken、清空设备缓存与小爱令牌，下次必须重新扫码。
+    /// 同时轮换本机凭据代次，避免事先复制、事后放回的旧 auth.json 又被加载。
+    /// </summary>
+    [RelayCommand]
+    private void ForgetLogin()
+    {
+        if (!ForgetLoginArmed)
+        {
+            ForgetLoginArmed = true;
+            return;
+        }
+
+        ForgetLoginArmed = false;
+        _auth.Forget();
+        DeviceCacheStore.Clear();
+        _desktopRestorePending = true;
+        ResetSessionUi();
+        CanQuickLogin = false;
+        IsLoggedIn = false;
+        StatusText = "未登录";
+        IsDrawerOpen = false;
+        IsSettingsOpen = false;
+        IsLoginOpen = true;
+        ClearQrImage();
+        QrHint = "已彻底退出，本机凭据已清除，下次需重新扫码";
+        Log("已彻底退出登录：auth.json、passToken 与小爱令牌均已清除，下次需重新扫码");
+    }
+
     /// <summary>断开客户端并清空页面上的设备/房间/场景/家庭，回到未登录空态。</summary>
     private void ResetSessionUi()
     {
@@ -336,6 +372,9 @@ public partial class MainViewModel : ObservableObject
         _sharedDevices = null;
         _pollTick = 0;
         ClearSpecPanel();
+        // 分栏影子持有旧会话的设备与内置画面，退出登录时一起收掉
+        foreach (var tab in DrawerTabs) ReleaseTabDetail(tab);
+        IsSplitDrawer = false;
 
         Devices.Clear();
         HomeGroups.Clear();

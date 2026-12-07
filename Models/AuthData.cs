@@ -18,4 +18,8 @@ public class AuthData
     [JsonPropertyName("ua")] public string UA { get; set; } = "";
     [JsonPropertyName("pass_o")] public string PassO { get; set; } = "";
     [JsonPropertyName("expireTime")] public long ExpireTime { get; set; }
+
+    /// <summary>与 auth.generation 配对的凭据代次：彻底退出时轮换，
+    /// 提前复制、事后放回来的旧 auth.json 会因代次不符被拒绝加载。</summary>
+    [JsonPropertyName("generation")] public string Generation { get; set; } = "";
 }

@@ -74,10 +74,28 @@
         <Style Selector="Button.DrawerTabClose:pointerover">
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
         </Style>
+        <!-- 单页抽屉 380 宽；分栏全屏时铺满主内容区域，每页一列完整详情 -->
+        <Style Selector="Border#DeviceDrawer">
+            <Setter Property="Width" Value="380" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+        <Style Selector="Border#DeviceDrawer.split">
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Border.SplitColumn">
+            <Setter Property="Background" Value="{DynamicResource DrawerBgBrush}" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        </Style>
+        <Style Selector="Border.SplitColumn.active">
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent2Brush}" />
+        </Style>
     </UserControl.Styles>
         <!-- 边距对齐主内容面板（设备列表卡片）外沿：父级主体网格左右下各留 10、上留 0，
              抽屉右/上/下三边因此贴着面板边框铺开，不再四周悬空 5px、右下探出面板。 -->
-        <Border x:Name="DeviceDrawer" Width="380" HorizontalAlignment="Right"
+        <Border x:Name="DeviceDrawer" Classes.split="{Binding IsSplitDrawer}"
                 VerticalAlignment="Stretch"
                 Background="{DynamicResource DrawerBgBrush}"
                 CornerRadius="20" Margin="0,0,10,10"
@@ -94,8 +112,11 @@
                      只有一页时自动收起，保持原来的头部留白 -->
                 <Border DockPanel.Dock="Top" Margin="16,12,16,0"
                         IsVisible="{Binding HasDrawerTabs}">
-                    <ScrollViewer HorizontalScrollBarVisibility="Auto"
-                                  VerticalScrollBarVisibility="Disabled">
+                    <Grid ColumnDefinitions="*,Auto">
+                    <ScrollViewer Grid.Column="0" x:Name="TabScroll"
+                                  HorizontalScrollBarVisibility="Hidden"
+                                  VerticalScrollBarVisibility="Disabled"
+                                  PointerWheelChanged="OnTabStripWheel">
                         <ItemsControl ItemsSource="{Binding DrawerTabs}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -123,8 +144,28 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </ScrollViewer>
+                    <!-- 分栏全屏：每页一列完整详情并排铺开，方便多台设备同时调试 -->
+                    <Button Grid.Column="1" Classes="IconPill" Margin="6,0,0,0"
+                            Command="{Binding ToggleDrawerSplitCommand}"
+                            ToolTip.Tip="{Binding IsSplitDrawer, Converter={x:Static conv:BoolTextConverter.Instance}, ConverterParameter='退出分栏全屏|分栏全屏：每页一列，同时调试多台设备'}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Viewbox Width="11" Height="11" Stretch="Uniform"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Panel Width="24" Height="24">
+                                    <Path StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          Data="M3,4 H10 V20 H3 Z M14,4 H21 V20 H14 Z" />
+                                </Panel>
+                            </Viewbox>
+                            <TextBlock FontSize="11" VerticalAlignment="Center"
+                                       Text="{Binding IsSplitDrawer, Converter={x:Static conv:BoolTextConverter.Instance}, ConverterParameter='退出分栏|分栏'}"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </StackPanel>
+                    </Button>
+                    </Grid>
                 </Border>
-                <Panel DockPanel.Dock="Top" Margin="22,20,20,0">
+                <Panel DockPanel.Dock="Top" Margin="22,20,20,0"
+                       IsVisible="{Binding !IsSplitDrawer}">
                     <StackPanel Spacing="0">
                         <!-- 图标在左、名称在右：图标放大到与「名称 + 房间」两行同高，两者上沿对齐，
                              整套标题收成一行，不再先压一块空图标行、再在下面出名字 -->
@@ -287,13 +328,68 @@
                               StrokeLineCap="Round" Data="{StaticResource GeoClose}" />
                     </Button>
                 </Panel>
+                <!-- 单页 / 分栏两套正文叠在同一个填充区里，按 IsSplitDrawer 二选一，
+                     避免 DockPanel 里两个填充子项互相挤高度 -->
+                <Panel>
                 <!-- 内边距挂在内容 Margin，不能写在 ScrollViewer.Padding：
                      Avalonia 11.3.9 的 Extent 不含 Padding，会算短一截导致底部滚不到 -->
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
+                              IsVisible="{Binding !IsSplitDrawer}"
                               VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
                     <views:DeviceDetailView Margin="22,18,24,24" />
                 </ScrollViewer>
+                <!-- 分栏全屏：每页一列 380 宽的完整详情，横向排列；超出宽度用滚轮左右滚 -->
+                <ScrollViewer IsVisible="{Binding IsSplitDrawer}"
+                              HorizontalScrollBarVisibility="Hidden"
+                              VerticalScrollBarVisibility="Disabled"
+                              PointerWheelChanged="OnSplitWheel"
+                              VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                    <ItemsControl ItemsSource="{Binding DrawerTabs}" Margin="10,10,10,10">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="10" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="m:DrawerTabVm">
+                                <Border Classes="SplitColumn" Classes.active="{Binding IsActive}" Width="380"
+                                        ClipToBounds="True">
+                                    <DockPanel LastChildFill="True">
+                                        <Panel DockPanel.Dock="Top" Margin="16,12,14,0">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <StackPanel Grid.Column="0" Spacing="1" VerticalAlignment="Center">
+                                                    <Button Classes="DrawerTabBtn" HorizontalAlignment="Left"
+                                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).ActivateDrawerTabCommand}"
+                                                            CommandParameter="{Binding}"
+                                                            ToolTip.Tip="切换为当前栏">
+                                                        <TextBlock Text="{Binding Name}" FontSize="14.5"
+                                                                   FontWeight="SemiBold" MaxWidth="250"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                    </Button>
+                                                    <TextBlock Text="{Binding Device.RoomName}" FontSize="11"
+                                                               Margin="7,0,0,0"
+                                                               Foreground="{DynamicResource Text3Brush}" />
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Classes="DrawerTabClose" Content="✕"
+                                                        VerticalAlignment="Top"
+                                                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).CloseDrawerTabCommand}"
+                                                        CommandParameter="{Binding}"
+                                                        ToolTip.Tip="关闭这一页" />
+                                            </Grid>
+                                        </Panel>
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                                      HorizontalScrollBarVisibility="Disabled">
+                                            <views:DeviceDetailView Margin="16,10,18,20"
+                                                                    DataContext="{Binding Detail}" />
+                                        </ScrollViewer>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                </Panel>
             </DockPanel>
             </Grid>
         </Border>

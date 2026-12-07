@@ -83,17 +83,40 @@ public static class SceneTriggerCatalog
     }
 
     /// <summary>
-    /// 属性候选：只留「开关量」和「枚举状态」——这两类才有「变成某值就触发」的意义。
-    /// 数值/文本属性（电量、时间戳、统计次数…）走等值触发没有语义，直接不进列表。
-    /// 排序：开关量在前，枚举次之；同类按规格顺序。
+    /// 属性候选：开关量、枚举状态，以及有量程的数值状态（温度、功率、剩余时间…）。
+    /// 数值状态用「高于 / 低于 / 处于」区间触发（value_type=3 + value_json{min,max}），
+    /// 已在真实自动化里验证同构。
+    /// 排序：开关量在前，枚举次之，数值最后；同类按规格顺序。
     /// </summary>
     private static IEnumerable<SpecPropertyDef> OrderedProperties(DeviceSpec spec)
     {
         return spec.Properties
             .Where(p => p.Readable)
-            .Where(p => p.IsBool || p.Options.Count > 0)
-            .Where(p => !IsReadOnlyReadout(p))
-            .OrderBy(p => p.IsBool ? 0 : 1);
+            .Where(p => p.IsBool || p.Options.Count > 0 || IsNumericThreshold(p))
+            .Where(p => p.IsBool || p.Options.Count > 0 ? !IsReadOnlyReadout(p) : !IsNumericNoise(p))
+            .OrderBy(p => p.IsBool ? 0 : p.Options.Count > 0 ? 1 : 2);
+    }
+
+    /// <summary>可做阈值触发的数值属性：有量程、非打包字段（打包字段的原始值和展示值不是一回事）。</summary>
+    public static bool IsNumericThreshold(SpecPropertyDef p) =>
+        p.IsNumeric && !p.IsBool && p.Options.Count == 0 && p.HasRange && !p.IsPacked;
+
+    /// <summary>
+    /// 数值属性里纯元信息（时间戳、序号、版本…）不适合做阈值。
+    /// 注意不能沿用 ReadoutKeywords：「电量 / 功率 / 电压 / 电流」这类恰恰是最常用的数值触发。
+    /// </summary>
+    private static readonly string[] NumericNoiseKeywords =
+    {
+        "时间戳", "序号", "编号", "索引", "版本", "固件", "统计",
+        "timestamp", "current-time", "time-zone", "timezone", "operation-id", "firmware", "version", "index"
+    };
+
+    private static bool IsNumericNoise(SpecPropertyDef p)
+    {
+        var text = $"{p.Desc} {p.Name}";
+        foreach (var k in NumericNoiseKeywords)
+            if (text.Contains(k, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
     }
 
     /// <summary>
@@ -188,6 +211,68 @@ public static class SceneTriggerCatalog
             }
         }
 
+        return BuildDeviceNode(device, option, valueType, valueJson, name, order);
+    }
+
+    /// <summary>
+    /// 数值阈值触发：mode = gt / lt / between / eq。
+    /// gt / lt / between 用 value_type=3 + value_json{min,max}；eq 用 value_type=1 + 数值。
+    /// 值都是云端原始值（展示值 / ValueScale）。
+    /// </summary>
+    public static JsonObject BuildNumericNode(
+        MijiaDevice device,
+        TriggerOption option,
+        string mode,
+        double raw1,
+        double raw2,
+        int order)
+    {
+        var prop = option.Prop!;
+        var scale = prop.ValueScale == 0 ? 1 : prop.ValueScale;
+        var unit = string.IsNullOrEmpty(prop.Unit) ? "" : prop.Unit;
+        int valueType;
+        JsonNode? valueJson;
+        string name;
+
+        switch (mode)
+        {
+            case "lt":
+                valueType = 3;
+                valueJson = new JsonObject { ["min"] = prop.Min, ["max"] = raw1 };
+                name = $"{prop.Desc} 低于 {Fmt(raw1 * scale)}{unit}";
+                break;
+            case "between":
+                valueType = 3;
+                var lo = Math.Min(raw1, raw2);
+                var hi = Math.Max(raw1, raw2);
+                valueJson = new JsonObject { ["min"] = lo, ["max"] = hi };
+                name = $"{prop.Desc} 处于 {Fmt(lo * scale)}~{Fmt(hi * scale)}{unit}";
+                break;
+            case "eq":
+                valueType = 1;
+                valueJson = JsonValue.Create(raw1);
+                name = $"{prop.Desc} 等于 {Fmt(raw1 * scale)}{unit}";
+                break;
+            default:
+                valueType = 3;
+                valueJson = new JsonObject { ["min"] = raw1, ["max"] = prop.Max };
+                name = $"{prop.Desc} 高于 {Fmt(raw1 * scale)}{unit}";
+                break;
+        }
+
+        return BuildDeviceNode(device, option, valueType, valueJson, name, order);
+    }
+
+    private static string Fmt(double v) => v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static JsonObject BuildDeviceNode(
+        MijiaDevice device,
+        TriggerOption option,
+        int valueType,
+        JsonNode? valueJson,
+        string name,
+        int order)
+    {
         return new JsonObject
         {
             ["id"] = 0,
@@ -418,11 +503,36 @@ public static class SceneTriggerCatalog
         if (parts[0] == "prop" && int.TryParse(parts[1], out var psiid) && int.TryParse(parts[2], out var ppiid))
         {
             var def = spec.FindProp(psiid, ppiid);
+            // 数值阈值：value_type=3 + {min,max}，贴着量程一端就是「高于 / 低于」，否则是「处于」
+            var isRange = node["value_type"] is JsonValue vt && vt.TryGetValue<int>(out var vtype) && vtype == 3;
+            if (isRange && valueJson is JsonObject range
+                && TryNumber(range["min"], out var rawMin) && TryNumber(range["max"], out var rawMax))
+            {
+                var scale = def != null && def.ValueScale > 0 ? def.ValueScale : 1;
+                var unit = def?.Unit ?? "";
+                var atTop = def != null && Math.Abs(rawMax - def.Max) < 1e-9;
+                var atBottom = def != null && Math.Abs(rawMin - def.Min) < 1e-9;
+                var cond = atTop && !atBottom ? $"高于 {Fmt(rawMin * scale)}{unit}"
+                    : atBottom && !atTop ? $"低于 {Fmt(rawMax * scale)}{unit}"
+                    : $"处于 {Fmt(rawMin * scale)}~{Fmt(rawMax * scale)}{unit}";
+                return string.IsNullOrEmpty(def?.Desc) ? key : $"{def!.Desc} {cond}";
+            }
+
             var text = LabelOf(def, valueJson);
             return string.IsNullOrEmpty(def?.Desc) ? key : $"{def!.Desc} = {text}";
         }
 
         return key;
+    }
+
+    private static bool TryNumber(JsonNode? node, out double value)
+    {
+        value = 0;
+        if (node is not JsonValue v) return false;
+        if (v.TryGetValue<double>(out value)) return true;
+        if (v.TryGetValue<long>(out var l)) { value = l; return true; }
+        if (v.TryGetValue<int>(out var i)) { value = i; return true; }
+        return false;
     }
 
     private static string LabelOf(SpecPropertyDef? def, JsonNode? value)

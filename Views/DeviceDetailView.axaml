@@ -773,7 +773,7 @@
                                     Classes.tintviolet="{Binding TintViolet}"
                                     Classes.tintcyan="{Binding TintCyan}"
                                     IsEnabled="{Binding !IsBusy}"
-                                    Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ToggleBathFunctionCommand}"
+                                    Command="{Binding $parent[views:DeviceDetailView].((vm:MainViewModel)DataContext).ToggleBathFunctionCommand}"
                                     CommandParameter="{Binding}">
                                 <StackPanel Spacing="4" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <Border Classes="BathIcon" Classes.is-on="{Binding IsOn}"
@@ -999,7 +999,7 @@
                                     HorizontalAlignment="Stretch"
                                     IsEnabled="{Binding !IsBusy}"
                                     ToolTip.Tip="{Binding Tooltip}"
-                                    Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).PressRemoteKeyCommand}"
+                                    Command="{Binding $parent[views:DeviceDetailView].((vm:MainViewModel)DataContext).PressRemoteKeyCommand}"
                                     CommandParameter="{Binding}">
                                 <StackPanel Spacing="2" HorizontalAlignment="Center">
                                     <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="Medium"
@@ -1090,7 +1090,7 @@
                                                   IsChecked="{Binding IsOn, Mode=TwoWay}"
                                                   IsEnabled="{Binding !IsBusy}"
                                                   ToolTip.Tip="{Binding KeyHint}"
-                                                  Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ToggleChannelCommand}"
+                                                  Command="{Binding $parent[views:DeviceDetailView].((vm:MainViewModel)DataContext).ToggleChannelCommand}"
                                                   CommandParameter="{Binding}" />
                                 </Grid>
                                 <!-- 键间 1px 分隔：左缘竖线只给非首列画、上缘横线只给非首行画，面板外沿不出线 -->
@@ -1220,7 +1220,7 @@
                                                               IsChecked="{Binding IsMarkedLight, Mode=TwoWay}"
                                                               IsEnabled="{Binding CanMarkLight}"
                                                               IsVisible="{Binding !IsWirelessKey}"
-                                                              Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ToggleChannelLightMarkCommand}"
+                                                              Command="{Binding $parent[views:DeviceDetailView].((vm:MainViewModel)DataContext).ToggleChannelLightMarkCommand}"
                                                               CommandParameter="{Binding}"
                                                               ToolTip.Tip="{Binding MarkLightTip}" />
                                                 <!-- 无线 / 凌动按键：绑一台能报开关状态的真实设备，卡片和灯光统计都跟它走；
@@ -1552,14 +1552,14 @@
                                     HorizontalAlignment="Right" VerticalAlignment="Center"
                                     IsVisible="{Binding DrawerDevice.AcSchema.HasFanActions}">
                             <Button Classes="FanStep" ToolTip.Tip="风速降一档"
-                                    Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SetAcFanDownCommand}">
+                                    Command="{Binding $parent[views:DeviceDetailView].((vm:MainViewModel)DataContext).SetAcFanDownCommand}">
                                 <Path Width="10" Height="2" Stretch="None"
                                       Stroke="{DynamicResource Text2Brush}"
                                       StrokeThickness="1.8" StrokeLineCap="Round"
                                       Data="M0,1 H10" />
                             </Button>
                             <Button Classes="FanStep" ToolTip.Tip="风速升一档"
-                                    Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SetAcFanUpCommand}">
+                                    Command="{Binding $parent[views:DeviceDetailView].((vm:MainViewModel)DataContext).SetAcFanUpCommand}">
                                 <Path Width="10" Height="10" Stretch="None"
                                       Stroke="{DynamicResource Text2Brush}"
                                       StrokeThickness="1.8" StrokeLineCap="Round"

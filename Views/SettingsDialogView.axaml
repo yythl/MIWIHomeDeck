@@ -747,16 +747,6 @@
                             <Button Classes="BtnGhost" Height="34" Content="开源仓库"
                                     Command="{Binding OpenUrlCommand}"
                                     CommandParameter="{Binding RepoUrl}" />
-                            <Button Classes="BtnGhost" Height="34" Content="作者网站"
-                                    Command="{Binding OpenUrlCommand}"
-                                    CommandParameter="{Binding AuthorUrl}" />
-                            <Button Classes="BtnGhost" Height="34" Content="哔哩哔哩"
-                                    ToolTip.Tip="https://space.bilibili.com/3546951903611444"
-                                    Command="{Binding OpenUrlCommand}"
-                                    CommandParameter="{Binding BilibiliUrl}" />
-                            <!-- 赞赏支持：点开只弹收款码，不影响任何功能 -->
-                            <Button Classes="BtnGhost" Height="34" Content="赞赏支持"
-                                    Command="{Binding OpenSupportCommand}" />
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -780,16 +770,22 @@
                                            TextTrimming="CharacterEllipsis" />
                                 <TextBlock Text="凭证仅保存在本机 · 不上传第三方" Classes="Hint Sub" Margin="0,2,0,0" />
                             </StackPanel>
-                            <!-- 已登录：一键退出；未登录：一键登录或扫码 -->
-                            <Button Grid.Column="2" Classes="BtnGhost" Content="退出登录" VerticalAlignment="Center"
-                                    Command="{Binding LogoutCommand}"
-                                    IsVisible="{Binding IsLoggedIn}" />
-                            <Button Grid.Column="2" Classes="BtnGhost" Content="一键登录" VerticalAlignment="Center"
-                                    Command="{Binding QuickLoginCommand}"
-                                    IsVisible="{Binding ShowQuickLoginAction}" />
-                            <Button Grid.Column="2" Classes="BtnGhost" Content="扫码登录" VerticalAlignment="Center"
-                                    Command="{Binding QrLoginCommand}"
-                                    IsVisible="{Binding ShowQrLoginAction}" />
+                            <!-- 已登录：一键退出；未登录：一键登录或扫码；另有彻底退出（清除本机凭据） -->
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Button Classes="BtnGhost" Content="退出登录"
+                                        Command="{Binding LogoutCommand}"
+                                        IsVisible="{Binding IsLoggedIn}" />
+                                <Button Classes="BtnGhost" Content="一键登录"
+                                        Command="{Binding QuickLoginCommand}"
+                                        IsVisible="{Binding ShowQuickLoginAction}" />
+                                <Button Classes="BtnGhost" Content="扫码登录"
+                                        Command="{Binding QrLoginCommand}"
+                                        IsVisible="{Binding ShowQrLoginAction}" />
+                                <Button Classes="BtnDanger" Content="{Binding ForgetLoginButtonText}"
+                                        Command="{Binding ForgetLoginCommand}"
+                                        IsVisible="{Binding ShowForgetLoginData}"
+                                        ToolTip.Tip="删除本机 auth.json、passToken 与小爱令牌，之后必须重新扫码登录" />
+                            </StackPanel>
                         </Grid>
                     </StackPanel>
                 </Border>

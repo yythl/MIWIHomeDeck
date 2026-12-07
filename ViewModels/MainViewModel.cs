@@ -37,6 +37,9 @@ public partial class MainViewModel : ObservableObject
     private MijiaClient? _client;
     private List<MijiaDevice> _allDevices = new();
 
+    /// <summary>分栏用的详情影子视图模型指向的主实例：日志、轮询回填标记都交给主实例处理。</summary>
+    private MainViewModel? _logOwner;
+
     /// <summary>实际上屏的设备清单：并进灯组的单灯、并回父卡的多键子设备、被设置隐藏的开关都不在这里。
     /// 控制 / 场景 / 快捷键仍走 <see cref="_allDevices"/>，这里只决定列表与统计看得到什么。</summary>
     private List<MijiaDevice> _visibleDevices = new();
@@ -1257,12 +1260,14 @@ public partial class MainViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(ShowQuickLoginAction));
         OnPropertyChanged(nameof(ShowQrLoginAction));
+        OnPropertyChanged(nameof(ShowForgetLoginData));
     }
 
     partial void OnCanQuickLoginChanged(bool value)
     {
         OnPropertyChanged(nameof(ShowQuickLoginAction));
         OnPropertyChanged(nameof(ShowQrLoginAction));
+        OnPropertyChanged(nameof(ShowForgetLoginData));
     }
 
     partial void OnIsLoadingChanged(bool value)
@@ -1989,8 +1994,11 @@ public partial class MainViewModel : ObservableObject
                 // 还是慢拍（每 4 拍补读一次）回来的值，都记进 AirReadings 供首页小卡使用
                 if (ApplyAirReadings(d, map)) airTouched = true;
 
-                // 抽屉顶部读数卡
+                // 抽屉顶部读数卡：单页抽屉与分栏里的各页影子都要跟着刷新
                 if (ReferenceEquals(d, DrawerDevice)) UpdateDrawerMetricTiles(d, map);
+                foreach (var tab in DrawerTabs)
+                    if (tab.Detail is MainViewModel shadow && ReferenceEquals(shadow.DrawerDevice, d))
+                        shadow.UpdateDrawerMetricTiles(d, map);
 
                 // 浴霸常用功能状态（模式枚举 / bool）回填，顶部按钮与列表页同步
                 if (d.IsBathHeater) d.ApplyBathStates(map);
@@ -2019,6 +2027,9 @@ public partial class MainViewModel : ObservableObject
                     }
                 }
                 if (ReferenceEquals(d, DrawerDevice)) ApplySpecValues(d, map);
+                foreach (var tab in DrawerTabs)
+                    if (tab.Detail is MainViewModel shadow && ReferenceEquals(shadow.DrawerDevice, d))
+                        shadow.ApplySpecValues(d, map);
                 touched |= changed;
             }
 
@@ -2767,6 +2778,13 @@ public partial class MainViewModel : ObservableObject
             RenderSceneLists(scenes);
 
             UpdateDrawerScenes();
+            // 分栏里的影子各有一份「智能场景」列表：场景刷新后同步换掉，别让各栏停在旧数据
+            foreach (var tab in DrawerTabs)
+                if (tab.Detail is MainViewModel shadow)
+                {
+                    shadow._scenes = scenes;
+                    shadow.UpdateDrawerScenes();
+                }
             RaiseSceneCounters();
             // 场景列表刚换过：展示集合同步套一次当前关键词
             ApplySceneFilter();
@@ -4176,20 +4194,15 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void OpenSettings() => IsSettingsOpen = true;
 
-    /// <summary>关于页「赞赏支持」：只打开收款码弹窗，不发任何网络请求。</summary>
-    [RelayCommand]
-    private void OpenSupport() => IsSupportOpen = true;
-
-    [RelayCommand]
-    private void CloseSupport() => IsSupportOpen = false;
-
     [RelayCommand]
     private void OpenLog() => IsLogOpen = true;
 
     [RelayCommand]
     private void CloseOverlays()
     {
-        // 抽屉收起时把页签一起清掉，下次打开从单页开始
+        // 抽屉收起时把页签一起清掉，下次打开从单页开始；分栏影子也要停画面、退订设备
+        foreach (var tab in DrawerTabs) ReleaseTabDetail(tab);
+        IsSplitDrawer = false;
         DrawerTabs.Clear();
         HasDrawerTabs = false;
         // 详情是从「全屋灯光」这类清单里点开的：关详情只退回到清单那层，清单还要留在原位
@@ -4213,8 +4226,8 @@ public partial class MainViewModel : ObservableObject
         _drawerFromStatList = false;
         IsDrawerInfoPopupOpen = false;
         IsLoginOpen = false;
-        IsSupportOpen = false;
         IsSettingsOpen = false;
+        ForgetLoginArmed = false;
         IsEnvDetailOpen = false;
         IsTrendCardEditOpen = false;
         IsStatListOpen = false;
@@ -4553,6 +4566,40 @@ public partial class MainViewModel : ObservableObject
     /// <summary>第三级标题：事件是「可选的筛选」，属性是「必选的取值」。</summary>
     [ObservableProperty] private string _triggerArgSectionTitle = "④ 筛选（可不选＝任意）";
 
+    /// <summary>当前条件是不是数值阈值（温度 / 功率 / 剩余时间…），是则用数值输入而不是取值片。</summary>
+    [ObservableProperty] private bool _hasNumericTrigger;
+    [ObservableProperty] private bool _isNumericRangeMode;
+    [ObservableProperty] private object? _selectedNumericTriggerModeValue;
+    [ObservableProperty] private string _numericTriggerValueText = "";
+    [ObservableProperty] private string _numericTriggerValue2Text = "";
+    [ObservableProperty] private string _numericTriggerUnit = "";
+    [ObservableProperty] private string _numericTriggerRangeHint = "";
+
+    public ObservableCollection<OptionItem> NumericTriggerModeOptions { get; } = new();
+
+    private SpecPropertyDef? _numericTriggerProp;
+
+    partial void OnSelectedNumericTriggerModeValueChanged(object? value)
+    {
+        if (_fillingTrigger) return;
+        IsNumericRangeMode = NumericMode == "between";
+        UpdateTriggerPreview();
+    }
+
+    partial void OnNumericTriggerValueTextChanged(string value)
+    {
+        if (_fillingTrigger) return;
+        UpdateTriggerPreview();
+    }
+
+    partial void OnNumericTriggerValue2TextChanged(string value)
+    {
+        if (_fillingTrigger) return;
+        UpdateTriggerPreview();
+    }
+
+    private string NumericMode => SelectedNumericTriggerModeValue?.ToString() ?? "gt";
+
     [ObservableProperty] private string _triggerPreview = "";
 
     /// <summary>正在编辑第几条（-1 = 新增）。</summary>
@@ -4768,6 +4815,8 @@ public partial class MainViewModel : ObservableObject
         TriggerConditionOptions.Clear();
         TriggerArgGroups.Clear();
         HasTriggerArgs = false;
+        HasNumericTrigger = false;
+        _numericTriggerProp = null;
 
         if (_triggerDevice == null) return;
 
@@ -4811,6 +4860,8 @@ public partial class MainViewModel : ObservableObject
     {
         TriggerArgGroups.Clear();
         HasTriggerArgs = false;
+        HasNumericTrigger = false;
+        _numericTriggerProp = null;
         TriggerPreview = "";
 
         var option = _triggerOptions.FirstOrDefault(o => o.Key == key);
@@ -4824,9 +4875,17 @@ public partial class MainViewModel : ObservableObject
         foreach (var arg in option.Args)
             TriggerArgGroups.Add(TriggerArgGroup.Create(arg, ReadArgValue(existing, option, arg.Piid)));
 
-        // 属性：只有一个取值组，而且必须选，直接展开
+        // 属性：数值走「高于 / 低于 / 处于 / 等于」，其余仍是取值片
         if (option.Axis == TriggerAxis.Property && option.Prop is { } p)
         {
+            if (SceneTriggerCatalog.IsNumericThreshold(p))
+            {
+                SetupNumericTrigger(p, existing);
+                HasTriggerArgs = true;
+                UpdateTriggerPreview();
+                return;
+            }
+
             var spec = p.IsBool
                 ? new TriggerArgSpec { Piid = p.Piid, Name = $"{p.Desc}为", IsBool = true }
                 : new TriggerArgSpec { Piid = p.Piid, Name = $"{p.Desc}为", Options = p.Options };
@@ -4838,6 +4897,67 @@ public partial class MainViewModel : ObservableObject
         HasTriggerArgs = TriggerArgGroups.Count > 0;
         UpdateTriggerPreview();
     }
+
+    /// <summary>回填数值阈值：已有区间按是否贴住量程上下限还原「高于 / 低于 / 处于」，纯数值还原为「等于」。</summary>
+    private void SetupNumericTrigger(SpecPropertyDef p, JsonObject? existing)
+    {
+        if (NumericTriggerModeOptions.Count == 0)
+        {
+            NumericTriggerModeOptions.Add(new OptionItem { Label = "高于", Value = "gt" });
+            NumericTriggerModeOptions.Add(new OptionItem { Label = "低于", Value = "lt" });
+            NumericTriggerModeOptions.Add(new OptionItem { Label = "处于", Value = "between" });
+            NumericTriggerModeOptions.Add(new OptionItem { Label = "等于", Value = "eq" });
+        }
+
+        _numericTriggerProp = p;
+        HasNumericTrigger = true;
+        NumericTriggerUnit = p.Unit;
+
+        var scale = p.ValueScale == 0 ? 1 : p.ValueScale;
+        var dMin = p.Min * scale;
+        var dMax = p.Max * scale;
+        NumericTriggerRangeHint = $"范围 {FmtNum(dMin)} ~ {FmtNum(dMax)}{(string.IsNullOrEmpty(p.Unit) ? "" : " " + p.Unit)}";
+
+        var mode = "gt";
+        var v1 = (dMin + dMax) / 2;
+        var v2 = dMax;
+
+        var vj = existing?["value_json"];
+        if (vj is JsonObject range && TryNum(range["min"], out var rawMin) && TryNum(range["max"], out var rawMax))
+        {
+            var lo = rawMin * scale;
+            var hi = rawMax * scale;
+            var atTop = Math.Abs(hi - dMax) < 1e-9;
+            var atBottom = Math.Abs(lo - dMin) < 1e-9;
+            if (atTop && !atBottom) { mode = "gt"; v1 = lo; }
+            else if (atBottom && !atTop) { mode = "lt"; v1 = hi; }
+            else { mode = "between"; v1 = lo; v2 = hi; }
+        }
+        else if (TryNum(vj, out var eq))
+        {
+            mode = "eq";
+            v1 = eq * scale;
+        }
+
+        _fillingTrigger = true;
+        SelectedNumericTriggerModeValue = NumericTriggerModeOptions.FirstOrDefault(o => Equals(o.Value, mode))?.Value;
+        IsNumericRangeMode = mode == "between";
+        NumericTriggerValueText = FmtNum(v1);
+        NumericTriggerValue2Text = FmtNum(v2);
+        _fillingTrigger = false;
+    }
+
+    private static bool TryNum(JsonNode? node, out double value)
+    {
+        value = 0;
+        if (node is not JsonValue v) return false;
+        if (v.TryGetValue<double>(out value)) return true;
+        if (v.TryGetValue<int>(out var i)) { value = i; return true; }
+        if (v.TryGetValue<long>(out var l)) { value = l; return true; }
+        return false;
+    }
+
+    private static string FmtNum(double v) => v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
 
     private static object? ReadPropValue(JsonObject? existing, SpecPropertyDef p)
     {
@@ -4886,6 +5006,20 @@ public partial class MainViewModel : ObservableObject
             var tail = filters.Count == 0 ? "任意上报" : string.Join(" · ", filters);
             TriggerPreview = $"当「{_triggerDevice.Name}」上报 {option.Title}（{tail}）时触发";
         }
+        else if (HasNumericTrigger && _numericTriggerProp is { } np)
+        {
+            var unit = string.IsNullOrEmpty(np.Unit) ? "" : np.Unit;
+            var text = NumericMode switch
+            {
+                "lt" => $"低于 {NumericTriggerValueText}{unit}",
+                "between" => $"处于 {NumericTriggerValueText}~{NumericTriggerValue2Text}{unit}",
+                "eq" => $"等于 {NumericTriggerValueText}{unit}",
+                _ => $"高于 {NumericTriggerValueText}{unit}"
+            };
+            TriggerPreview = _conditionEditing
+                ? $"如果「{_triggerDevice.Name}」的 {np.Desc} {text}（触发时判断一次）"
+                : $"当「{_triggerDevice.Name}」的 {np.Desc} {text} 时触发";
+        }
         else
         {
             var p = option.Prop!;
@@ -4903,6 +5037,8 @@ public partial class MainViewModel : ObservableObject
         _editingTriggerIndex = -1;
         TriggerArgGroups.Clear();
         HasTriggerArgs = false;
+        HasNumericTrigger = false;
+        _numericTriggerProp = null;
         _fillingTrigger = true;
         SelectedTriggerKindValue = "device";
         _fillingTrigger = false;
@@ -4936,8 +5072,17 @@ public partial class MainViewModel : ObservableObject
             var option = _triggerOptions.FirstOrDefault(o => o.Key == key);
             if (option == null) { Log("请先选择触发条件"); return; }
 
-            node = SceneTriggerCatalog.BuildNode(
-                _triggerDevice, option, TriggerArgGroups.ToList(), order);
+            if (HasNumericTrigger && _numericTriggerProp != null)
+            {
+                if (!TryParseNumericTrigger(out var raw1, out var raw2)) return;
+                node = SceneTriggerCatalog.BuildNumericNode(
+                    _triggerDevice, option, NumericMode, raw1, raw2, order);
+            }
+            else
+            {
+                node = SceneTriggerCatalog.BuildNode(
+                    _triggerDevice, option, TriggerArgGroups.ToList(), order);
+            }
         }
 
         if (_editingTriggerIndex >= 0 && _editingTriggerIndex < arr.Count)
@@ -4958,6 +5103,56 @@ public partial class MainViewModel : ObservableObject
         {
             await RefreshTriggerRowsAsync();
         }
+    }
+
+    /// <summary>校验并换算数值输入：界面是展示值，云端要原始值（除以 ValueScale）。</summary>
+    private bool TryParseNumericTrigger(out double raw1, out double raw2)
+    {
+        raw1 = raw2 = 0;
+        var p = _numericTriggerProp;
+        if (p == null) return false;
+        var scale = p.ValueScale == 0 ? 1 : p.ValueScale;
+
+        if (!TryParseNumText(NumericTriggerValueText, out var v1))
+        {
+            Log("请输入有效的数值");
+            return false;
+        }
+        raw1 = RoundToStep(v1 / scale, p);
+
+        if (NumericMode == "between")
+        {
+            if (!TryParseNumText(NumericTriggerValue2Text, out var v2))
+            {
+                Log("请输入有效的上限数值");
+                return false;
+            }
+            raw2 = RoundToStep(v2 / scale, p);
+        }
+        else raw2 = raw1;
+
+        var lo = Math.Min(raw1, raw2);
+        var hi = Math.Max(raw1, raw2);
+        var eps = Math.Max(1e-9, Math.Abs(p.Max - p.Min) * 1e-9);
+        if (lo < p.Min - eps || hi > p.Max + eps)
+        {
+            Log($"数值需在 {FmtNum(p.Min * scale)} ~ {FmtNum(p.Max * scale)}{(string.IsNullOrEmpty(p.Unit) ? "" : " " + p.Unit)} 之间");
+            return false;
+        }
+        return true;
+    }
+
+    private static bool TryParseNumText(string text, out double value)
+    {
+        text = (text ?? "").Trim();
+        return double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out value)
+               || double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
+    }
+
+    private static double RoundToStep(double raw, SpecPropertyDef p)
+    {
+        if (p.Step <= 0) return raw;
+        return Math.Round(raw / p.Step) * p.Step;
     }
 
     /// <summary>条件模式下的数组；没有条件节点时按需建出 {express, conditions}。</summary>
@@ -6516,19 +6711,13 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>关于页版本号：取程序集版本，随 package.cmd -Bump 变化，避免手写常亮。</summary>
     public string AppVersionText { get; } =
-        $"版本 {typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "1.0.0"} · by Feiyu";
+        $"版本 {typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "1.0.0"} · by YYTHL";
 
     /// <summary>关于页「开源仓库」链接：两个平台都指向本仓库
     /// （GPL-3.0 第 6 节要求能拿到与二进制对应的完整源码，macOS 移植分支也在本仓库）。</summary>
     public string RepoUrl { get; } = "https://github.com/yythl/MIWIHomeDeck";
 
-    /// <summary>关于页「作者网站」链接。</summary>
-    public string AuthorUrl { get; } = "https://feiyux.cn/";
-
-    /// <summary>关于页「哔哩哔哩」链接：作者 B 站主页。</summary>
-    public string BilibiliUrl { get; } = "https://space.bilibili.com/3546951903611444";
-
-    /// <summary>用系统默认浏览器打开外链（官网 / 开源仓库等）。</summary>
+    /// <summary>用系统默认浏览器打开外链（开源仓库等）。</summary>
     [RelayCommand]
     private void OpenUrl(string? url) => OpenExternal(url);
 
@@ -6792,6 +6981,12 @@ public partial class MainViewModel : ObservableObject
     /// <summary>应用内日志面板（弹窗宿主 catch 到的异常也从这里冒出来）。</summary>
     public void Log(string msg)
     {
+        // 分栏影子不单独维护日志面板，统一写回主实例
+        if (_logOwner is { } owner)
+        {
+            owner.Log(msg);
+            return;
+        }
         var next = $"[{DateTime.Now:HH:mm:ss}] {msg}\n" + LogText;
         if (next.Length > 8000)
         {

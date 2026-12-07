@@ -44,6 +44,11 @@
                     HorizontalAlignment="Stretch" Command="{Binding QrLoginCommand}"
                     IsVisible="{Binding CanQuickLogin}" />
             <TextBlock Classes="Hint" Text="凭证仅保存在本机" HorizontalAlignment="Center" Margin="0,10,0,0" />
+            <!-- 扫码安全提示：二维码可能是他人转发，扫码等于把登录态交给对方 -->
+            <TextBlock Classes="Hint" Margin="0,12,0,0" FontSize="12"
+                       Foreground="{DynamicResource AmberTextBrush}"
+                       TextWrapping="Wrap" TextAlignment="Center"
+                       Text="二维码若由他人截图、拍照转发给你，请勿扫码登录。需要工程师协助时，请在米家 App → 我的 → 家庭成员 → 邀请家人，将其邀请为管理员，由工程师用自己的米家 App 扫码登录；交付完成后请及时将其移出家庭。" />
         </StackPanel>
     </ctl:DialogPopup>
 </UserControl>

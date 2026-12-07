@@ -63,6 +63,9 @@ public class MijiaAuth
 
     private static readonly string AuthPath = Path.Combine(AppPaths.Dir, "auth.json");
 
+    /// <summary>与 auth.json 配对的凭据代次：彻底退出时轮换，用来拒绝被放回来的旧 auth.json。</summary>
+    private static readonly string GenerationPath = Path.Combine(AppPaths.Dir, "auth.generation");
+
     public static MijiaAuth LoadOrEmpty()
     {
         var a = new MijiaAuth();
@@ -98,9 +101,30 @@ public class MijiaAuth
                 legacyPlaintext = true;
             }
 
-            // 旧版本明文 auth.json：读入后立即改写为本机加密（DPAPI / AES-GCM），完成一次性迁移
-            if (legacyPlaintext
-                && (!string.IsNullOrEmpty(a.Auth.ServiceToken) || !string.IsNullOrEmpty(a.Auth.PassToken)))
+            // 代次校验：彻底退出后本机会轮换 auth.generation。
+            // 提前复制、事后放回来的旧 auth.json 代次对不上，按已清除处理并删掉；
+            // 代次文件丢失但凭据自称有代次，同样不认（宁可重新扫码，也不接受来源不明的凭据）。
+            var currentGen = ReadGeneration();
+            if (!string.IsNullOrEmpty(currentGen))
+            {
+                if (!string.Equals(a.Auth.Generation, currentGen, StringComparison.Ordinal))
+                {
+                    DesktopLog.Write("[auth] 凭据代次不符，按已清除处理");
+                    try { File.Delete(AuthPath); } catch { }
+                    return new MijiaAuth();
+                }
+            }
+            else if (!string.IsNullOrEmpty(a.Auth.Generation))
+            {
+                DesktopLog.Write("[auth] 本机缺少凭据代次，按已清除处理");
+                try { File.Delete(AuthPath); } catch { }
+                return new MijiaAuth();
+            }
+
+            // 旧版本明文 auth.json 或未记录代次的文件：读入后立即回写，
+            // 补上代次并完成一次性加密迁移
+            if (HasStoredCredential(a.Auth)
+                && (legacyPlaintext || string.IsNullOrEmpty(a.Auth.Generation)))
                 a.Save();
         }
         catch { }
@@ -130,10 +154,61 @@ public class MijiaAuth
         ResetHttp();
     }
 
+    /// <summary>
+    /// 彻底退出：清空全部登录凭证并删除 auth.json，同时轮换本机凭据代次。
+    /// 与 <see cref="Logout"/> 的区别是不保留 passToken；即使有人事先复制了 auth.json、
+    /// 事后又放回来，也会因代次不符被拒绝加载。
+    /// <para>注意：这只是本机防线。要让已泄露的 passToken 真正失效，仍需修改小米账号密码。</para>
+    /// </summary>
+    public void Forget()
+    {
+        Auth = new AuthData();
+        try { File.Delete(AuthPath); } catch { }
+        try
+        {
+            Directory.CreateDirectory(AppPaths.Dir);
+            File.WriteAllText(GenerationPath, Guid.NewGuid().ToString("N"));
+        }
+        catch (Exception ex)
+        {
+            DesktopLog.Write($"[auth] 轮换凭据代次失败：{ex.Message}");
+        }
+        ResetHttp();
+    }
+
+    /// <summary>读取本机当前凭据代次；文件不存在返回空字符串（旧版本迁移期）。</summary>
+    private static string ReadGeneration()
+    {
+        try
+        {
+            return File.Exists(GenerationPath) ? File.ReadAllText(GenerationPath).Trim() : "";
+        }
+        catch { return ""; }
+    }
+
+    /// <summary>确保代次存在并返回；首次使用时生成。</summary>
+    private static string EnsureGeneration()
+    {
+        var gen = ReadGeneration();
+        if (!string.IsNullOrEmpty(gen)) return gen;
+        gen = Guid.NewGuid().ToString("N");
+        try
+        {
+            Directory.CreateDirectory(AppPaths.Dir);
+            File.WriteAllText(GenerationPath, gen);
+        }
+        catch { }
+        return gen;
+    }
+
+    private static bool HasStoredCredential(AuthData auth) =>
+        !string.IsNullOrEmpty(auth.ServiceToken) || !string.IsNullOrEmpty(auth.PassToken);
+
     public void Save()
     {
         var dir = Path.GetDirectoryName(AuthPath)!;
         Directory.CreateDirectory(dir);
+        Auth.Generation = EnsureGeneration();
         var json = JsonSerializer.Serialize(Auth, new JsonSerializerOptions { WriteIndented = true });
 
         // 本机加密落盘（仅当前系统用户 / 当前这台机器可解）。

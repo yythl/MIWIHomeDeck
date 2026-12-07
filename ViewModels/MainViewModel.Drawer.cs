@@ -73,12 +73,74 @@ public partial class MainViewModel : ObservableObject
     /// <summary>只有一页时把页签条收起来，保持原来的干净布局。</summary>
     [ObservableProperty] private bool _hasDrawerTabs;
 
+    /// <summary>分栏全屏：每页一列完整详情并排显示，方便多台设备同时调试。</summary>
+    [ObservableProperty] private bool _isSplitDrawer;
+
+    [RelayCommand]
+    private void ToggleDrawerSplit()
+    {
+        if (!IsSplitDrawer && DrawerTabs.Count < 2) return;
+        if (!IsSplitDrawer)
+        {
+            // 先把每页的影子建好再切布局，分栏一出现就是完整详情，不闪一帧空列
+            EnterSplitDrawer();
+            IsSplitDrawer = true;
+        }
+        else
+        {
+            IsSplitDrawer = false;
+            ExitSplitDrawer();
+        }
+    }
+
+    /// <summary>进入分栏：主实例不再挂设备详情（避免和影子的目标温度回调抢同一个槽），
+    /// 每页各起一份只共享数据与服务的影子视图模型。</summary>
+    private void EnterSplitDrawer()
+    {
+        if (IsCameraLive) StopCameraLiveCore("已切到分栏全屏");
+        DetachDrawerDetail();
+        foreach (var tab in DrawerTabs) EnsureTabDetail(tab);
+    }
+
+    /// <summary>退出分栏：收掉所有影子，回到当前页的单设备详情。</summary>
+    private void ExitSplitDrawer()
+    {
+        foreach (var tab in DrawerTabs) ReleaseTabDetail(tab);
+        var active = DrawerTabs.FirstOrDefault(t => t.IsActive) ?? DrawerTabs.FirstOrDefault();
+        if (active != null && IsDrawerOpen) ShowDrawerDevice(active.Device);
+    }
+
+    /// <summary>保证这一页有独立的详情视图模型；重复调用不会重建。</summary>
+    private void EnsureTabDetail(DrawerTabVm tab)
+    {
+        if (tab.Detail is MainViewModel) return;
+        tab.Detail = new MainViewModel(this, tab.Device);
+    }
+
+    /// <summary>收掉一页的详情视图模型：停画面、退订设备属性变化。</summary>
+    private static void ReleaseTabDetail(DrawerTabVm tab)
+    {
+        if (tab.Detail is MainViewModel vm) vm.ReleaseShadow();
+        tab.Detail = null;
+    }
+
     [RelayCommand]
     private void ActivateDrawerTab(DrawerTabVm? tab)
     {
         if (tab == null) return;
         foreach (var t in DrawerTabs) t.IsActive = ReferenceEquals(t, tab);
         HasDrawerTabs = DrawerTabs.Count > 1;
+
+        // 分栏：主实例保持不挂详情，只保证这一栏有影子；画面同一时间只留一栏
+        if (IsSplitDrawer)
+        {
+            EnsureTabDetail(tab);
+            foreach (var t in DrawerTabs)
+                if (!ReferenceEquals(t, tab) && t.Detail is MainViewModel other && other.IsCameraLive)
+                    other.StopCameraLiveCore("切换到另一栏，已停止内置画面");
+            return;
+        }
+
         // 已经停在这一页就不用再把整块详情重建一遍
         if (ReferenceEquals(DrawerDevice, tab.Device) && IsDrawerOpen) return;
         ShowDrawerDevice(tab.Device);
@@ -91,6 +153,7 @@ public partial class MainViewModel : ObservableObject
         var index = DrawerTabs.IndexOf(tab);
         if (index < 0) return;
 
+        if (IsSplitDrawer) ReleaseTabDetail(tab);
         DrawerTabs.RemoveAt(index);
         HasDrawerTabs = DrawerTabs.Count > 1;
 
@@ -101,10 +164,55 @@ public partial class MainViewModel : ObservableObject
             return;
         }
 
+        // 分栏只剩一页就没必要再分栏，回到单设备详情
+        if (IsSplitDrawer && DrawerTabs.Count < 2)
+        {
+            IsSplitDrawer = false;
+            foreach (var t in DrawerTabs) t.IsActive = true;
+            ReleaseTabDetail(DrawerTabs[0]);
+            ShowDrawerDevice(DrawerTabs[0].Device);
+            return;
+        }
+
         // 关掉的是当前页：切到隔壁那页，不把其它页一起收走
         if (tab.IsActive)
             ActivateDrawerTab(DrawerTabs[Math.Min(index, DrawerTabs.Count - 1)]);
     }
+
+    /// <summary>
+    /// 分栏全屏用的影子视图模型：只共享主实例的客户端、设备清单与场景数据，
+    /// 不启动轮询 / 快捷键 / 更新检查等全局设施；每页各自维护一份完整详情状态。
+    /// </summary>
+    internal MainViewModel(MainViewModel owner, MijiaDevice device)
+    {
+        _logOwner = owner;
+        _auth = owner._auth;
+        _client = owner._client;
+        _allDevices = owner._allDevices;
+        _cardDevices = owner._cardDevices;
+        _scenes = owner._scenes;
+        _sceneIndex = owner._sceneIndex;
+        _selectedHome = owner._selectedHome;
+        _isLoggedIn = owner._isLoggedIn;
+        _cloudEnergy = owner._cloudEnergy;
+        _envHistory = owner._envHistory;
+        NotifyUser = owner.NotifyUser;
+        DesktopAppearance.Log = Log;
+        Accent.Log = Log;
+        Ptz.Log = Log;
+        ShowDrawerDevice(device);
+    }
+
+    /// <summary>收掉影子：停内置画面并退订设备属性变化，避免关页后继续占着回调。</summary>
+    internal void ReleaseShadow()
+    {
+        if (IsCameraLive) StopCameraLiveCore("分栏已收起");
+        DetachDrawerDetail();
+    }
+
+    /// <summary>轮询回填标记：自己正在回填，或主实例正在回填（影子只跟着主实例的节拍）。</summary>
+    private bool OwnerApplyingStates =>
+        _applyingStates || (_logOwner is { } owner && owner._applyingStates);
 
     /// <summary>顶部「快捷操作」按钮格的列数：最多三列，2 / 4 枚按两列铺，避免末尾孤零零一枚。</summary>
     [ObservableProperty] private int _drawerSpecActionColumns = 3;
@@ -1287,15 +1395,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>抽屉关闭时释放面板 VM 与拖拽/确认定时器，避免后台轮询继续写隐藏控件。</summary>
     private void ClearSpecPanel()
     {
-        // 取消对详情设备的 PropertyChanged 订阅，避免抽屉反复打开/关闭时累积事件处理器
-        if (_detailDevice is { } detailDev && _detailHandler is { } handler)
-        {
-            detailDev.PropertyChanged -= handler;
-            detailDev.AcTargetTempSink = null;
-            detailDev.BathTargetTempSink = null;
-            _detailDevice = null;
-            _detailHandler = null;
-        }
+        DetachDrawerDetail();
         foreach (var timer in _specCommitTimers.Values) timer.Dispose();
         _specCommitTimers.Clear();
         _fanCommitTimer?.Dispose();
@@ -1690,18 +1790,26 @@ public partial class MainViewModel : ObservableObject
         await ToggleDeviceAsync(device);
     }
 
+    /// <summary>退订详情设备并清空目标温度回调槽：抽屉关闭、进分栏、影子销毁都走这里。</summary>
+    private void DetachDrawerDetail()
+    {
+        if (_detailDevice is { } detailDev && _detailHandler is { } handler)
+        {
+            detailDev.PropertyChanged -= handler;
+            detailDev.AcTargetTempSink = null;
+            detailDev.BathTargetTempSink = null;
+            _detailDevice = null;
+            _detailHandler = null;
+        }
+    }
+
     /// <summary>
     /// 抽屉打开时订阅当前设备的亮度/色温变化（滑动防抖后提交），并异步回填设备可控属性。
     /// 用同一实例反复打开也会重新订阅，避免 ObservableProperty 相同值不触发而漏刷新。
     /// </summary>
     private void AttachDrawerDetail(MijiaDevice device)
     {
-        if (_detailDevice != null && _detailHandler != null)
-        {
-            _detailDevice.PropertyChanged -= _detailHandler;
-            _detailDevice.AcTargetTempSink = null;
-            _detailDevice.BathTargetTempSink = null;
-        }
+        DetachDrawerDetail();
         _detailDevice = device;
         // 目标温度步进器写进来的绝对值交给这里校准并下发（设备自己不知道网络那层）
         device.AcTargetTempSink = temp => _ = ApplyAcTargetTempAsync(device, temp);
@@ -1727,7 +1835,8 @@ public partial class MainViewModel : ObservableObject
                 OnPropertyChanged(nameof(ShowPowerWarn));
                 OnPropertyChanged(nameof(PowerWarnText));
             }
-            if (_loadingDetail || _resyncingLight || _applyingStates) return;
+            // 分栏影子要跟主实例一起避开轮询回填：否则会把服务端回读当成用户滑动再下发一次
+            if (_loadingDetail || _resyncingLight || OwnerApplyingStates) return;
             if (e.PropertyName is nameof(MijiaDevice.Brightness) or nameof(MijiaDevice.ColorTemp))
                 ScheduleLightCommit(device, e.PropertyName);
             else if (e.PropertyName is nameof(MijiaDevice.SpeakerVolume))

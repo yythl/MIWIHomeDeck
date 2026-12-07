@@ -465,4 +465,8 @@ public partial class DrawerTabVm : ObservableObject
     public string Name => Device.Name;
 
     [ObservableProperty] private bool _isActive;
+
+    /// <summary>分栏全屏时这一页自己的详情视图模型（单页模式下为空，直接用主视图模型）。
+    /// 类型用 object 避免 Models 反向依赖 ViewModels。</summary>
+    [ObservableProperty] private object? _detail;
 }
