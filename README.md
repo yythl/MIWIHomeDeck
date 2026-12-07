@@ -2,7 +2,7 @@
 
 # MIWIHomeDeck
 
-![Uploading 9da55b7c-d50a-41e6-847f-edcce69065a1 (1).png…]()
+<img width="2734" height="2734" alt="MIWIHomeDeck logo" src="https://github.com/user-attachments/assets/efe1f4be-5813-4d38-8144-7524da28e925" />
 
 
 **在 MiHomeHub 基础上改进的米家桌面控制中心**
