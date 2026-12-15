@@ -106,6 +106,43 @@ public partial class MainViewModel : IDeviceCardHost
     [RelayCommand]
     private void ToggleHiddenSection() => HiddenSectionExpanded = !HiddenSectionExpanded;
 
+    /// <summary>只在场景 / 自动化健康检测里忽略这台设备的离线状态；找不到设备时仍判失效。</summary>
+    [RelayCommand]
+    private void ToggleOfflineWhitelist(MijiaDevice? device)
+    {
+        if (device == null || string.IsNullOrEmpty(device.Did)) return;
+        var whitelist = !_offlineWhitelistDids.Contains(device.Did);
+        if (whitelist) _offlineWhitelistDids.Add(device.Did);
+        else _offlineWhitelistDids.Remove(device.Did);
+        device.IsOfflineWhitelist = whitelist;
+        AppSettingsStore.SetOfflineWhitelistDids(_offlineWhitelistDids);
+        OfflineWhitelistSummary = _offlineWhitelistDids.Count == 0
+            ? "尚未添加设备"
+            : $"已加 {_offlineWhitelistDids.Count} 台";
+        RefreshSceneDeviceHealth();
+        Log(whitelist
+            ? $"已将「{device.CardName}」加入离线检测白名单"
+            : $"已将「{device.CardName}」移出离线检测白名单");
+    }
+
+    partial void OnOfflineWhitelistSearchChanged(string value) => RefreshOfflineWhitelistDevices();
+
+    private void RefreshOfflineWhitelistDevices()
+    {
+        var query = OfflineWhitelistSearch.Trim();
+        var items = OrderDevices(_allDevices.Where(d =>
+            query.Length == 0 ||
+            d.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+            d.RoomName.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+            d.Model.Contains(query, StringComparison.OrdinalIgnoreCase))).ToList();
+        OfflineWhitelistDevices.Clear();
+        foreach (var d in items) OfflineWhitelistDevices.Add(d);
+        HasOfflineWhitelistDevices = items.Count > 0;
+        OfflineWhitelistSummary = _offlineWhitelistDids.Count == 0
+            ? "尚未添加设备"
+            : $"已加 {_offlineWhitelistDids.Count} 台";
+    }
+
     /// <summary>供分区视图模型写操作日志用：Log 只在 MainViewModel 内部可见。</summary>
     public void AppendLog(string message) => Log(message);
 
@@ -207,6 +244,7 @@ public partial class MainViewModel : IDeviceCardHost
             OnPropertyChanged(nameof(DesktopCameraZone));
             DesktopAppearance.Reload();
             DesktopDataCards.Reload();
+            RefreshOfflineWhitelistDevices();
         }
     }
 

@@ -177,7 +177,7 @@ internal static class SceneDraftFactory
     }
 
     /// <summary>米家云端用的时区名：国内固定 Asia/Shanghai，其它地区退回本机时区 id。</summary>
-    private static string TimeZoneId()
+    internal static string TimeZoneId()
     {
         try
         {

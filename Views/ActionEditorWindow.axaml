@@ -4,7 +4,7 @@
         xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
         x:Class="MIWIHomeDeck.Views.ActionEditorWindow"
         x:DataType="vm:MainViewModel"
-        Title="添加动作"
+        Title="{Binding ActionEditorTitle}"
         SystemDecorations="None"
         CanResize="False"
         ShowInTaskbar="False"
@@ -20,8 +20,8 @@
 
     <ctl:DialogPopup x:Name="EditorPopup" CardWidth="500" CardMaxHeight="640"
                      CanDrag="False"
-                     Title="添加动作"
-                     Subtitle="选类型 → 按类型填写，添加后追加到执行顺序末尾"
+                     Title="{Binding ActionEditorTitle}"
+                     Subtitle="{Binding ActionEditorSubtitle}"
                      IsOpen="{Binding IsActionEditorOpen}"
                      CloseCommand="{Binding CancelAddActionCommand}">
 
@@ -34,7 +34,7 @@
                                Foreground="{DynamicResource Text3Brush}" />
                     <Button Grid.Column="1" Classes="BtnGhost" Content="取消" Margin="0,0,8,0"
                             Command="{Binding CancelAddActionCommand}" />
-                    <Button Grid.Column="2" Classes="BtnPrimary" Content="添加"
+                    <Button Grid.Column="2" Classes="BtnPrimary" Content="{Binding ActionConfirmButtonText}"
                             Command="{Binding ConfirmAddActionCommand}"
                             IsEnabled="{Binding HasActionDraft}" />
                 </Grid>
@@ -45,6 +45,7 @@
             <StackPanel Spacing="6">
                 <TextBlock Classes="SecLabel" Text="① 动作类型" />
                 <ctl:OptionPicker Classes="wide"
+                                  IsEnabled="{Binding !IsActionEditMode}"
                                   Options="{Binding ActionKindOptions}"
                                   SelectedValue="{Binding SelectedActionKindValue, Mode=TwoWay}" />
             </StackPanel>

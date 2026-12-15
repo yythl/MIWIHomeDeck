@@ -55,6 +55,25 @@
         <Style Selector="Border.TrigRow.editable:pointerover">
             <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
         </Style>
+        <!-- 节点内健康标记：只有对应条件 / 动作这一行亮红或亮黄 -->
+        <Style Selector="Border.NodeHealth">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="Padding" Value="5,1" />
+            <Setter Property="Margin" Value="0,1,0,0" />
+            <Setter Property="Background" Value="{DynamicResource AmberSoftBrush}" />
+        </Style>
+        <Style Selector="Border.NodeHealth.missing">
+            <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+        </Style>
+        <Style Selector="Border.NodeHealth TextBlock">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
+        </Style>
+        <Style Selector="Border.NodeHealth.missing TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+        </Style>
+
         <!-- 行首的「事件 / 状态 / 定时 / 手动」小胶囊 -->
         <Style Selector="Border.TrigKind">
             <Setter Property="Background" Value="{DynamicResource CardBrush}" />
@@ -99,13 +118,6 @@
                     <BrushTransition Property="Background" Duration="0:0:0.16" />
                 </Transitions>
             </Setter>
-        </Style>
-        <!-- 弱确认待删态：叉常驻红色 + 淡红底，明确"再点一次就没了" -->
-        <Style Selector="Button.TrigDel.confirm /template/ Border#Bd">
-            <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
-        </Style>
-        <Style Selector="Button.TrigDel.confirm">
-            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
         </Style>
 
         <!-- 执行顺序卡片的行首图标：有真机图直接摆图，没有就垫一枚淡底圆角方片画矢量图标。
@@ -283,6 +295,46 @@
                 </Grid>
             </Border>
 
+            <!-- ===== 生效时间：只有自动化才有；全天 或 每天固定时段（写回 timewindow） ===== -->
+            <StackPanel Spacing="12" IsVisible="{Binding IsAutomationEditor}">
+                <Border Classes="SecDivider" />
+                <StackPanel Spacing="9">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Path Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center"
+                              StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round"
+                              Stroke="{DynamicResource Accent2Brush}"
+                              Data="{StaticResource GeoClock}" />
+                        <TextBlock Grid.Column="1" Classes="SecLabel" Text="生效时间"
+                                   Margin="7,0,10,0" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8"
+                                    VerticalAlignment="Center">
+                            <TextBlock Text="全天" FontSize="11.5"
+                                       Foreground="{DynamicResource Text3Brush}"
+                                       VerticalAlignment="Center" />
+                            <ToggleButton Classes="Switch"
+                                          IsChecked="{Binding SceneEditAllDay, Mode=TwoWay}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto,*" IsVisible="{Binding !SceneEditAllDay}">
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="SecLabel" Text="开始" />
+                            <ctl:TimeWheelPicker SelectedTime="{Binding SceneEditTimeFrom, Mode=TwoWay}" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="至" FontSize="12"
+                                   VerticalAlignment="Bottom" Margin="12,0,12,9"
+                                   Foreground="{DynamicResource Text3Brush}" />
+                        <StackPanel Grid.Column="2" Spacing="6">
+                            <TextBlock Classes="SecLabel" Text="结束" />
+                            <ctl:TimeWheelPicker SelectedTime="{Binding SceneEditTimeTo, Mode=TwoWay}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="{Binding SceneEditTimeHint}" FontSize="11.5"
+                               Foreground="{DynamicResource Text3Brush}" TextWrapping="Wrap" />
+                </StackPanel>
+            </StackPanel>
+
             <!-- ===== 触发条件：只有自动化才有；点开是一个只读下拉，列出这条自动化的全部条件 ===== -->
             <StackPanel Spacing="12" IsVisible="{Binding IsAutomationEditor}">
                 <Border Classes="SecDivider" />
@@ -339,6 +391,11 @@
                                                            TextWrapping="Wrap" MaxLines="2"
                                                            TextTrimming="CharacterEllipsis"
                                                            Foreground="{DynamicResource Text3Brush}" />
+                                                <Border Classes="NodeHealth" Classes.missing="{Binding IsDeviceMissing}"
+                                                        IsVisible="{Binding HasDeviceHealthWarning}"
+                                                        ToolTip.Tip="{Binding DeviceHealthTip}">
+                                                    <TextBlock Text="{Binding DeviceHealthLabel}" />
+                                                </Border>
                                             </StackPanel>
                                             <Button Grid.Column="2" Classes="TrigDel" VerticalAlignment="Center"
                                                     Margin="8,0,0,0" IsVisible="{Binding Editable}"
@@ -426,6 +483,11 @@
                                                            TextWrapping="Wrap" MaxLines="2"
                                                            TextTrimming="CharacterEllipsis"
                                                            Foreground="{DynamicResource Text3Brush}" />
+                                                <Border Classes="NodeHealth" Classes.missing="{Binding IsDeviceMissing}"
+                                                        IsVisible="{Binding HasDeviceHealthWarning}"
+                                                        ToolTip.Tip="{Binding DeviceHealthTip}">
+                                                    <TextBlock Text="{Binding DeviceHealthLabel}" />
+                                                </Border>
                                             </StackPanel>
                                             <Button Grid.Column="2" Classes="TrigDel" VerticalAlignment="Center"
                                                     Margin="8,0,0,0" IsVisible="{Binding Editable}"
@@ -516,7 +578,6 @@
                         <DataTemplate x:DataType="m:SceneEditActionRow">
                             <Border Classes="EditRow" Classes.dragging="{Binding IsDragging}"
                                     Classes.delay="{Binding IsVirtual}"
-                                    Classes.pending="{Binding PendingRemove}"
                                     CornerRadius="12" Margin="0,0,0,8"
                                     DragDrop.AllowDrop="True"
                                     DragDrop.DragOver="OnRowDragOver"
@@ -575,12 +636,6 @@
                                     <Style Selector="Border.EditRow.delay Border.DelayBar">
                                         <Setter Property="IsVisible" Value="True" />
                                     </Style>
-                                    <!-- 弱确认待删态：整卡描红边，再点一次 × 才真删 -->
-                                    <Style Selector="Border.EditRow.pending">
-                                        <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
-                                        <Setter Property="BorderThickness" Value="1.5" />
-                                        <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
-                                    </Style>
                                 </Border.Styles>
 
                                 <Panel>
@@ -589,7 +644,7 @@
                                     <Border Classes="DelayBar" />
                                     <!-- 内距放在内容 Grid 上：Panel 才能占满整张卡的物理边界，
                                          贴 Top / Bottom 的插入线才不会落进文字区 -->
-                                    <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="4,10,12,10">
+                                    <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" Margin="4,10,12,10">
                                     <!-- 拖拽手柄：2×3 点阵，所有卡片都能拖，延时卡也是独立一步 -->
                                     <Border Width="18" Background="Transparent" Cursor="SizeAll"
                                             VerticalAlignment="Center"
@@ -657,6 +712,11 @@
                                                 <TextBlock Text="{Binding Caption}" FontSize="11.5"
                                                            TextWrapping="Wrap"
                                                            Foreground="{DynamicResource Text3Brush}" />
+                                                <Border Classes="NodeHealth" Classes.missing="{Binding IsDeviceMissing}"
+                                                        IsVisible="{Binding HasDeviceHealthWarning}"
+                                                        ToolTip.Tip="{Binding DeviceHealthTip}">
+                                                    <TextBlock Text="{Binding DeviceHealthLabel}" />
+                                                </Border>
                                             </StackPanel>
 
                                             <!-- 延时秒数：胶囊步进器（−  180秒  +），与属性数值同一个控件 -->
@@ -749,12 +809,22 @@
                                         </StackPanel>
                                     </StackPanel>
 
-                                    <!-- 行尾删除：弱确认（第一次点标红、再点一次真删） -->
+                                    <!-- 编辑 / 删除：只改本地草稿，点保存后才上传米家 -->
                                     <Button Grid.Column="3" Classes="TrigDel"
-                                            Classes.confirm="{Binding PendingRemove}"
+                                            VerticalAlignment="Center" Margin="6,0,0,0"
+                                            IsVisible="{Binding CanEditAction}"
+                                            ToolTip.Tip="修改设备、属性和值"
+                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).EditSceneActionCommand}"
+                                            CommandParameter="{Binding}">
+                                        <Path Width="10" Height="10" Stretch="Uniform"
+                                              Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.6"
+                                              StrokeLineCap="Round"
+                                              Data="{StaticResource GeoPencil}" />
+                                    </Button>
+                                    <Button Grid.Column="4" Classes="TrigDel"
                                             VerticalAlignment="Center"
                                             Margin="6,0,0,0"
-                                            ToolTip.Tip="第一次点标红确认，再点一次移除（点保存后生效）"
+                                            ToolTip.Tip="移除这条动作（点保存后生效）"
                                             Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).RemoveSceneActionCommand}"
                                             CommandParameter="{Binding}">
                                         <Path Width="9" Height="9" Stretch="Uniform"
@@ -811,7 +881,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="m:SceneEditActionRow">
                                 <Border Classes="TrigRow">
-                                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,10">
+                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="12,10">
                                         <Border Width="30" Height="30" CornerRadius="9"
                                                 VerticalAlignment="Center" Margin="0,0,10,0"
                                                 Background="{DynamicResource Surface4Brush}"
@@ -857,6 +927,11 @@
                                                     <TextBlock Text="{Binding Caption}" FontSize="11.5"
                                                                TextWrapping="Wrap"
                                                                Foreground="{DynamicResource Text3Brush}" />
+                                                    <Border Classes="NodeHealth" Classes.missing="{Binding IsDeviceMissing}"
+                                                            IsVisible="{Binding HasDeviceHealthWarning}"
+                                                            ToolTip.Tip="{Binding DeviceHealthTip}">
+                                                        <TextBlock Text="{Binding DeviceHealthLabel}" />
+                                                    </Border>
                                                 </StackPanel>
 
                                                 <!-- 延时秒数 -->
@@ -947,6 +1022,16 @@
                                             </StackPanel>
                                         </StackPanel>
                                         <Button Grid.Column="2" Classes="TrigDel" VerticalAlignment="Center"
+                                                Margin="8,0,0,0" IsVisible="{Binding CanEditAction}"
+                                                ToolTip.Tip="修改设备、属性和值"
+                                                Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).EditElseActionCommand}"
+                                                CommandParameter="{Binding}">
+                                            <Path Width="10" Height="10" Stretch="Uniform"
+                                                  Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.6"
+                                                  StrokeLineCap="Round"
+                                                  Data="{StaticResource GeoPencil}" />
+                                        </Button>
+                                        <Button Grid.Column="3" Classes="TrigDel" VerticalAlignment="Center"
                                                 Margin="8,0,0,0"
                                                 ToolTip.Tip="移除这条「否则」动作（点保存后生效）"
                                                 Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).RemoveElseActionCommand}"

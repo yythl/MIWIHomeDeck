@@ -84,17 +84,17 @@ public sealed partial class SceneEditActionRow : ObservableObject
     /// </summary>
     public MijiaDevice? Device { get; set; }
 
+    /// <summary>当前动作节点引用设备的健康状态，构建行时一次性赋值。</summary>
+    public bool IsDeviceMissing { get; set; }
+    public bool IsDeviceOffline { get; set; }
+    public bool HasDeviceHealthWarning => IsDeviceMissing || IsDeviceOffline;
+    public string DeviceHealthLabel => IsDeviceMissing ? "设备失效" : "设备离线";
+    public string DeviceHealthTip => IsDeviceMissing
+        ? "此节点引用的设备已失效：设备可能已解绑、被删除或移出当前家庭"
+        : "此节点引用的设备当前离线";
+
     /// <summary>拖拽中的卡片半透明显示。</summary>
     [ObservableProperty] private bool _isDragging;
-
-    /// <summary>
-    /// 删除前的弱确认：第一次点 × 只把这张卡标红待确认，再点一次才真删。
-    /// 比弹确认框轻——用户只是想删一条动作，不值得打断一次模态。
-    /// </summary>
-    [ObservableProperty] private bool _pendingRemove;
-
-    /// <summary>弱确认的守卫号：每次点 × 自增，用来作废上一轮的自动复位计时。</summary>
-    public int RemoveConfirmToken { get; set; }
 
     /// <summary>虚拟行（目前只有延时卡）：不写报文、不能拖动。</summary>
     public bool IsVirtual => Kind == SceneEditRowKind.Delay;
@@ -108,6 +108,9 @@ public sealed partial class SceneEditActionRow : ObservableObject
     public bool IsNotify => Kind == SceneEditRowKind.Notify;
     public bool IsDeviceGroup => Kind == SceneEditRowKind.DeviceGroup;
     public bool IsUnknown => Kind == SceneEditRowKind.Unknown;
+    /// <summary>只有单值设备写属性动作进入编辑弹窗；多值动作仍在行内分别修改，避免合并丢项。</summary>
+    public bool CanEditAction => IsDeviceProp && HasSingleValue &&
+                                 string.Equals(Payload?["command"]?.ToString(), "set_properties", StringComparison.Ordinal);
 
     /// <summary>设备属性写入项（set_properties 才有，通常是 1 条）。</summary>
     public IReadOnlyList<SceneActionEditItem> Values { get; init; } = Array.Empty<SceneActionEditItem>();

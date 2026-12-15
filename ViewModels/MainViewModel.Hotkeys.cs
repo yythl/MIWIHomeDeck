@@ -198,7 +198,7 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>「智能」页头的快捷键入口：跳到快捷键控制区。</summary>
     [RelayCommand]
-    private void OpenHotkeysPage() => SelectedNavIndex = 3;
+    private void OpenHotkeysPage() => SelectedNavIndex = 4;
 
     partial void OnHotkeysEnabledChanged(bool value)
     {

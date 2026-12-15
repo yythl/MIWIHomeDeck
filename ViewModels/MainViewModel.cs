@@ -12,6 +12,7 @@ using System.Linq;
 using System.Runtime;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Avalonia;
@@ -54,11 +55,17 @@ public partial class MainViewModel : ObservableObject
     /// <summary>按键卡缓存：key = 父设备 did + 通道 siid，列表刷新时复用实例，卡片不重绑。</summary>
     private readonly Dictionary<string, MijiaDevice> _channelCards = new(StringComparer.Ordinal);
 
+    /// <summary>AI 助手：独立 VM，AI 页与两处设置共用同一实例；本轮只保存配置，不发起模型请求。</summary>
+    public AiAssistantVm Ai { get; } = new();
+
     private string _selectedRoom = "全部";
 
     /// <summary>用户单独隐藏的设备 did（app.json 的 hiddenDids）。只影响主列表：卡片折到末尾的「已隐藏」区，
     /// 设备本身仍可控制、仍进场景与统计。</summary>
     private readonly HashSet<string> _hiddenDids = new(AppSettingsStore.HiddenDids, StringComparer.Ordinal);
+
+    /// <summary>场景 / 自动化健康检测的离线白名单，按 did 持久化；不影响设备自身在线状态。</summary>
+    private readonly HashSet<string> _offlineWhitelistDids = new(AppSettingsStore.OfflineWhitelistDids, StringComparer.Ordinal);
 
     /// <summary>设备名排序器：zh-CN 文化下汉字按拼音序，忽略大小写。</summary>
     private static readonly StringComparer DeviceNameComparer =
@@ -113,6 +120,8 @@ public partial class MainViewModel : ObservableObject
     /// <summary>快节拍持续时长：云端 playing-state 有延迟，10 秒内每 2 秒读一次足够收敛。</summary>
     private const long FastPollWindowMs = 10_000;
     private const int SuppressMs = 5000;
+    /// <summary>灯组 / 设备组逐台下发后的抑制窗口：成员上报比单机慢，留长一点避免回读把目标态顶掉。</summary>
+    private const int GroupCommandSuppressMs = 15_000;
 
     /// <summary>设备列表代次：切家庭/重载时递增，过期的规格解析结果直接丢弃。</summary>
     private int _loadGeneration;
@@ -580,6 +589,12 @@ public partial class MainViewModel : ObservableObject
     /// <summary>用户单独隐藏的设备：不占房间宫格，统一折在列表最后的「已隐藏」区。</summary>
     public ObservableCollection<MijiaDevice> HiddenDevices { get; } = new();
 
+    /// <summary>设置页离线白名单的搜索结果；数据源始终是完整的 _allDevices。</summary>
+    public ObservableCollection<MijiaDevice> OfflineWhitelistDevices { get; } = new();
+    [ObservableProperty] private string _offlineWhitelistSearch = "";
+    [ObservableProperty] private string _offlineWhitelistSummary = "";
+    [ObservableProperty] private bool _hasOfflineWhitelistDevices;
+
     /// <summary>是否还有被隐藏的设备（没有时整块区域不出现）。</summary>
     [ObservableProperty] private bool _hasHiddenDevices;
 
@@ -785,12 +800,12 @@ public partial class MainViewModel : ObservableObject
     public string SearchWatermark => SelectedNavIndex switch
     {
         2 => "搜索场景、自动化、定时…",
-        3 => "搜索已绑定的快捷键…",
+        4 => "搜索已绑定的快捷键…",
         _ => "搜索设备、房间…",
     };
 
-    /// <summary>快捷键页没有标题栏可筛的列表，搜索胶囊整体收起。</summary>
-    public bool ShowSearchBox => SelectedNavIndex != 3;
+    /// <summary>快捷键页与 AI 页没有标题栏可筛的列表，搜索胶囊整体收起。</summary>
+    public bool ShowSearchBox => SelectedNavIndex is not (3 or 4);
 
     /// <summary>搜索框里有内容：标题栏右端显示一键清空钮。</summary>
     public bool HasSearchText => !string.IsNullOrEmpty(SearchText);
@@ -814,6 +829,8 @@ public partial class MainViewModel : ObservableObject
 
     public MainViewModel()
     {
+        // AI 助手只拿设备快照，不把设备/场景逻辑搬进 AI 页
+        InitAiGlue();
         // 桌面组件外观 VM 也管着「排列规则」：挂上主窗口日志，改完能在日志面板里看到
         DesktopAppearance.Log = Log;
         Accent.Log = Log;
@@ -1076,7 +1093,8 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(SearchWatermark));
         // 快捷键页没有可搜列表，整颗搜索胶囊收起
         OnPropertyChanged(nameof(ShowSearchBox));
-        if (value == 3 && !string.IsNullOrEmpty(SearchText)) SearchText = "";
+        // 快捷键页与 AI 页没有可搜列表，切过去时清掉关键词
+        if (value is 3 or 4 && !string.IsNullOrEmpty(SearchText)) SearchText = "";
         // 切到智能页：立刻对齐一次启停态，避免看到手机端已改过的旧状态
         if (value == 2) _ = SyncSceneEnableStatesAsync(force: true);
     }
@@ -1241,6 +1259,7 @@ public partial class MainViewModel : ObservableObject
 
     partial void OnSelectedHomeChanged(HomeOption? value)
     {
+        Ai.NotifyHomeChanged(value?.Id ?? "");
         foreach (var o in HomeOptions) o.IsSelected = o.Id == value?.Id;
         if (value == null) return;
         HomeName = value.Name;
@@ -1782,8 +1801,10 @@ public partial class MainViewModel : ObservableObject
                     if (ch.ModePiid > 0) Add((did, ch.Siid, ch.ModePiid));
                 }
             }
-            else if (d.HasPower)
+            else if (d.HasPower && !(d.IsGroup && d.GroupMemberDevices.Count > 0))
             {
+                // 灯组 / 设备组不读组自身的开关：group.xxx 是成员状态的云端聚合，
+                // 比成员上报慢得多，读回来会把刚下发的目标态顶掉。组状态改由成员聚合。
                 Add((did, d.PowerSiid, d.PowerPiid));
             }
 
@@ -2050,6 +2071,18 @@ public partial class MainViewModel : ObservableObject
                 d.SyncOnFromChannels();
                 touched = true;
             }
+
+            // 灯组 / 设备组：开关态按在线成员聚合（任一成员亮即视为组开），
+            // 不再依赖 group.xxx 自己慢半拍的聚合回读。
+            foreach (var g in _allDevices)
+            {
+                if (!g.IsGroup || g.GroupMemberDevices.Count == 0) continue;
+                var groupOn = g.GroupMemberDevices.Any(m => m.IsOnline && m.IsOn);
+                if (g.IsOn == groupOn) continue;
+                g.IsOn = groupOn;
+                touched = true;
+            }
+
             // 只有这一拍真的读到了灯的开/关值，才认定开关状态可信：
             // 缓存快照、没回包或兜底 siid 读回空值都不算——否则首拍假值会先把灯泡点亮一次，
             // 等规格解析后用真 iid 校正再灭，正是要消掉的那一下闪。
@@ -2811,10 +2844,10 @@ public partial class MainViewModel : ObservableObject
         // 新建的卡片放上面：按创建时间倒序（解析不了时间戳的按 0 沉底，其余保持云端相对顺序）
         var i = 0;
         foreach (var s in visible.Where(x => !x.IsAutomation).OrderByDescending(Newness))
-            SceneItems.Add(SceneCardItem.Wrap(s, i++));
+            SceneItems.Add(SceneCardItem.Wrap(s, i++, _allDevices));
         i = 0;
         foreach (var s in visible.Where(x => x.IsAutomation).OrderByDescending(Newness))
-            AutomationItems.Add(SceneCardItem.Wrap(s, i++));
+            AutomationItems.Add(SceneCardItem.Wrap(s, i++, _allDevices));
     }
 
     /// <summary>排序键：创建时间（unix 秒字符串），解析失败按 0（沉底）。</summary>
@@ -2829,6 +2862,15 @@ public partial class MainViewModel : ObservableObject
     {
         _sceneIndex.SetDevices(_allDevices);
         if (DrawerDevice != null) UpdateDrawerScenes();
+        RefreshSceneDeviceHealth();
+    }
+
+    /// <summary>以每条场景 / 自动化自身为入口检查引用，不依赖「设备 → 场景」索引。</summary>
+    private void RefreshSceneDeviceHealth()
+    {
+        foreach (var card in SceneItems.Concat(AutomationItems)
+                     .Concat(DrawerScenes).Concat(DrawerAutomations))
+            card.UpdateDeviceHealth(_allDevices);
     }
 
     /// <summary>设备详情「智能场景」：命中内存索引，不发网络请求。按场景 / 自动化分两组。</summary>
@@ -2841,7 +2883,7 @@ public partial class MainViewModel : ObservableObject
             var seed = 0;
             foreach (var r in _sceneIndex.ForDevice(device.Did))
             {
-                var card = SceneCardItem.Wrap(r.Scene, seed++);
+                var card = SceneCardItem.Wrap(r.Scene, seed++, _allDevices);
                 card.RoleText = r.RoleText;
                 card.TargetDid = device.TargetDid;
                 (r.Scene.IsAutomation ? DrawerAutomations : DrawerScenes).Add(card);
@@ -3064,6 +3106,10 @@ public partial class MainViewModel : ObservableObject
         // 单独隐藏状态只认 did：设备实例换代（缓存上屏 / 刷新合并）后重新标一遍
         foreach (var d in _visibleDevices)
             d.IsHidden = !string.IsNullOrEmpty(d.Did) && _hiddenDids.Contains(d.Did);
+
+        // 离线白名单同样只认 did：仅跳过场景健康检测的黄色离线提示，不覆盖真实在线状态
+        foreach (var d in _allDevices)
+            d.IsOfflineWhitelist = !string.IsNullOrEmpty(d.Did) && _offlineWhitelistDids.Contains(d.Did);
 
         // 自定义设备图标同样只认 did：实例换代、缓存上屏、刷新合并后都重新挂回设备
         foreach (var d in _allDevices)
@@ -4432,6 +4478,99 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(SceneEditIconGeometry));
     }
 
+    // ===== 生效时间（timewindow）：仅自动化可编辑；from / to 全零 cron = 全天 =====
+
+    private const string SceneTimeUnlimitedCron = "0 0 0 * * * *";
+
+    /// <summary>回填面板时抑制写回，避免一打开弹窗就把原报文改掉。</summary>
+    private bool _sceneTimeSyncing;
+
+    /// <summary>原报文不是「每天 HH:mm」格式（如按分钟 / 按星期重复），改动会覆盖它。</summary>
+    private bool _sceneTimeCustomRule;
+
+    [ObservableProperty] private bool _sceneEditAllDay = true;
+    [ObservableProperty] private TimeSpan? _sceneEditTimeFrom = TimeSpan.Zero;
+    [ObservableProperty] private TimeSpan? _sceneEditTimeTo = new(23, 59, 0);
+
+    partial void OnSceneEditAllDayChanged(bool value) => ApplySceneTimeWindow();
+    partial void OnSceneEditTimeFromChanged(TimeSpan? value) => ApplySceneTimeWindow();
+    partial void OnSceneEditTimeToChanged(TimeSpan? value) => ApplySceneTimeWindow();
+
+    public string SceneEditTimeHint
+    {
+        get
+        {
+            if (!IsAutomationEditor) return "";
+            if (SceneEditAllDay) return "全天生效，不限时间段";
+            var from = SceneEditTimeFrom ?? TimeSpan.Zero;
+            var to = SceneEditTimeTo ?? new TimeSpan(23, 59, 0);
+            var fromText = from.ToString(@"hh\:mm");
+            var toText = to.ToString(@"hh\:mm");
+            var span = from <= to
+                ? $"每天 {fromText} 至 {toText} 生效"
+                : $"每天 {fromText} 至次日 {toText} 生效";
+            return _sceneTimeCustomRule
+                ? span + "；原生效时间为自定义重复规则，保存后将按这个固定时段覆盖"
+                : span;
+        }
+    }
+
+    /// <summary>把全天 / 起止时间写回原始报文；filter / extra / time_zone 原样保留。</summary>
+    private void ApplySceneTimeWindow()
+    {
+        if (_sceneTimeSyncing || !IsAutomationEditor || _editingScene?.Raw is not JsonObject raw)
+        {
+            OnPropertyChanged(nameof(SceneEditTimeHint));
+            return;
+        }
+
+        if (raw["timewindow"] is not JsonObject window)
+        {
+            window = new JsonObject
+            {
+                ["filter"] = "",
+                ["extra"] = "",
+                ["time_zone"] = SceneDraftFactory.TimeZoneId()
+            };
+            raw["timewindow"] = window;
+        }
+
+        if (SceneEditAllDay)
+        {
+            window["from"] = SceneTimeUnlimitedCron;
+            window["to"] = SceneTimeUnlimitedCron;
+        }
+        else
+        {
+            window["from"] = SceneTimeCron(SceneEditTimeFrom ?? TimeSpan.Zero);
+            window["to"] = SceneTimeCron(SceneEditTimeTo ?? new TimeSpan(23, 59, 0));
+        }
+
+        _sceneTimeCustomRule = false;
+        OnPropertyChanged(nameof(SceneEditTimeHint));
+    }
+
+    private static string SceneTimeCron(TimeSpan time) => $"0 {time.Minutes} {time.Hours} * * * *";
+
+    private static bool TryParseSceneTimeCron(string? cron, out TimeSpan time)
+    {
+        time = default;
+        if (string.IsNullOrWhiteSpace(cron)) return false;
+        var parts = cron.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length < 3) return false;
+        if (!int.TryParse(parts[1], out var minute) || !int.TryParse(parts[2], out var hour)) return false;
+        if (minute is < 0 or > 59 || hour is < 0 or > 23) return false;
+        time = new TimeSpan(hour, minute, 0);
+        return true;
+    }
+
+    /// <summary>只有秒/分/时三段固定、其余位全是 * 才算「每天 HH:mm」，其它规则不擅自解释。</summary>
+    private static bool IsFixedDailySceneTimeCron(string cron)
+    {
+        var parts = cron.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length >= 3 && parts.Skip(3).All(p => p == "*");
+    }
+
     /// <summary>执行顺序列表是否展开（标题行点击可折叠，长自动化面板不用一直滚）。</summary>
     [ObservableProperty] private bool _isSceneOrderExpanded = true;
 
@@ -5192,7 +5331,8 @@ public partial class MainViewModel : ObservableObject
                 if (arr[i] is not JsonObject node) continue;
                 var name = node["name"]?.ToString() ?? "";
                 var did = SceneTriggerCatalog.Sub(node["extra_json"], "did")?.ToString() ?? "";
-                var dev = _allDevices.FirstOrDefault(d => MijiaScene.SameDid(d.Did, did));
+                var dev = FindSceneDevice(did);
+                var health = SceneDeviceHealth(did);
                 var deviceName = dev?.Name
                                  ?? SceneTriggerCatalog.Sub(node["extra_json"], "device_name")?.ToString()
                                  ?? "设备";
@@ -5204,6 +5344,8 @@ public partial class MainViewModel : ObservableObject
                     Subtitle = $"{deviceName} · 触发时判断一次",
                     KindLabel = "状态",
                     Editable = CanEditCondition,
+                    IsDeviceMissing = health.Missing,
+                    IsDeviceOffline = health.Offline,
                     Node = node
                 });
             }
@@ -5252,6 +5394,7 @@ public partial class MainViewModel : ObservableObject
             {
                 var row = await BuildSceneEditRowAsync(action, sceneOptions);
                 row.Device = ResolveRowDevice(row);
+                ApplyActionDeviceHealth(row);
                 row.MarkReady();
                 SceneElseRows.Add(row);
             }
@@ -5324,7 +5467,8 @@ public partial class MainViewModel : ObservableObject
 
                 if (src == "device")
                 {
-                    var dev = _allDevices.FirstOrDefault(d => MijiaScene.SameDid(d.Did, did));
+                    var dev = FindSceneDevice(did);
+                    var health = SceneDeviceHealth(did);
                     var key = node["key"]?.ToString() ?? "";
                     // 云端个别触发源结构不规范（value_json 是字符串等），
                     // 描述失败只让这一行退化成 key，绝不让整条编辑面板崩掉
@@ -5345,6 +5489,8 @@ public partial class MainViewModel : ObservableObject
                         Subtitle = $"{dev?.Name ?? SceneTriggerCatalog.Sub(extra, "device_name")?.ToString() ?? "设备"} · {desc}",
                         KindLabel = key.StartsWith("event.", StringComparison.Ordinal) ? "事件" : "状态",
                         Editable = CanEditTrigger,
+                        IsDeviceMissing = health.Missing,
+                        IsDeviceOffline = health.Offline,
                         Node = node
                     });
                 }
@@ -5530,6 +5676,44 @@ public partial class MainViewModel : ObservableObject
         SceneEditError = "";
         SceneEditName = scene.Name;
         SceneEditEnabled = scene.Enable;
+
+        // 生效时间：从原始报文回填；from / to 全零 cron 视为全天
+        _sceneTimeSyncing = true;
+        try
+        {
+            var window = scene.Raw?["timewindow"] as JsonObject;
+            var from = window?["from"]?.ToString() ?? "";
+            var to = window?["to"]?.ToString() ?? "";
+            var allDay = string.IsNullOrEmpty(from) ||
+                         (from == SceneTimeUnlimitedCron && to == SceneTimeUnlimitedCron);
+            _sceneTimeCustomRule = false;
+            SceneEditAllDay = allDay;
+            if (allDay)
+            {
+                SceneEditTimeFrom = TimeSpan.Zero;
+                SceneEditTimeTo = new TimeSpan(23, 59, 0);
+            }
+            else if (TryParseSceneTimeCron(from, out var fromTime)
+                     && TryParseSceneTimeCron(to, out var toTime)
+                     && IsFixedDailySceneTimeCron(from)
+                     && IsFixedDailySceneTimeCron(to))
+            {
+                SceneEditTimeFrom = fromTime;
+                SceneEditTimeTo = toTime;
+            }
+            else
+            {
+                // 每 N 分钟 / 按星期重复等规则不在面板里展开，先给个中性区间并提示会被覆盖
+                SceneEditTimeFrom = TimeSpan.Zero;
+                SceneEditTimeTo = new TimeSpan(23, 59, 0);
+                _sceneTimeCustomRule = true;
+            }
+        }
+        finally
+        {
+            _sceneTimeSyncing = false;
+        }
+        OnPropertyChanged(nameof(SceneEditTimeHint));
         // 标题必须显式通知：IsSceneNew 常常前后两次都是 false（连续编辑同类型对象），
         // 光靠 OnIsSceneNewChanged 不会重算，标题就会停在上一对象上（比如手动场景显示「编辑自动化」）。
         OnPropertyChanged(nameof(SceneEditTitle));
@@ -5606,6 +5790,7 @@ public partial class MainViewModel : ObservableObject
             var row = await BuildSceneEditRowAsync(action, sceneOptions);
             // 行首图标要用的设备对象：按 payload.did 找回，与标题/房间用的是同一台
             row.Device = ResolveRowDevice(row);
+            ApplyActionDeviceHealth(row);
             row.MarkReady();
             rows.Add(row);
         }
@@ -5623,10 +5808,53 @@ public partial class MainViewModel : ObservableObject
                              or SceneEditRowKind.DeviceAction
                              or SceneEditRowKind.Tts)) return null;
 
-        var did = row.Payload?["did"]?.ToString();
-        return string.IsNullOrEmpty(did)
-            ? null
-            : _allDevices.FirstOrDefault(d => MijiaScene.SameDid(d.Did, did));
+        return FindSceneDevice(row.Payload?["did"]?.ToString());
+    }
+
+    private MijiaDevice? FindSceneDevice(string? did)
+    {
+        if (string.IsNullOrWhiteSpace(did)) return null;
+        return _allDevices.FirstOrDefault(d =>
+            MijiaScene.SameDid(d.Did, did) || MijiaScene.SameDid(d.TargetDid, did));
+    }
+
+    /// <summary>与场景卡同一套健康语义：虚拟节点不查，失效优先于离线。</summary>
+    private (bool Missing, bool Offline) SceneDeviceHealth(string? did)
+    {
+        if (string.IsNullOrWhiteSpace(did) || did == "0" ||
+            did.StartsWith("athena.", StringComparison.OrdinalIgnoreCase)) return (false, false);
+        var device = FindSceneDevice(did);
+        return device == null
+            ? (true, false)
+            : (false, !device.IsOnline && !device.IsOfflineWhitelist);
+    }
+
+    /// <summary>动作可能同时引用多台设备（多值写入 / 设备组），逐台检查后把结果标在当前节点内。</summary>
+    private void ApplyActionDeviceHealth(SceneEditActionRow row)
+    {
+        if (row.Action == null) return;
+        SceneActionItem? action;
+        try { action = JsonSerializer.Deserialize<SceneActionItem>(row.Action.ToJsonString()); }
+        catch (JsonException) { return; }
+        if (action?.Payload == null) return;
+
+        var dids = new List<string?> { action.TargetDid };
+        dids.AddRange(action.Writes.Select(w => w.Did));
+        dids.AddRange(action.FilterDids);
+
+        var offline = false;
+        foreach (var did in dids)
+        {
+            var health = SceneDeviceHealth(did);
+            if (health.Missing)
+            {
+                row.IsDeviceMissing = true;
+                row.IsDeviceOffline = false;
+                return;
+            }
+            offline |= health.Offline;
+        }
+        row.IsDeviceOffline = offline;
     }
 
     /// <summary>
@@ -6027,6 +6255,23 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty] private bool _isActionEditorOpen;
 
+    /// <summary>true = 弹窗正在修改已有设备属性动作；false = 新增动作。</summary>
+    [ObservableProperty] private bool _isActionEditMode;
+    private SceneEditActionRow? _editingActionRow;
+
+    public string ActionEditorTitle => IsActionEditMode ? "编辑动作" : "添加动作";
+    public string ActionEditorSubtitle => IsActionEditMode
+        ? "重新选择设备、属性或值，保存修改后原位更新"
+        : "选类型 → 按类型填写，添加后追加到执行顺序末尾";
+    public string ActionConfirmButtonText => IsActionEditMode ? "保存修改" : "添加";
+
+    partial void OnIsActionEditModeChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ActionEditorTitle));
+        OnPropertyChanged(nameof(ActionEditorSubtitle));
+        OnPropertyChanged(nameof(ActionConfirmButtonText));
+    }
+
     /// <summary>这次动作选择器是给「否则」分支用的：确认后写 scene_else_action 而不是 scene_action。</summary>
     private bool _actionForElse;
     [ObservableProperty] private bool _actionEditorBusy;
@@ -6153,10 +6398,24 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void AddElseAction() => OpenActionPicker(forElse: true);
 
-    private void OpenActionPicker(bool forElse)
+    [RelayCommand]
+    private void EditSceneAction(SceneEditActionRow? row)
+    {
+        if (row?.CanEditAction == true) OpenActionPicker(forElse: false, editing: row);
+    }
+
+    [RelayCommand]
+    private void EditElseAction(SceneEditActionRow? row)
+    {
+        if (row?.CanEditAction == true) OpenActionPicker(forElse: true, editing: row);
+    }
+
+    private void OpenActionPicker(bool forElse, SceneEditActionRow? editing = null)
     {
         if (_editingScene?.Raw == null) return;
         _actionForElse = forElse;
+        _editingActionRow = editing;
+        IsActionEditMode = editing != null;
 
         ActionKindOptions.Clear();
         ActionKindOptions.Add(new OptionItem { Label = "设备", Value = "device" });
@@ -6186,7 +6445,7 @@ public partial class MainViewModel : ObservableObject
 
         _fillingAction = true;
         SelectedActionKindValue = "device";
-        SelectedActionDeviceValue = null;
+        SelectedActionDeviceValue = editing?.Payload?["did"]?.ToString();
         SelectedActionCapabilityKey = null;
         SelectedActionSceneId = ActionSceneOptions.FirstOrDefault()?.Value;
         _fillingAction = false;
@@ -6197,13 +6456,46 @@ public partial class MainViewModel : ObservableObject
         ActionCapabilityOptions.Clear();
         ActionDraftValue = null;
         ActionDelaySeconds = _pendingDelaySeconds > 0 ? _pendingDelaySeconds : 60;
-        ActionDeviceLabel = "选择设备";
+        ActionDeviceLabel = editing?.Title ?? "选择设备";
         OnPropertyChanged(nameof(HasActionCapabilities));
         UpdateActionEditorHint();
 
         IsSceneOrderExpanded = true;
         IsActionEditorOpen = true;
         ActionEditorOpened?.Invoke(this, EventArgs.Empty);
+        if (editing != null) _ = PrefillActionEditAsync(editing);
+    }
+
+    /// <summary>载入已有动作的设备、属性与值；加载期间取消弹窗则直接丢弃回填结果。</summary>
+    private async Task PrefillActionEditAsync(SceneEditActionRow row)
+    {
+        var did = row.Payload?["did"]?.ToString() ?? "";
+        if (did.Length == 0 || row.Primary is not { } original)
+        {
+            ActionEditorHint = "这条动作缺少设备信息，不能回填编辑";
+            return;
+        }
+
+        await LoadActionCapabilitiesAsync(did);
+        if (!IsActionEditorOpen || !ReferenceEquals(_editingActionRow, row) ||
+            !string.Equals(SelectedActionDeviceValue?.ToString(), did, StringComparison.Ordinal)) return;
+
+        var key = $"{SceneEditActionRow.IntOf(original.Node["siid"])}.{SceneEditActionRow.IntOf(original.Node["piid"])}";
+        _fillingAction = true;
+        SelectedActionCapabilityKey = key;
+        _fillingAction = false;
+        BuildActionDraft();
+
+        if (ActionDraftValue is { } draft && _actionDevice != null && _actionProp != null)
+        {
+            draft.Node["value"] = original.Node["value"]?.DeepClone();
+            ActionDraftValue = SceneActionEditItem.Create(draft.Node, _actionDevice.Name, _actionProp);
+            ActionEditorHint = "修改设备、属性或值，点「保存修改」";
+        }
+        else
+        {
+            ActionEditorHint = "这条动作的属性规格暂时取不到，不能回填编辑";
+        }
     }
 
     /// <summary>弹窗底部的提示行：按当前类型说清下一步。</summary>
@@ -6236,6 +6528,8 @@ public partial class MainViewModel : ObservableObject
 
     private void ResetActionDraft()
     {
+        _editingActionRow = null;
+        IsActionEditMode = false;
         _actionDevice = null;
         _actionProp = null;
         _actionSpec = null;
@@ -6253,7 +6547,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>选中设备后按 MIoT 规格列出可写属性（只列能选值的：bool / 数值 / 文本）。</summary>
     private async Task LoadActionCapabilitiesAsync(string did)
     {
-        _actionDevice = _allDevices.FirstOrDefault(d => d.Did == did);
+        _actionDevice = _allDevices.FirstOrDefault(d => MijiaScene.SameDid(d.Did, did));
         _actionProp = null;
         _actionSpec = null;
         ActionCapabilityOptions.Clear();
@@ -6343,6 +6637,40 @@ public partial class MainViewModel : ObservableObject
         ActionDraftValue = SceneActionEditItem.Create(write, _actionDevice.Name, prop);
     }
 
+    /// <summary>保存已有设备属性动作的修改，保留原动作节点、顺序、分组与延时。</summary>
+    private async Task ConfirmEditActionAsync()
+    {
+        if (_editingActionRow is not { Action: { } action, Payload: { } payload }) return;
+        if (ActionDraftValue is not { } draft || _actionDevice is not { } device || _actionProp is not { } prop)
+        {
+            ActionEditorHint = "先选好设备、属性并设置值";
+            return;
+        }
+
+        var forElse = _actionForElse;
+        var arr = forElse ? ElseActionArray(create: false) : ActionArray(create: false);
+        if (arr == null || !arr.Contains(action))
+        {
+            ActionEditorHint = "这条动作已不在当前列表里，请关闭后重试";
+            return;
+        }
+
+        payload["command"] = "set_properties";
+        payload["device_name"] = device.Name;
+        payload["did"] = device.Did;
+        payload["model"] = device.Model;
+        payload["uid"] = device.Uid.ToString();
+        payload["value"] = new JsonArray(draft.Node.DeepClone());
+        action["name"] = string.IsNullOrWhiteSpace(prop.Desc) ? prop.Name : prop.Desc;
+
+        IsActionEditorOpen = false;
+        ResetActionDraft();
+        if (forElse) await RefreshElseRowsAsync();
+        else await RefreshActionRowsAsync();
+        _actionForElse = false;
+        Log($"已修改动作：{device.Name} · {prop.Desc}");
+    }
+
     /// <summary>确认添加：按类型把草稿写进 scene_action.actions，并按当前顺序重排 order / group_id。</summary>
     [RelayCommand]
     private async Task ConfirmAddActionAsync()
@@ -6350,6 +6678,11 @@ public partial class MainViewModel : ObservableObject
         if (_editingScene?.Raw == null) return;
 
         var kind = SelectedActionKindValue?.ToString();
+        if (IsActionEditMode)
+        {
+            await ConfirmEditActionAsync();
+            return;
+        }
 
         // 延时：云端没有独立动作节点，记为待生效，写在下一条确认添加的动作上
         if (kind == "delay")
@@ -6419,31 +6752,12 @@ public partial class MainViewModel : ObservableObject
     }
 
     /// <summary>
-    /// 删除一张动作卡（延时卡等于把这段的延时清零）。
-    /// 做成弱确认：第一次点 × 只标红不删，3 秒内再点一次才真删，超时自动复位。
+    /// 删除一张动作卡（延时卡等于把这段的延时清零）。这里只改本地草稿，最后点保存才上传。
     /// </summary>
     [RelayCommand]
     private async Task RemoveSceneActionAsync(SceneEditActionRow? row)
     {
         if (row == null || _editingScene?.Raw == null) return;
-
-        if (!row.PendingRemove)
-        {
-            var token = ++row.RemoveConfirmToken;
-            row.PendingRemove = true;
-            Log("再点一次 × 移除这一项");
-
-            // 5 秒内没再点就自己退回去，避免卡片一直挂着红色待删态
-            await Task.Delay(5000);
-            await Dispatcher.UIThread.InvokeAsync(() =>
-            {
-                if (row.RemoveConfirmToken == token) row.PendingRemove = false;
-            });
-            return;
-        }
-
-        row.RemoveConfirmToken++;   // 作废上一轮计时
-        row.PendingRemove = false;
 
         if (row.IsDelay)
         {

@@ -338,7 +338,9 @@
                                 Content="首页" Click="OnGotoHome" />
                         <Button Classes="NavRow" Classes.on="{Binding SelectedNavIndex, Converter={StaticResource IntEq}, ConverterParameter=2}" Tag="scene"
                                 Content="智能" Click="OnGotoScenes" />
-                        <Button Classes="NavRow" Classes.on="{Binding SelectedNavIndex, Converter={StaticResource IntEq}, ConverterParameter=3}" Tag="hotkey"
+                        <Button Classes="NavRow" Classes.on="{Binding SelectedNavIndex, Converter={StaticResource IntEq}, ConverterParameter=3}" Tag="ai"
+                                Content="AI 助手" Click="OnGotoAi" />
+                        <Button Classes="NavRow" Classes.on="{Binding SelectedNavIndex, Converter={StaticResource IntEq}, ConverterParameter=4}" Tag="hotkey"
                                 Content="快捷键" Click="OnGotoHotkeys" />
                     </StackPanel>
                     <TextBlock DockPanel.Dock="Top" Classes="NavCaption" Text="{Binding RoomCount, StringFormat='房间 · {0}'}" />
@@ -440,6 +442,10 @@
                                 <views:ScenesView />
                             </Border>
                         </ScrollViewer>
+                        <!-- AI 页自带对话区滚动，这里不再套外层 ScrollViewer -->
+                        <Border Padding="0,24,0,0">
+                            <views:AiView />
+                        </Border>
                         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
                                       ScrollChanged="OnPageScrollChanged">
                             <Border Padding="0,24,0,0">
@@ -507,6 +513,8 @@
         <!-- ================= 设置弹窗（走 DialogPopup 基类：遮罩 + 居中卡片 + 标题栏 + 滚动正文） ================= -->
         <!-- 基类外壳跨满整个窗口（含 48px 标题栏），卡片以全窗口为基准居中 -->
         <views:SettingsDialogView Grid.Row="0" Grid.RowSpan="2" />
+        <!-- ================= AI 助手设置弹窗（AI 页右上角「设置」唤出，与设置页 AI 分页共用面板） ================= -->
+        <views:AiSettingsDialogView Grid.Row="0" Grid.RowSpan="2" />
         <!-- ================= 强制更新弹窗（后台 force=true，只能升级或退出） ================= -->
         <views:UpdateRequiredDialogView Grid.Row="0" Grid.RowSpan="2" />
         <!-- ================= 更新详情弹窗（标题栏「查看详情」打开，可稍后再装） ================= -->

@@ -3,6 +3,7 @@
              xmlns:m="clr-namespace:MIWIHomeDeck.Models"
              xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
              xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
+             xmlns:views="clr-namespace:MIWIHomeDeck.Views"
              x:Class="MIWIHomeDeck.Views.SettingsDialogView"
              x:DataType="vm:MainViewModel">
     <UserControl.Resources>
@@ -69,7 +70,9 @@
                     <Button Classes="Tab" Classes.on="{Binding SettingsTab, Converter={StaticResource IntEq}, ConverterParameter=3}"
                             Tag="3" Click="OnTabClick" Content="桌面组件" />
                     <Button Classes="Tab" Classes.on="{Binding SettingsTab, Converter={StaticResource IntEq}, ConverterParameter=4}"
-                            Tag="4" Click="OnTabClick" Content="关于" />
+                            Tag="4" Click="OnTabClick" Content="AI 助手" />
+                    <Button Classes="Tab" Classes.on="{Binding SettingsTab, Converter={StaticResource IntEq}, ConverterParameter=5}"
+                            Tag="5" Click="OnTabClick" Content="关于" />
                 </ctl:SlidingTabPanel>
             </Border>
 
@@ -272,6 +275,47 @@
                                               Options="{Binding VoiceReplyOptions}"
                                               SelectedValue="{Binding VoiceReplyModeKey, Mode=TwoWay}" />
                         </Grid>
+                    </StackPanel>
+                </Border>
+                <Border Classes="Card">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="3" Margin="0,0,12,0">
+                                <TextBlock Text="离线检测白名单" FontSize="14.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextBrush}" />
+                                <TextBlock Text="只跳过场景与自动化里的黄色离线提示；设备被删除或解绑时仍标记失效"
+                                           Classes="Hint Sub" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{Binding OfflineWhitelistSummary}"
+                                       Classes="Hint Sub" VerticalAlignment="Center" />
+                        </Grid>
+                        <TextBox Height="34" Watermark="搜索设备名、房间或型号"
+                                 Text="{Binding OfflineWhitelistSearch, Mode=TwoWay}" />
+                        <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding OfflineWhitelistDevices}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="m:MijiaDevice">
+                                        <Grid ColumnDefinitions="*,Auto" MinHeight="44" Margin="2,0,8,0">
+                                            <StackPanel VerticalAlignment="Center" Margin="0,4,12,4">
+                                                <TextBlock Text="{Binding Name}" FontSize="12.5"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Foreground="{DynamicResource TextBrush}" />
+                                                <TextBlock Text="{Binding RoomName}" FontSize="10.5"
+                                                           Foreground="{DynamicResource Text3Brush}" />
+                                            </StackPanel>
+                                            <ToggleButton Grid.Column="1" Classes="Switch" VerticalAlignment="Center"
+                                                          IsChecked="{Binding IsOfflineWhitelist, Mode=OneWay}"
+                                                          ToolTip.Tip="加入后不提示离线；设备失效仍正常提示"
+                                                          Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).ToggleOfflineWhitelistCommand}"
+                                                          CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <TextBlock Text="没有找到匹配的设备" Classes="Hint Sub"
+                                   HorizontalAlignment="Center"
+                                   IsVisible="{Binding !HasOfflineWhitelistDevices}" />
                     </StackPanel>
                 </Border>
                 <Border Classes="Card">
@@ -726,8 +770,13 @@
                 </StackPanel>
             </StackPanel>
 
-            <!-- 关于：身份、版本、更新、隐私都收在这一栏 -->
+            <!-- AI 助手：与 AI 页右上角「设置」共用同一份面板与配置 -->
             <StackPanel Spacing="14" IsVisible="{Binding SettingsTab, Converter={StaticResource IntEq}, ConverterParameter=4}">
+                <views:AiSettingsPanel DataContext="{Binding Ai}" />
+            </StackPanel>
+
+            <!-- 关于：身份、版本、更新、隐私都收在这一栏 -->
+            <StackPanel Spacing="14" IsVisible="{Binding SettingsTab, Converter={StaticResource IntEq}, ConverterParameter=5}">
                 <Border Classes="Card">
                     <StackPanel Spacing="20">
                         <TextBlock Text="关于" FontSize="14.5" FontWeight="SemiBold"

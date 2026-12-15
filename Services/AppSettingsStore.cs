@@ -144,6 +144,9 @@ public static class AppSettingsStore
     /// <summary>用户单独隐藏的设备 did：主列表里折到末尾的「已隐藏」区，控制与场景不受影响。</summary>
     public static string[] HiddenDids { get; private set; } = Array.Empty<string>();
 
+    /// <summary>场景 / 自动化健康检测的离线白名单：跳过黄色离线提示，设备缺失仍判失效。</summary>
+    public static string[] OfflineWhitelistDids { get; private set; } = Array.Empty<string>();
+
     /// <summary>打开摄像头实时画面时默认静音；关掉则接上就出声。</summary>
     public static bool CameraMuteOnOpen { get; private set; } = true;
     /// <summary>摄像头画面用的本地 go2rtc 地址（空 = 默认 http://127.0.0.1:1984）。</summary>
@@ -424,6 +427,14 @@ public static class AppSettingsStore
                     if (item.ValueKind == JsonValueKind.String && item.GetString() is { Length: > 0 } did)
                         dids.Add(did);
                 HiddenDids = dids.ToArray();
+            }
+            if (root.TryGetProperty("offlineWhitelistDids", out var ow) && ow.ValueKind == JsonValueKind.Array)
+            {
+                var dids = new List<string>();
+                foreach (var item in ow.EnumerateArray())
+                    if (item.ValueKind == JsonValueKind.String && item.GetString() is { Length: > 0 } did)
+                        dids.Add(did);
+                OfflineWhitelistDids = dids.ToArray();
             }
             if (root.TryGetProperty("cardMetrics", out var cm) && cm.ValueKind == JsonValueKind.Object)
             {
@@ -826,6 +837,12 @@ public static class AppSettingsStore
         Save();
     }
 
+    public static void SetOfflineWhitelistDids(IEnumerable<string> dids)
+    {
+        OfflineWhitelistDids = dids.Where(d => d.Length > 0).Distinct(StringComparer.Ordinal).ToArray();
+        Save();
+    }
+
     /// <summary>记住当前选中的家庭，下次启动直接显示这个家的设备。</summary>
     public static void SetHomeId(string? id)
     {
@@ -1163,6 +1180,7 @@ public static class AppSettingsStore
             channelBinds = _channelBinds,
             homeId = HomeId,
             hiddenDids = HiddenDids,
+            offlineWhitelistDids = OfflineWhitelistDids,
             roomOrder = RoomOrder,
             go2rtcBase = Go2rtcBase,
             cameraCaptureDir = CameraCaptureDir,

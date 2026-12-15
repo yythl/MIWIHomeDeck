@@ -198,6 +198,21 @@ internal sealed class Program
             return;
         }
 
+        // AI 助手离线自检：不联网，只验证 @ 过滤、设备校验、上下文预算与知识库资源。
+        if (args.Any(a => string.Equals(a, "--ai-selftest", StringComparison.OrdinalIgnoreCase)))
+        {
+            Environment.ExitCode = Services.Ai.AiSelfTest.Run();
+            return;
+        }
+
+        // AI 联机探针：用已保存的 Key 发一条真实请求，验证厂商连通。
+        if (args.Any(a => string.Equals(a, "--ai-live-test", StringComparison.OrdinalIgnoreCase)))
+        {
+            Environment.ExitCode = Services.Ai.AiLiveTest.Run();
+            return;
+        }
+
+
         // 播放状态真伪实验：读 → pause → 再读，确认这台设备的 playing-state 是否恒为 1。
         var sp = Array.FindIndex(args, a => string.Equals(a, "--speaker-probe-pause", StringComparison.OrdinalIgnoreCase));
         if (sp >= 0)

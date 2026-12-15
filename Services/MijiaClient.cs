@@ -397,9 +397,8 @@ public class MijiaClient : IDisposable
     /// <summary>
     /// 共享设备 + 个人蓝牙设备。接口把所有「有 owner 的设备」返回来：
     /// - owner 非空 → 别人共享给我的设备，标成「共享设备」；
-    /// - owner 为空 → 自家的个人设备（冲牙器、牙刷这类不在家庭 roomlist 里的蓝牙设备），
-    ///   也收进列表并标成「未分配房间」，用户可以在详情里手动归到某个房间。
-    /// 手机 / 手表 / 平板之类不是智能家居设备，按型号排除。
+    /// - owner 为空 → 自家的个人设备，也收进列表并标成「未分配房间」，用户可以在详情里手动归到某个房间。
+    /// 手机、手表、平板等个人设备同样保留；没有 MIoT 规格时使用通用设备卡。
     /// </summary>
     public async Task<List<MijiaDevice>> GetSharedDevicesAsync()
     {
@@ -440,25 +439,6 @@ public class MijiaClient : IDisposable
             // owner 的 uid 用来认「别人共享给我的」，原始 home_id 有的话也带一份。
             d.SharedOwnerUid = ReadOwnerUid(ownerEl);
             d.SourceHomeId = item.TryGetProperty("home_id", out var hid) ? hid.ToString() : "";
-
-            if (!shared)
-            {
-                // 自家个人设备：只收有 MIoT 规格的智能设备，手机/手表/平板不往里塞。
-                // 牙刷、冲牙器这类蓝牙设备有一部分没有下发布 spec_type，只认 blt. 前缀，
-                // 否则会被当成非智能设备直接丢掉、永远进不了列表。
-                var hasMiotSpec = !string.IsNullOrWhiteSpace(d.SpecType) &&
-                                  d.SpecType.StartsWith("urn:miot-spec", StringComparison.OrdinalIgnoreCase);
-                var isBle = d.Did.StartsWith("blt.", StringComparison.OrdinalIgnoreCase);
-                if (!hasMiotSpec && !isBle) continue;
-                var model = d.Model ?? "";
-                if (model.Contains("phone", StringComparison.OrdinalIgnoreCase) ||
-                    model.Contains("watch", StringComparison.OrdinalIgnoreCase) ||
-                    model.Contains("wear", StringComparison.OrdinalIgnoreCase) ||
-                    model.Contains("band", StringComparison.OrdinalIgnoreCase) ||
-                    model.Contains("pad", StringComparison.OrdinalIgnoreCase) ||
-                    model.Contains("tablet", StringComparison.OrdinalIgnoreCase))
-                    continue;
-            }
 
             d.HomeId = "shared";
             d.CustomIconUrl = ExtractDeviceArtwork(item) ?? d.CustomIconUrl;

@@ -567,9 +567,32 @@
                         <TextBlock Text="{Binding Summary}" FontSize="10.5"
                                    MaxLines="1" TextTrimming="CharacterEllipsis"
                                    Foreground="{DynamicResource Text3Brush}" />
+                        <TextBlock Text="{Binding MissingDeviceSummary}" FontSize="9.5"
+                                   MaxLines="1" TextTrimming="CharacterEllipsis"
+                                   IsVisible="{Binding HasMissingDevice}"
+                                   ToolTip.Tip="{Binding MissingDeviceTip}"
+                                   Foreground="{DynamicResource DangerBrush}" />
+                        <TextBlock Text="{Binding OfflineDeviceSummary}" FontSize="9.5"
+                                   MaxLines="1" TextTrimming="CharacterEllipsis"
+                                   IsVisible="{Binding ShowOfflineDeviceWarning}"
+                                   ToolTip.Tip="{Binding OfflineDeviceTip}"
+                                   Foreground="{DynamicResource AmberBrush}" />
                     </StackPanel>
                     <!-- 右：与设备卡电源键同位；运行中角标贴在执行钮左侧 -->
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <!-- 设备健康：失效红优先；只有没有失效设备时才显示离线黄 -->
+                        <Border CornerRadius="8" Padding="6,1.5" VerticalAlignment="Center"
+                                Background="{DynamicResource DangerSoftBrush}" IsVisible="{Binding HasMissingDevice}"
+                                ToolTip.Tip="{Binding MissingDeviceTip}">
+                            <TextBlock Text="设备失效" FontSize="9.5" FontWeight="Normal"
+                                       Foreground="{DynamicResource DangerBrush}" />
+                        </Border>
+                        <Border CornerRadius="8" Padding="6,1.5" VerticalAlignment="Center"
+                                Background="{DynamicResource AmberSoftBrush}" IsVisible="{Binding ShowOfflineDeviceWarning}"
+                                ToolTip.Tip="{Binding OfflineDeviceTip}">
+                            <TextBlock Text="设备离线" FontSize="9.5" FontWeight="Normal"
+                                       Foreground="{DynamicResource AmberBrush}" />
+                        </Border>
                         <Border CornerRadius="8" Padding="6,1.5" VerticalAlignment="Center"
                                 Background="{DynamicResource GreenSoftBrush}" IsVisible="{Binding IsRunning}">
                             <TextBlock Text="运行中" FontSize="9.5" FontWeight="Normal"

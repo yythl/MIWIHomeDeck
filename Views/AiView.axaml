@@ -1,0 +1,551 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
+             xmlns:ai="clr-namespace:MIWIHomeDeck.Services.Ai"
+             xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
+             x:Class="MIWIHomeDeck.Views.AiView">
+    <UserControl.Styles>
+        <!-- @ 弹层：房间标题只作分隔，设备行才参与键盘高亮 -->
+        <Style Selector="Border.MentionHeader">
+            <Setter Property="Padding" Value="10,6,10,2" />
+        </Style>
+        <Style Selector="Border.MentionRow">
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Border.MentionRow:pointerover">
+            <Setter Property="Background" Value="{DynamicResource Surface4Brush}" />
+        </Style>
+        <Style Selector="Border.MentionRow.active">
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+        </Style>
+        <Style Selector="Border.MentionRow.offline">
+            <Setter Property="Opacity" Value="0.55" />
+        </Style>
+        <!-- 左侧历史会话行：标题、重命名、删除共用一个圆角方框 -->
+        <Style Selector="Border.ConversationRow">
+            <Setter Property="Padding" Value="2" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Border.ConversationRow:pointerover">
+            <Setter Property="Background" Value="{DynamicResource Surface4Brush}" />
+        </Style>
+        <Style Selector="Border.ConversationRow.on">
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+        </Style>
+        <Style Selector="Button.Conversation">
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+        </Style>
+        <Style Selector="Button.Conversation:pointerover">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.RowIcon">
+            <Setter Property="Padding" Value="4" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.RowIcon:pointerover">
+            <Setter Property="Background" Value="{DynamicResource Surface4Brush}" />
+        </Style>
+        <!-- 单条对话：悬停在消息行时，空白侧才显示「撤销」 -->
+        <Style Selector="Button.MsgUndo">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{DynamicResource Text3Brush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Grid.MsgRow:pointerover Button.MsgUndo">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="IsHitTestVisible" Value="True" />
+        </Style>
+        <Style Selector="Button.MsgUndo:pointerover">
+            <Setter Property="Background" Value="{DynamicResource Surface4Brush}" />
+        </Style>
+    </UserControl.Styles>
+    <UserControl.Resources>
+        <!-- 「⋯」二级菜单：沿用设备右键菜单的圆角与品牌悬停色，避免 Fluent 默认外观割裂 -->
+        <ControlTheme x:Key="ConvMenuButton" TargetType="Button">
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="MinWidth" Value="120" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Name="Cp"
+                                          Content="{TemplateBinding Content}"
+                                          TextBlock.Foreground="{DynamicResource MenuTextBrush}"
+                                          HorizontalAlignment="Left"
+                                          VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ Border#Bd">
+                <Setter Property="Background" Value="{DynamicResource SelBgBrush}" />
+            </Style>
+            <Style Selector="^:pointerover /template/ ContentPresenter#Cp">
+                <Setter Property="TextBlock.Foreground" Value="{DynamicResource SelTextBrush}" />
+            </Style>
+            <Style Selector="^:pressed /template/ Border#Bd">
+                <Setter Property="Background" Value="{DynamicResource SelBgPressBrush}" />
+            </Style>
+        </ControlTheme>
+        <!-- 去掉 Flyout 自带的白底和描边，只留内容里自绘的外壳 -->
+        <ControlTheme x:Key="ConvFlyoutPresenter" TargetType="FlyoutPresenter">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter Content="{TemplateBinding Content}" />
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </UserControl.Resources>
+    <!-- AI 助手页：左侧历史会话 + 页头 + 三模式 + 对话区 + 输入区。
+         对话区自带滚动，Carousel 里不再套外层 ScrollViewer。 -->
+    <Grid x:DataType="vm:MainViewModel" Margin="0,0,16,20" ColumnDefinitions="200,*">
+        <!-- 历史会话：新建、切换、删除，按最后更新时间倒序 -->
+        <Border Grid.Column="0" Classes="Card" Padding="10" Margin="0,0,12,0">
+            <Grid RowDefinitions="Auto,*">
+                <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,6">
+                    <TextBlock Text="对话" FontSize="13" FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextBrush}" />
+                    <Button Grid.Column="1" Classes="BtnGhost" Content="清空"
+                            FontSize="11.5" Margin="0,0,4,0"
+                            ToolTip.Tip="清空当前对话的消息"
+                            IsEnabled="{Binding Ai.HasMessages}"
+                            Command="{Binding Ai.ClearConversationCommand}" />
+                    <Button Grid.Column="2" Classes="BtnGhost" Content="新建"
+                            FontSize="11.5"
+                            IsEnabled="{Binding Ai.CanSwitchConversation}"
+                            Command="{Binding Ai.NewConversationCommand}" />
+                </Grid>
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="ConversationList" ItemsSource="{Binding Ai.Conversations}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:AiConversationVm">
+                                <Border Classes="ConversationRow" Classes.on="{Binding IsActive}" Margin="0,1">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Button Classes="Conversation"
+                                                IsVisible="{Binding !IsEditing}"
+                                                AutomationProperties.Name="{Binding Title}"
+                                                IsEnabled="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Ai.CanSwitchConversation}"
+                                                Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Ai.SelectConversationCommand}"
+                                                CommandParameter="{Binding}">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="{Binding Title}" FontSize="12"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Foreground="{DynamicResource TextBrush}" />
+                                                <TextBlock Text="{Binding TimeText}" FontSize="10.5"
+                                                           Foreground="{DynamicResource Text3Brush}" />
+                                            </StackPanel>
+                                        </Button>
+                                        <TextBox Text="{Binding EditTitle, Mode=TwoWay}"
+                                                 IsVisible="{Binding IsEditing}"
+                                                 FontSize="12" MinHeight="26" Padding="6,3"
+                                                 Watermark="对话名称"
+                                                 KeyDown="OnConversationTitleKeyDown"
+                                                 LostFocus="OnConversationTitleLostFocus" />
+                                        <Button Grid.Column="1" Classes="RowIcon" Content="⋯"
+                                                FontSize="14" ToolTip.Tip="更多操作"
+                                                IsEnabled="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Ai.CanSwitchConversation}">
+                                            <Button.Flyout>
+                                                <Flyout Placement="BottomEdgeAlignedRight"
+                                                        FlyoutPresenterTheme="{StaticResource ConvFlyoutPresenter}">
+                                                    <Border CornerRadius="12" Padding="4" MinWidth="132"
+                                                            Background="{DynamicResource MenuBgBrush}"
+                                                            BorderBrush="{DynamicResource MenuLineBrush}"
+                                                            BorderThickness="1"
+                                                            BoxShadow="0 8 24 2 #22000000">
+                                                        <StackPanel Spacing="2">
+                                                            <Button Theme="{StaticResource ConvMenuButton}"
+                                                                    Content="改名"
+                                                                    Click="OnRenameConversationClick" />
+                                                            <Button Theme="{StaticResource ConvMenuButton}"
+                                                                    Content="删除"
+                                                                    Click="OnDeleteConversationMenuClick" />
+                                                        </StackPanel>
+                                                    </Border>
+                                                </Flyout>
+                                            </Button.Flyout>
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto">
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,16">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <Border Width="42" Height="42" CornerRadius="14" VerticalAlignment="Center"
+                        Background="{DynamicResource AccentSoftBrush}">
+                    <Viewbox Width="22" Height="22"
+                             HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Panel Width="24" Height="24">
+                            <Path StrokeThickness="1.9" StrokeLineCap="Round" StrokeJoin="Round"
+                                  Stroke="{DynamicResource Accent2Brush}"
+                                  Data="{StaticResource GeoScene}" />
+                        </Panel>
+                    </Viewbox>
+                </Border>
+                <StackPanel VerticalAlignment="Center" Spacing="3">
+                    <TextBlock Text="AI 助手" FontSize="19" FontWeight="Bold"
+                               Foreground="{DynamicResource TextBrush}" />
+                    <TextBlock Text="用自然语言控制设备、设计自动化、查询家居问题"
+                               FontSize="12" Foreground="{DynamicResource Text3Brush}" />
+                </StackPanel>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                        VerticalAlignment="Center">
+                <TextBlock Text="{Binding Ai.ExportStatus}"
+                           IsVisible="{Binding Ai.HasExportStatus}"
+                           Classes="Hint" VerticalAlignment="Center" />
+                <Button Classes="BtnGhost" Content="导出对话"
+                        IsEnabled="{Binding Ai.HasMessages}"
+                        Click="OnExportConversation"
+                        ToolTip.Tip="把当前对话导出为 Markdown" />
+                <Button Classes="BtnGhost"
+                        Command="{Binding Ai.OpenSettingsCommand}"
+                        ToolTip.Tip="配置模型厂商与生成参数">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Path Width="13" Height="13" Stretch="Uniform"
+                              StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round"
+                              Stroke="{DynamicResource Text3Brush}"
+                              Data="{StaticResource GeoGear}" />
+                        <TextBlock Text="设置" FontSize="12" FontWeight="Normal" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Classes="TabBar" Margin="0,0,0,14">
+            <ctl:SlidingTabPanel Classes="SlidingTab" SelectedIndex="{Binding Ai.ModeIndex}" Spacing="4">
+                <Button Classes="Tab"
+                        Classes.on="{Binding Ai.ModeIndex, Converter={StaticResource IntEq}, ConverterParameter=0}"
+                        Content="问询" Command="{Binding Ai.SetModeCommand}" CommandParameter="0" />
+                <Button Classes="Tab"
+                        Classes.on="{Binding Ai.ModeIndex, Converter={StaticResource IntEq}, ConverterParameter=1}"
+                        Content="控制" Command="{Binding Ai.SetModeCommand}" CommandParameter="1" />
+                <Button Classes="Tab"
+                        Classes.on="{Binding Ai.ModeIndex, Converter={StaticResource IntEq}, ConverterParameter=2}"
+                        Content="设计" Command="{Binding Ai.SetModeCommand}" CommandParameter="2" />
+            </ctl:SlidingTabPanel>
+        </Border>
+
+        <Border Grid.Row="2" Classes="Card" Padding="14">
+            <Grid>
+                <ScrollViewer x:Name="ChatScroll"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              IsVisible="{Binding Ai.HasMessages}">
+                    <ItemsControl ItemsSource="{Binding Ai.Messages}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ChatMessageVm">
+                                <StackPanel Margin="0,0,0,10">
+                                    <!-- 用户消息：撤销按钮占左侧空白，气泡最多占 3/4 宽 -->
+                                    <Grid Classes="MsgRow" ColumnDefinitions="Auto,*,3*"
+                                          IsVisible="{Binding ShowUserBubble}">
+                                        <Button Classes="MsgUndo" Content="撤销"
+                                                ToolTip.Tip="撤销这条对话"
+                                                IsEnabled="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Ai.CanDeleteMessage}"
+                                                Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Ai.DeleteMessageCommand}"
+                                                CommandParameter="{Binding}" />
+                                        <Border Grid.Column="2"
+                                                HorizontalAlignment="Right"
+                                                CornerRadius="12"
+                                                Padding="12,8"
+                                                Background="{DynamicResource AccentSoftBrush}">
+                                            <ctl:MarkdownView Text="{Binding Text}"
+                                                              BaseFontSize="13"
+                                                              Foreground="{DynamicResource TextBrush}"
+                                                              CodeBackground="{DynamicResource Surface4Brush}"
+                                                              AccentBrush="{DynamicResource Accent2Brush}"
+                                                              DividerBrush="{DynamicResource LineBrush}" />
+                                        </Border>
+                                    </Grid>
+                                    <!-- AI 回复：气泡最多占 3/4 宽，撤销按钮在右侧空白 -->
+                                    <Grid Classes="MsgRow" ColumnDefinitions="3*,*,Auto"
+                                          IsVisible="{Binding ShowAssistantBubble}">
+                                        <Border Grid.Column="0"
+                                                HorizontalAlignment="Left"
+                                                CornerRadius="12"
+                                                Padding="12,8"
+                                                Background="{DynamicResource CardSoftBrush}"
+                                                BorderBrush="{DynamicResource LineBrush}"
+                                                BorderThickness="1">
+                                            <ctl:MarkdownView Text="{Binding Text}"
+                                                              BaseFontSize="13"
+                                                              Foreground="{DynamicResource Text2Brush}"
+                                                              CodeBackground="{DynamicResource Surface4Brush}"
+                                                              AccentBrush="{DynamicResource Accent2Brush}"
+                                                              DividerBrush="{DynamicResource LineBrush}" />
+                                        </Border>
+                                        <Button Grid.Column="2" Classes="MsgUndo" Content="撤销"
+                                                ToolTip.Tip="撤销这条对话"
+                                                IsEnabled="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Ai.CanDeleteMessage}"
+                                                Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Ai.DeleteMessageCommand}"
+                                                CommandParameter="{Binding}" />
+                                    </Grid>
+
+                                    <!-- 写操作确认卡：确认或取消后仍留在对话里，只变状态 -->
+                                    <Border IsVisible="{Binding HasWriteCard}" Classes="Card"
+                                            Margin="0,6,0,0" HorizontalAlignment="Left" MaxWidth="560"
+                                            BorderBrush="#F59E0B" BorderThickness="1">
+                                        <StackPanel Spacing="8">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock Text="待确认操作" FontSize="12.5" FontWeight="SemiBold"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource TextBrush}" />
+                                                <TextBlock Grid.Column="1" Text="高风险设备" FontSize="11"
+                                                           Foreground="#F59E0B"
+                                                           IsVisible="{Binding WriteCard.IsHighRisk}" />
+                                            </Grid>
+                                            <TextBlock Text="{Binding WriteCard.Summary}" FontSize="13"
+                                                       TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource TextBrush}" />
+                                            <TextBlock Text="已解除风险锁定，请再次点击「确认执行」" FontSize="11.5"
+                                                       Foreground="#F59E0B"
+                                                       IsVisible="{Binding WriteCard.Armed}" />
+                                            <TextBlock Text="{Binding WriteCard.Status}" FontSize="11.5"
+                                                       Foreground="{DynamicResource Text3Brush}"
+                                                       IsVisible="{Binding WriteCard.IsResolved}" />
+                                            <StackPanel Orientation="Horizontal" Spacing="8"
+                                                        HorizontalAlignment="Right"
+                                                        IsVisible="{Binding WriteCard.CanAct}">
+                                                <Button Classes="BtnGhost" Content="取消"
+                                                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Ai.CancelPendingWriteCommand}" />
+                                                <Button Classes="BtnPrimary" Content="确认执行"
+                                                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Ai.ConfirmPendingWriteCommand}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- 多候选选择卡：勾选后执行，已执行的勾选项继续保留 -->
+                                    <Border IsVisible="{Binding HasChoiceCard}" Classes="Card"
+                                            Margin="0,6,0,0" HorizontalAlignment="Left" MaxWidth="560"
+                                            BorderBrush="#3B82F6" BorderThickness="1">
+                                        <StackPanel Spacing="8">
+                                            <TextBlock Text="选择设备" FontSize="12.5" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextBrush}" />
+                                            <TextBlock Text="{Binding ChoiceCard.Summary}" FontSize="13"
+                                                       TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource TextBrush}" />
+                                            <ItemsControl ItemsSource="{Binding ChoiceCard.Items}"
+                                                          IsVisible="{Binding ChoiceCard.CanAct}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:AiPendingChoiceItem">
+                                                        <CheckBox Content="{Binding DisplayText}"
+                                                                  IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                                  Margin="0,2" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <ItemsControl ItemsSource="{Binding ChoiceCard.Lines}"
+                                                          IsVisible="{Binding !ChoiceCard.CanAct}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding}" FontSize="12"
+                                                                   TextWrapping="Wrap" Margin="0,1"
+                                                                   Foreground="{DynamicResource Text2Brush}" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <TextBlock Text="{Binding ChoiceCard.Status}" FontSize="11.5"
+                                                       Foreground="{DynamicResource Text3Brush}"
+                                                       IsVisible="{Binding ChoiceCard.IsResolved}" />
+                                            <StackPanel Orientation="Horizontal" Spacing="8"
+                                                        HorizontalAlignment="Right"
+                                                        IsVisible="{Binding ChoiceCard.CanAct}">
+                                                <Button Classes="BtnGhost" Content="取消"
+                                                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Ai.CancelPendingChoiceCommand}" />
+                                                <Button Classes="BtnPrimary" Content="执行"
+                                                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Ai.ConfirmPendingChoiceCommand}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- 草稿预览卡：打开编辑器或取消后仍保留为历史 -->
+                                    <Border IsVisible="{Binding HasDraftCard}" Classes="Card"
+                                            Margin="0,6,0,0" HorizontalAlignment="Left" MaxWidth="560"
+                                            BorderBrush="#8B5CF6" BorderThickness="1">
+                                        <StackPanel Spacing="8">
+                                            <TextBlock Text="自动化草稿预览" FontSize="12.5" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextBrush}" />
+                                            <TextBlock Text="{Binding DraftCard.Name}" FontSize="13.5"
+                                                       FontWeight="SemiBold" TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource TextBrush}" />
+                                            <ItemsControl ItemsSource="{Binding DraftCard.Lines}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding}" FontSize="12"
+                                                                   TextWrapping="Wrap" Margin="0,1"
+                                                                   Foreground="{DynamicResource Text2Brush}" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <ItemsControl ItemsSource="{Binding DraftCard.Errors}"
+                                                          IsVisible="{Binding DraftCard.HasErrors}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding}" FontSize="11.5"
+                                                                   TextWrapping="Wrap" Margin="0,1"
+                                                                   Foreground="#EF4444" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <TextBlock Text="草稿默认停用；打开编辑器并保存后，仍需你手动启用才会生效。"
+                                                       FontSize="11" TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource Text3Brush}" />
+                                            <TextBlock Text="{Binding DraftCard.Status}" FontSize="11.5"
+                                                       TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource Text3Brush}"
+                                                       IsVisible="{Binding DraftCard.IsResolved}" />
+                                            <StackPanel Orientation="Horizontal" Spacing="8"
+                                                        HorizontalAlignment="Right">
+                                                <Button Classes="BtnGhost" Content="取消"
+                                                        IsVisible="{Binding DraftCard.CanCancel}"
+                                                        CommandParameter="{Binding DraftCard}"
+                                                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Ai.CancelPendingDraftCommand}" />
+                                                <Button Classes="BtnPrimary" Content="打开编辑器"
+                                                        IsVisible="{Binding DraftCard.CanOpen}"
+                                                        CommandParameter="{Binding DraftCard}"
+                                                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Ai.OpenPendingDraftCommand}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <StackPanel IsVisible="{Binding Ai.ShowEmpty}" Spacing="8"
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="还没有对话" FontSize="14" FontWeight="SemiBold"
+                               HorizontalAlignment="Center"
+                               Foreground="{DynamicResource Text2Brush}" />
+                    <TextBlock Text="{Binding Ai.ModeHint}" FontSize="12"
+                               HorizontalAlignment="Center"
+                               Foreground="{DynamicResource Text3Brush}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <StackPanel Grid.Row="3" Spacing="8" Margin="0,12,0,0">
+            <!-- 已选设备 Chip：绑定 HomeId + Did，点整颗移除 -->
+            <ItemsControl ItemsSource="{Binding Ai.SelectedDevices}"
+                          IsVisible="{Binding Ai.HasSelectedDevices}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="ai:AiDeviceRef">
+                        <Button Classes="Chip"
+                                Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Ai.RemoveDeviceCommand}"
+                                CommandParameter="{Binding}"
+                                ToolTip.Tip="点击移除该设备">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <TextBlock Text="{Binding Name}" FontSize="11.5" VerticalAlignment="Center" />
+                                <TextBlock Text="×" FontSize="12" VerticalAlignment="Center" Opacity="0.6" />
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Grid ColumnDefinitions="*,Auto,Auto">
+                <TextBox x:Name="AiInputBox"
+                         Text="{Binding Ai.InputText, Mode=TwoWay}"
+                         Watermark="输入消息，@ 可提及设备（Enter 发送，Shift+Enter 换行）"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         MinHeight="44"
+                         MaxHeight="120" />
+                <Button Grid.Column="1" Classes="BtnGhost" Content="重新生成"
+                        Margin="8,0,0,0" VerticalAlignment="Stretch"
+                        ToolTip.Tip="丢弃最后一条回复，用同一条消息重新生成"
+                        IsVisible="{Binding Ai.CanRegenerate}"
+                        Command="{Binding Ai.RegenerateCommand}" />
+                <Button Grid.Column="2" Classes="BtnPrimary" Content="发送"
+                        Margin="8,0,0,0" VerticalAlignment="Stretch"
+                        IsVisible="{Binding !Ai.IsSending}"
+                        Command="{Binding Ai.SendCommand}" />
+                <Button Grid.Column="2" Classes="BtnGhost" Content="停止"
+                        Margin="8,0,0,0" VerticalAlignment="Stretch"
+                        ToolTip.Tip="停止本轮生成，已输出的内容会保留"
+                        IsVisible="{Binding Ai.IsSending}"
+                        Command="{Binding Ai.StopSendingCommand}" />
+            </Grid>
+        </StackPanel>
+        </Grid>
+
+        <!-- @ 设备弹层：贴在输入框上方，不抢输入焦点 -->
+        <Popup Grid.Column="1" IsOpen="{Binding Ai.IsMentionOpen}"
+               Placement="Top"
+               PlacementTarget="{Binding #AiInputBox}"
+               IsLightDismissEnabled="False">
+            <Border Width="420" MaxHeight="250"
+                    CornerRadius="12" Padding="4"
+                    Background="{DynamicResource PanelBrush}"
+                    BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                    BoxShadow="0 8 24 2 #22000000">
+                <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Ai.MentionItems}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:AiMentionItem">
+                                <Panel>
+                                    <Border Classes="MentionHeader" IsVisible="{Binding IsHeader}">
+                                        <TextBlock Text="{Binding HeaderText}" FontSize="11"
+                                                   Foreground="{DynamicResource Text3Brush}" />
+                                    </Border>
+                                    <Border Classes="MentionRow"
+                                            Classes.active="{Binding IsActive}"
+                                            Classes.offline="{Binding !IsOnline}"
+                                            IsVisible="{Binding !IsHeader}"
+                                            Tag="{Binding}"
+                                            PointerPressed="OnMentionRowPressed">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="{Binding Name}" FontSize="12.5"
+                                                       Foreground="{DynamicResource TextBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="1" Text="{Binding MetaText}"
+                                                       Margin="10,0,0,0" FontSize="11"
+                                                       Foreground="{DynamicResource Text3Brush}" />
+                                        </Grid>
+                                    </Border>
+                                </Panel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+        </Popup>
+    </Grid>
+</UserControl>

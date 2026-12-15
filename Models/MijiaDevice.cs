@@ -300,6 +300,9 @@ public partial class MijiaDevice : ObservableObject
     /// 状态来自 app.json 的 hiddenDids，不进 devices.json 缓存。</summary>
     [property: JsonIgnore] [ObservableProperty] private bool _isHidden;
 
+    /// <summary>场景 / 自动化里跳过这台设备的离线提示；设备清单找不到时仍判失效。</summary>
+    [property: JsonIgnore] [ObservableProperty] private bool _isOfflineWhitelist;
+
     /// <summary>本地指令下发后的抑制截止时间（TickCount64）；这段时间内轮询不覆盖本地状态。</summary>
     [property: JsonIgnore] [ObservableProperty] private long _pendingUntilMs;
 

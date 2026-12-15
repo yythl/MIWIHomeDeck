@@ -268,6 +268,23 @@ public sealed partial class SceneCardItem : ObservableObject
 
     partial void OnRoleTextChanged(string value) => OnPropertyChanged(nameof(HasRole));
 
+    /// <summary>引用了当前家庭里已经找不到的设备：红色，优先级高于离线。</summary>
+    [ObservableProperty] private bool _hasMissingDevice;
+
+    /// <summary>引用了当前家庭里的离线设备；与失效同时存在时只展示红色。</summary>
+    [ObservableProperty] private bool _hasOfflineDevice;
+
+    public bool ShowOfflineDeviceWarning => HasOfflineDevice && !HasMissingDevice;
+
+    partial void OnHasMissingDeviceChanged(bool value) => OnPropertyChanged(nameof(ShowOfflineDeviceWarning));
+    partial void OnHasOfflineDeviceChanged(bool value) => OnPropertyChanged(nameof(ShowOfflineDeviceWarning));
+
+    /// <summary>卡片名称区下方的具体设备摘要，以及悬浮时的完整名单。</summary>
+    [ObservableProperty] private string _missingDeviceSummary = "";
+    [ObservableProperty] private string _missingDeviceTip = "";
+    [ObservableProperty] private string _offlineDeviceSummary = "";
+    [ObservableProperty] private string _offlineDeviceTip = "";
+
     public required Geometry Icon { get; init; }
 
     /// <summary>用户给这条场景设的自定义图标；null = 用按名称匹配的默认线性图标。</summary>
@@ -314,6 +331,72 @@ public sealed partial class SceneCardItem : ObservableObject
         OnPropertyChanged(nameof(DeviceRunTip));
     }
 
+    /// <summary>按场景实际引用的 did 重算健康状态：失效红 &gt; 离线黄。</summary>
+    public void UpdateDeviceHealth(IReadOnlyList<MijiaDevice> devices)
+    {
+        var missing = new List<string>();
+        var offline = new List<string>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (did, referenceName) in ReferencedDeviceDids(Scene))
+        {
+            // 米家「智能感知（Beta）」是云端虚拟节点，只在自动化条件里出现；
+            // 设备清单和在线状态接口都不返回它，找不到不代表设备失效。
+            if (string.IsNullOrWhiteSpace(did) || did == "0" ||
+                did.StartsWith("athena.", StringComparison.OrdinalIgnoreCase) || !seen.Add(did)) continue;
+            var device = FindDevice(devices, did);
+            var name = device?.Name;
+            if (string.IsNullOrWhiteSpace(name)) name = referenceName;
+            if (string.IsNullOrWhiteSpace(name)) name = did;
+            if (device == null) missing.Add(name!);
+            else if (!device.IsOnline && !device.IsOfflineWhitelist) offline.Add(name!);
+        }
+        HasMissingDevice = missing.Count > 0;
+        HasOfflineDevice = missing.Count == 0 && offline.Count > 0;
+        MissingDeviceSummary = HealthSummary("设备失效", missing);
+        MissingDeviceTip = HealthTip("以下设备已失效", missing);
+        OfflineDeviceSummary = HealthSummary("设备离线", offline);
+        OfflineDeviceTip = HealthTip("以下设备当前离线", offline);
+    }
+
+    private static string HealthSummary(string title, List<string> names) =>
+        names.Count == 0 ? "" :
+        names.Count == 1 ? $"{title}：{names[0]}" :
+        $"{title}：{names[0]} 等 {names.Count} 台";
+
+    private static string HealthTip(string title, List<string> names) =>
+        names.Count == 0 ? "" : $"{title}：\n{string.Join("\n", names)}";
+
+    private static MijiaDevice? FindDevice(IReadOnlyList<MijiaDevice> devices, string did)
+    {
+        foreach (var d in devices)
+            if (MijiaScene.SameDid(d.Did, did) || MijiaScene.SameDid(d.TargetDid, did))
+                return d;
+        return null;
+    }
+
+    private static IEnumerable<(string? Did, string? Name)> ReferencedDeviceDids(MijiaScene scene)
+    {
+        foreach (var trigger in scene.Triggers)
+            yield return (trigger.DeviceDid, trigger.Extra?.DeviceName);
+        if (scene.Condition?.Conditions is { } conditions)
+            foreach (var condition in conditions)
+                yield return (condition.DeviceDid, condition.Extra?.DeviceName);
+        foreach (var reference in ActionDeviceDids(scene.Action)) yield return reference;
+        foreach (var reference in ActionDeviceDids(scene.ElseAction)) yield return reference;
+    }
+
+    private static IEnumerable<(string? Did, string? Name)> ActionDeviceDids(SceneActionGroup? group)
+    {
+        if (group?.Actions == null) yield break;
+        foreach (var action in group.Actions)
+        {
+            yield return (action.TargetDid, action.Payload?.DeviceName);
+            foreach (var write in action.Writes)
+                yield return (write.Did, action.Payload?.DeviceName);
+            foreach (var did in action.FilterDids) yield return (did, null);
+        }
+    }
+
     private static readonly string[] Palette =
     {
         "#9FA8FF", "#7FABFF", "#C7BFFF", "#818CF8", "#FCD34D",
@@ -322,7 +405,7 @@ public sealed partial class SceneCardItem : ObservableObject
 
     private static Color Alpha(Color c, byte a) => Color.FromArgb(a, c.R, c.G, c.B);
 
-    public static SceneCardItem Wrap(MijiaScene scene, int index)
+    public static SceneCardItem Wrap(MijiaScene scene, int index, IReadOnlyList<MijiaDevice>? devices = null)
     {
         var hex = Palette[index % Palette.Length];
         var color = Color.Parse(hex);
@@ -337,7 +420,7 @@ public sealed partial class SceneCardItem : ObservableObject
                 new GradientStop(Color.FromArgb(0, 0, 0, 0), 1)
             }
         };
-        return new SceneCardItem
+        var item = new SceneCardItem
         {
             Scene = scene,
             IsEnabled = scene.Enable,
@@ -347,6 +430,8 @@ public sealed partial class SceneCardItem : ObservableObject
             IconBgBrush = new SolidColorBrush(Alpha(color, 0x26)),
             IconFgBrush = new SolidColorBrush(color)
         };
+        if (devices != null) item.UpdateDeviceHealth(devices);
+        return item;
     }
 
     // 默认线稿统一由 SceneIcons 出：列表卡片 / 首页快捷场景 / 桌面分区 / 编辑弹窗预览同源，

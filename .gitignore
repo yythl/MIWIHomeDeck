@@ -32,6 +32,7 @@ _icon_debug/
 .claude/
 .cursor/
 .aider*
+.trae/
 
 # 本机驱动残留目录（NVIDIA 崩溃日志 umdlogs）
 NVIDIA Corporation/

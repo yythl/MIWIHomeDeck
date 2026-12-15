@@ -17,10 +17,10 @@
     <UseAvalonia>true</UseAvalonia>
     <AssemblyName>MIWIHomeDeck</AssemblyName>
     <RootNamespace>MIWIHomeDeck</RootNamespace>
-    <Version>1.1.5</Version>
-    <AssemblyVersion>1.1.5.0</AssemblyVersion>
-    <FileVersion>1.1.5.0</FileVersion>
-    <InformationalVersion>1.1.5</InformationalVersion>
+    <Version>2.0.0</Version>
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <FileVersion>2.0.0.0</FileVersion>
+    <InformationalVersion>2.0.0</InformationalVersion>
     <Product>MIWIHomeDeck</Product>
     <AssemblyTitle>MIWIHomeDeck</AssemblyTitle>
     <Company>Feiyu</Company>
@@ -79,6 +79,11 @@
     <!-- 摄像头画面源是几十兆的原生可执行文件，只以 EmbeddedResource 内嵌一次；
          否则 Avalonia 资源清单会再装一份进程序集，安装包白胖一倍。 -->
     <AvaloniaResource Remove="Assets\camera\**" />
+    <!-- AI 知识库 A：走普通内嵌资源，离线自检在 Avalonia 初始化之前也能读取。 -->
+    <AvaloniaResource Remove="Assets\ai\kb\**" />
+    <EmbeddedResource Include="Assets\ai\kb\default.zh-CN.json"
+                      LogicalName="MIWIHomeDeck.ai.kb.default.zh-CN.json"
+                      WithCulture="false" />
   </ItemGroup>
 
   <!-- 裁剪保护：见 TrimmerRoots.xml -->

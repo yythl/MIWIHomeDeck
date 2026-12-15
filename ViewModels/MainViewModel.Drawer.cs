@@ -1448,7 +1448,8 @@ public partial class MainViewModel : ObservableObject
             return;
         }
         // 一键设备也走逐路下发：无线 / 凌动按键不能直接写 on，要按「点一下」处理
-        if (device.Channels.Count == 1)
+        // 组设备不按单路处理，统一走下面的成员逐台下发
+        if (device.Channels.Count == 1 && !device.IsGroup)
         {
             var channel = device.Channels[0];
             if (channel.IsBusy)
@@ -1485,6 +1486,10 @@ public partial class MainViewModel : ObservableObject
                     : (device.PowerOffSiid, device.PowerOffAiid);
                 await _client.RunActionAsync(device.TargetDid, siid, aiid);
             }
+            else if (device.IsGroup && device.GroupMemberDevices.Count > 0)
+            {
+                await SetGroupPowerAsync(device, device.IsOn);
+            }
             else
             {
                 await _client.SetPowerAsync(device, device.IsOn);
@@ -1505,6 +1510,94 @@ public partial class MainViewModel : ObservableObject
 
         // 在抽屉里把另一台空调打开了：桌面空调卡若正盯着一台没开的，就跟着切到这台
         if (device.IsAc) FollowRunningAc(device);
+    }
+
+    /// <summary>
+    /// 灯组 / 设备组开关逐台下发：group.xxx 自己回读的开关态是云端把成员状态聚合出来的，
+    /// 比成员上报慢半拍，轮询一回来就会把刚点下的目标态顶掉（点关后过一会又显示开）。
+    /// 逐台写成员既能立刻把指令送到每盏灯，也能拿到每一台的下发结果；
+    /// 组内有无法单独控制电源的成员（红外遥控等）时退回整组下发。
+    /// </summary>
+    private async Task SetGroupPowerAsync(MijiaDevice group, bool on)
+    {
+        var members = group.GroupMemberDevices.ToList();
+        if (members.Count == 0 ||
+            members.Any(m => m.Channels.Count == 0 && !m.HasPower && !m.IsCurtain))
+        {
+            await _client!.SetPowerAsync(group, on);
+            return;
+        }
+
+        // 离线成员不写也不改本地态，组状态只按在线成员聚合
+        var online = members.Where(m => m.IsOnline).ToList();
+        var originals = online.ToDictionary(
+            m => m,
+            m => m.Channels.Count > 0
+                ? m.Channels.Select(c => c.IsOn).ToArray()
+                : new[] { m.IsOn });
+
+        var now = Environment.TickCount64;
+        foreach (var member in online)
+        {
+            member.IsOn = on;
+            if (member.Channels.Count > 0)
+            {
+                foreach (var ch in member.Channels) ch.IsOn = on;
+                member.SyncOnFromChannels();
+            }
+            member.PendingUntilMs = now + GroupCommandSuppressMs;
+        }
+        group.PendingUntilMs = now + GroupCommandSuppressMs;
+
+        var failed = 0;
+        await Task.WhenAll(online.Select(async member =>
+        {
+            try
+            {
+                if (member.Channels.Count > 0)
+                {
+                    foreach (var ch in member.Channels) await _client!.SetChannelAsync(ch, on);
+                }
+                else if (member.IsCurtain)
+                {
+                    await _client!.SetCurtainAsync(member.TargetDid, on, member.CurtainSchema);
+                }
+                else
+                {
+                    await _client!.SetPowerAsync(member, on);
+                }
+            }
+            catch (Exception ex)
+            {
+                Interlocked.Increment(ref failed);
+                RestoreMemberState(member, originals[member]);
+                Log($"{group.Name} · {member.Name} 控制失败：{ex.Message}");
+            }
+        }));
+
+        var offline = members.Count - online.Count;
+        if (offline > 0) Log($"{group.Name} · {offline} 台成员离线，已跳过");
+
+        // 在线成员一台都没写成功：整组算失败，交给外层把开关翻回去
+        if (online.Count == 0 || failed == online.Count)
+            throw new InvalidOperationException("组内成员均未成功下发");
+
+        // 部分失败时组状态按成员实际状态回算，不硬撑目标态
+        if (failed > 0)
+            group.IsOn = members.Any(m => m.IsOnline && m.IsOn);
+    }
+
+    /// <summary>逐台下发失败后把这一台的本地态还原成下发前的样子。</summary>
+    private static void RestoreMemberState(MijiaDevice member, bool[] originals)
+    {
+        if (member.Channels.Count > 0)
+        {
+            for (var i = 0; i < member.Channels.Count && i < originals.Length; i++)
+                member.Channels[i].IsOn = originals[i];
+            member.SyncOnFromChannels();
+            return;
+        }
+        if (originals.Length > 0) member.IsOn = originals[0];
     }
 
     /// <summary>

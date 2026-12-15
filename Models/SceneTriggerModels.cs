@@ -165,4 +165,13 @@ public sealed class SceneTriggerRow
     public required string KindLabel { get; init; }
 
     public required JsonObject Node { get; init; }
+
+    /// <summary>当前节点引用设备的健康状态；定时、手动和云端虚拟节点不标。</summary>
+    public bool IsDeviceMissing { get; init; }
+    public bool IsDeviceOffline { get; init; }
+    public bool HasDeviceHealthWarning => IsDeviceMissing || IsDeviceOffline;
+    public string DeviceHealthLabel => IsDeviceMissing ? "设备失效" : "设备离线";
+    public string DeviceHealthTip => IsDeviceMissing
+        ? "此节点引用的设备已失效：设备可能已解绑、被删除或移出当前家庭"
+        : "此节点引用的设备当前离线";
 }

@@ -233,8 +233,8 @@ public partial class MainWindow
             // 也就不会出现「整页设备先闪一下、再从头淡入」的观感。
             Dispatcher.UIThread.Post(() =>
             {
-                // 快捷键页不该留着展开的搜索框（离开时也不该把关键词带回去）
-                if (Vm?.SelectedNavIndex == 3 && _searchOpen) SetSearchOpen(false);
+                // 快捷键页与 AI 页不该留着展开的搜索框（离开时也不该把关键词带回去）
+                if (Vm?.SelectedNavIndex is 3 or 4 && _searchOpen) SetSearchOpen(false);
                 SyncNavSlider(true);
                 PlayPageEnter(Vm?.SelectedNavIndex ?? 0);
             }, DispatcherPriority.Render);

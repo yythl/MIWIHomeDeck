@@ -10,6 +10,8 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using MIWIHomeDeck.Models;
+using MIWIHomeDeck.Models.Ai;
+using MIWIHomeDeck.Services.Ai;
 
 namespace MIWIHomeDeck.Services;
 
@@ -73,6 +75,7 @@ internal static class CreateProbe
         await CaseAsync(client, home, stamp, 2, "自动化-工厂默认", automation: true, dev);
         await CaseAsync(client, home, stamp, 3, "编辑已有-追加动作", automation: false, dev,
             editExisting: true);
+        await AiDraftCaseAsync(client, home, devices, stamp);
 
         await FinishAsync();
     }
@@ -185,6 +188,159 @@ internal static class CreateProbe
             catch (Exception ex)
             {
                 W($"清理阶段异常：{ex.Message}");
+            }
+        }
+        W("");
+    }
+
+    /// <summary>
+    /// AI 草稿链路：IR → SceneMapper → 云端 create → readback（enable=false、条件、否则都存在）→ delete。
+    /// 只用 [AI-TEST] 前缀，成功失败都会尝试清理。
+    /// </summary>
+    private static async Task AiDraftCaseAsync(MijiaClient client, MijiaHome home,
+        System.Collections.Generic.List<MijiaDevice> devices, string stamp)
+    {
+        const int idx = 4;
+        W("===== [4] AI 草稿-IR映射（条件+否则） =====");
+
+        var deviceRefs = devices
+            .Where(d => !string.IsNullOrEmpty(d.Did))
+            .Select(d => new AiDeviceRef(home.Id, d.Did, d.Name, d.RoomName, d.IsOnline, d.Model, d.CategoryName))
+            .ToList();
+
+        MijiaDevice? target = null;
+        SpecPropertyDef? powerProp = null;
+        foreach (var device in devices)
+        {
+            if (string.IsNullOrEmpty(device.Did)) continue;
+            var spec = await DeviceSpecService.GetAsync(client, device);
+            var prop = spec?.Properties.FirstOrDefault(p => p.Name == "on" && p.Writable);
+            if (prop == null) continue;
+            target = device;
+            powerProp = prop;
+            break;
+        }
+        if (target == null || powerProp == null)
+        {
+            W("!! 没有找到带可写 on 属性的设备，跳过 AI 草稿用例");
+            W("");
+            return;
+        }
+
+        W($"测试设备：{target.Name} did={target.Did} on={powerProp.Siid}.{powerProp.Piid}");
+
+        var name = $"[AI-TEST]-{stamp}-{idx}-可删";
+        var ir = new AutomationIr
+        {
+            Kind = "automation",
+            Name = name,
+            HomeId = home.Id,
+            Enabled = false,
+            Triggers = [new AutomationTriggerIr { Type = "timer", Hour = 8, Minute = 0, Dow = 0 }],
+            Conditions =
+            [
+                new AutomationConditionIr
+                {
+                    Did = target.Did, Capability = "power", Operator = "eq", Value = JsonValue.Create(true),
+                },
+            ],
+            Actions =
+            [
+                new AutomationActionIr
+                {
+                    Type = "deviceProperty", Did = target.Did, Capability = "power", Value = JsonValue.Create(true),
+                },
+            ],
+            ElseActions =
+            [
+                new AutomationActionIr
+                {
+                    Type = "deviceProperty", Did = target.Did, Capability = "power", Value = JsonValue.Create(false),
+                },
+            ],
+        };
+
+        string? newId = null;
+        var deleted = false;
+        try
+        {
+            var bundle = await client.GetSceneBundleAsync();
+            var validationContext = new AiValidationContext
+            {
+                HomeId = home.Id,
+                Devices = deviceRefs,
+                Scenes = bundle.Select(s => new AiSceneRef(s.SceneId, s.Name, s.IsAutomation)).ToList(),
+            };
+
+            var mapper = new SceneMapper(
+                home,
+                did => devices.FirstOrDefault(d => d.Did == did),
+                sid => bundle.FirstOrDefault(s => s.SceneId == sid),
+                device => DeviceSpecService.GetAsync(client, device));
+
+            var (draft, validation) = await mapper.BuildDraftAsync(ir, validationContext);
+            if (draft == null)
+            {
+                W("!! IR 校验失败：" + string.Join("; ",
+                    validation.Errors.Select(e => $"{e.Code} {e.Message}")));
+                W("");
+                return;
+            }
+
+            var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+            newId = await client.SaveSceneAsync(draft, body =>
+            {
+                body["name"] = name;
+                body["enable"] = false;
+                body["scene_id"] = "0";
+                body["enable_push"] = false;
+                body["common_use"] = false;
+                body["create_time"] = now;
+                body["update_time"] = now;
+            });
+            W($"✓ AI 草稿保存成功 scene_id={newId}");
+
+            var after = await client.GetSceneBundleAsync();
+            var created = after.FirstOrDefault(s => s.SceneId == newId);
+            if (created?.Raw == null)
+            {
+                W("!! 列表里没读到刚创建的草稿，需手动确认");
+                return;
+            }
+
+            File.WriteAllText(Path.Combine(_dir, $"{idx:D2}-ai-draft.json"),
+                created.Raw.ToJsonString(Pretty));
+            var hasCondition = created.Raw["scene_condition"]?["conditions"] is JsonArray { Count: > 0 };
+            var hasElse = created.Raw["scene_else_action"]?["actions"] is JsonArray { Count: > 0 };
+            var hasTrigger = created.Raw["scene_trigger"]?["triggers"] is JsonArray { Count: > 0 };
+            W($"读回：enable={created.Enable} trigger={hasTrigger} condition={hasCondition} else={hasElse}");
+
+            await client.DeleteSceneAsync(created);
+            deleted = true;
+            W("已删除 AI 测试草稿");
+        }
+        catch (Exception ex)
+        {
+            W($"✗ AI 草稿用例失败：{ex.GetType().Name}: {Short(ex.Message)}");
+        }
+        finally
+        {
+            if (newId != null && !deleted)
+            {
+                try
+                {
+                    var after = await client.GetSceneBundleAsync();
+                    var created = after.FirstOrDefault(s => s.SceneId == newId);
+                    if (created != null)
+                    {
+                        await client.DeleteSceneAsync(created);
+                        W("已在 finally 清理 AI 测试草稿");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    W($"!! 清理失败，请手动删除 {name}：{ex.Message}");
+                }
             }
         }
         W("");

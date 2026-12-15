@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:MIWIHomeDeck.ViewModels"
+             xmlns:ctl="clr-namespace:MIWIHomeDeck.Controls"
+             xmlns:views="clr-namespace:MIWIHomeDeck.Views"
+             x:Class="MIWIHomeDeck.Views.AiSettingsDialogView"
+             x:DataType="vm:MainViewModel">
+    <!-- AI 页内「设置」弹窗：内容与设置弹窗的 AI 分页共用 AiSettingsPanel -->
+    <ctl:DialogPopup IsOpen="{Binding Ai.IsSettingsOpen}"
+                     Title="AI 助手设置"
+                     Subtitle="配置模型与生成参数；当前版本只保存配置，不发起网络请求"
+                     CardWidth="680"
+                     CardMaxHeight="700"
+                     CloseCommand="{Binding Ai.CloseSettingsCommand}">
+        <views:AiSettingsPanel DataContext="{Binding Ai}" />
+    </ctl:DialogPopup>
+</UserControl>
